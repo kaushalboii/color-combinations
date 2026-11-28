@@ -63,6 +63,10 @@
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
                     <span>Archive</span>
                 </button>
+                <button class="studio-nav-tab" data-tab="realworld">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>Interior &amp; Fashion Lab</span>
+                </button>
                 <button class="studio-nav-tab" data-tab="simulator">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
                     <span>UI Simulator</span>
@@ -245,6 +249,15 @@
         </section>
 
         <!-- ============================================================== -->
+        <!-- TAB: REAL-WORLD LAB (INTERIOR & FASHION)                       -->
+        <!-- ============================================================== -->
+        <section id="panel-realworld" class="w-full hidden">
+            <div id="lab-realworld-content">
+                <!-- Populated via assets/app.js renderRealWorldLab() -->
+            </div>
+        </section>
+
+        <!-- ============================================================== -->
         <!-- TAB 2: UI SIMULATOR PANEL                                       -->
         <!-- ============================================================== -->
         <section id="panel-simulator" class="w-full hidden">
@@ -295,10 +308,12 @@
                     <div class="mt-0.5 text-[var(--wada-text-subtle)]">Founder of the Japan Standard Color Association (1927). Academy Award for Best Costume Design (1954).</div>
                 </div>
             </div>
-            <div class="flex items-center gap-4 font-mono-code text-[11px]">
+            <div class="flex items-center gap-4 font-mono-code text-[11px] flex-wrap justify-center md:justify-end">
+                <a href="docs/INTERIOR_DESIGN_GUIDE.md" target="_blank" class="hover:text-[var(--wada-text)] underline text-[var(--wada-vermilion)] font-semibold">Interior Guide</a>
+                <a href="docs/FASHION_STYLING_GUIDE.md" target="_blank" class="hover:text-[var(--wada-text)] underline text-[var(--wada-vermilion)] font-semibold">Fashion Guide</a>
+                <a href="docs/COLOR_COMBINATIONS_LOOKBOOK.md" target="_blank" class="hover:text-[var(--wada-text)] underline text-[var(--wada-vermilion)] font-semibold">Lookbook</a>
                 <a href="data/combinations.json" target="_blank" class="hover:text-[var(--wada-text)] underline">combinations.json</a>
                 <a href="data/combinations.csv" target="_blank" class="hover:text-[var(--wada-text)] underline">combinations.csv</a>
-                <a href="data/combinations_long.csv" target="_blank" class="hover:text-[var(--wada-text)] underline">combinations_long.csv</a>
                 <a href="https://github.com/kaushalboii/color-combinations" target="_blank" class="hover:text-[var(--wada-text)] underline">GitHub Repo</a>
                 <a href="https://github.com/kaushalboii/color-combinations/releases" target="_blank" class="hover:text-[var(--wada-text)] underline">Releases</a>
             </div>

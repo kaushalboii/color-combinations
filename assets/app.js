@@ -29,7 +29,7 @@
   };
 
   // State
-  let activeTab = 'gallery'; // 'gallery', 'simulator', 'poster', 'accessibility', 'export'
+  let activeTab = 'gallery'; // 'gallery', 'realworld', 'simulator', 'poster', 'accessibility', 'export'
   let currentPaletteId = 1; // Active palette in focus
   let currentPalette = null;
   let activeFilter = 'all'; // 'all', '2-color', '3-color', '4-color', 'warm', 'cool', 'earthy', 'high-contrast', 'pastel', 'moody', 'bookmarked'
@@ -42,6 +42,10 @@
   let soundEnabled = localStorage.getItem('wada_sound') !== 'false';
   let simulatorTheme = 'light'; // 'light', 'dark'
   let visionFilter = 'normal'; // 'normal', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'
+  let realWorldMode = 'interior'; // 'interior', 'fashion', 'docs'
+  let roomLighting = 'warm'; // 'warm', 'daylight', 'golden', 'sumi'
+  let fashionSilhouette = 'smart'; // 'smart', 'streetwear', 'robe'
+  let slotOffset = 0; // offset to rotate colors across elements
 
   // Theme State
   const storedTheme = localStorage.getItem('wada_theme');
@@ -193,6 +197,7 @@
     }
     updateThemeToggleBtn();
     renderHeroStage();
+    if (activeTab === 'realworld') renderRealWorldLab();
     if (activeTab === 'simulator') renderSimulatorLab();
     if (activeTab === 'poster') renderPosterLab();
     if (activeTab === 'accessibility') renderAccessibilityLab();
@@ -230,6 +235,7 @@
     renderHeroStage();
 
     // Update active lab if open
+    if (activeTab === 'realworld') renderRealWorldLab();
     if (activeTab === 'simulator') renderSimulatorLab();
     if (activeTab === 'poster') renderPosterLab();
     if (activeTab === 'accessibility') renderAccessibilityLab();
@@ -504,6 +510,864 @@
         </table>
       `;
     }
+  }
+
+  // ==========================================================================
+  // TAB: REAL-WORLD DESIGN LAB (INTERIOR ARCHITECTURE & FASHION STYLING)
+  // ==========================================================================
+  function renderRealWorldLab() {
+    const lab = document.getElementById('lab-realworld-content');
+    if (!lab) return;
+
+    const combo = currentPalette;
+    if (!combo) return;
+
+    const colors = combo.colors;
+    const n = colors.length;
+
+    // Slot rotation
+    const c0 = colors[(0 + slotOffset) % n];
+    const c1 = colors[(1 + slotOffset) % n] || c0;
+    const c2 = colors[(2 + slotOffset) % n] || c1;
+    const c3 = colors[(3 + slotOffset) % n] || c0;
+
+    // Lighting environments for Interior
+    const lightingProfiles = {
+      warm: {
+        name: 'Warm Evening (2700K)',
+        desc: 'Soft incandescent amber glow; ideal for residential living rooms, cozy lounges, and dining pavilions.',
+        ambientTint: 'rgba(255, 230, 190, 0.15)',
+        wallGlow: 'rgba(255, 215, 140, 0.22)',
+        lampBeamOpacity: '0.45',
+        lampLightColor: '#ffdf9e',
+        shadowColor: 'rgba(40, 20, 10, 0.45)',
+        floorShine: 'rgba(255, 220, 160, 0.18)'
+      },
+      daylight: {
+        name: 'Studio Daylight (5000K)',
+        desc: 'Crisp natural sun exposure; faithful color rendering for kitchens, modern galleries, and workspaces.',
+        ambientTint: 'rgba(240, 248, 255, 0.12)',
+        wallGlow: 'rgba(255, 255, 255, 0.2)',
+        lampBeamOpacity: '0.15',
+        lampLightColor: '#ffffff',
+        shadowColor: 'rgba(20, 30, 45, 0.35)',
+        floorShine: 'rgba(255, 255, 255, 0.25)'
+      },
+      golden: {
+        name: 'Golden Hour (3200K)',
+        desc: 'Low-angle late afternoon sunbeams; rich warm contrasts and dramatic elongated shadows.',
+        ambientTint: 'rgba(255, 185, 95, 0.25)',
+        wallGlow: 'rgba(255, 190, 90, 0.35)',
+        lampBeamOpacity: '0.35',
+        lampLightColor: '#ffc87a',
+        shadowColor: 'rgba(60, 25, 5, 0.5)',
+        floorShine: 'rgba(255, 195, 110, 0.3)'
+      },
+      sumi: {
+        name: 'Sumi Midnight (2200K)',
+        desc: 'Shadow-drenched Tanizaki aesthetic (陰翳礼讃); architectural darkness with glowing paper lantern radiance.',
+        ambientTint: 'rgba(10, 12, 18, 0.55)',
+        wallGlow: 'rgba(255, 190, 100, 0.08)',
+        lampBeamOpacity: '0.85',
+        lampLightColor: '#ffaa44',
+        shadowColor: 'rgba(0, 0, 0, 0.75)',
+        floorShine: 'rgba(255, 180, 70, 0.15)'
+      }
+    };
+
+    const light = lightingProfiles[roomLighting] || lightingProfiles.warm;
+
+    lab.innerHTML = `
+      <div class="flex flex-col gap-6">
+
+        <!-- Real-World Studio Bar -->
+        <div class="p-5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3">
+            <span class="hanko-seal text-[11px] py-0.5 px-2">空間と服飾</span>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono-code font-bold text-base text-[var(--wada-text)]">Palette #${combo.id}</span>
+                <span class="text-xs text-[var(--wada-text-muted)] font-serif">${combo.name_jp}</span>
+                <span class="text-xs text-[var(--wada-text-subtle)] font-medium">• ${combo.name_en}</span>
+              </div>
+              <p class="text-xs text-[var(--wada-text-muted)] mt-0.5">
+                Real-world translation into architectural interior spaces &amp; sartorial wardrobe styling.
+              </p>
+            </div>
+          </div>
+
+          <!-- Mode Navigation Pills -->
+          <div class="flex items-center gap-1.5 p-1 bg-[var(--wada-surface-subtle)] rounded-xl border border-[var(--wada-border)] flex-wrap">
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${realWorldMode === 'interior' ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-sm' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorldMode('interior')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>House &amp; Interior</span>
+            </button>
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${realWorldMode === 'fashion' ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-sm' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorldMode('fashion')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+              <span>Dress &amp; Fashion</span>
+            </button>
+            <button class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${realWorldMode === 'docs' ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-sm' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorldMode('docs')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+              <span>Design Guides (.md)</span>
+            </button>
+          </div>
+        </div>
+
+        ${realWorldMode === 'interior' ? renderInteriorView(combo, c0, c1, c2, c3, light) : ''}
+        ${realWorldMode === 'fashion' ? renderFashionView(combo, c0, c1, c2, c3) : ''}
+        ${realWorldMode === 'docs' ? renderDocsView(combo) : ''}
+
+        <!-- Quick Jump Curated Palettes -->
+        <div class="p-5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] flex flex-col gap-3 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-[var(--wada-text-subtle)]">Curated Real-World Case Studies</span>
+            <span class="text-[11px] text-[var(--wada-text-muted)]">Click any palette to inspect live in Interior &amp; Fashion</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+            ${[
+              { id: 1, label: '#1 Mid-Century Living', type: '2-Color' },
+              { id: 2, label: '#2 Art Deco Penthouse', type: '2-Color' },
+              { id: 3, label: '#3 Japandi Bedroom', type: '2-Color' },
+              { id: 5, label: '#5 Executive Library', type: '2-Color' },
+              { id: 8, label: '#8 Artisan Kitchen', type: '2-Color' },
+              { id: 11, label: '#11 Spa Onsen Bath', type: '2-Color' },
+              { id: 17, label: '#17 Dressing Suite', type: '2-Color' },
+              { id: 84, label: '#84 Townhouse Salon', type: '3-Color' },
+              { id: 156, label: '#156 Biophilic Dining', type: '3-Color' },
+              { id: 212, label: '#212 Seaside Suite', type: '3-Color' },
+              { id: 230, label: '#230 Desert Veranda', type: '3-Color' },
+              { id: 348, label: '#348 Sovereign Lounge', type: '4-Color' }
+            ].map(item => `
+              <button 
+                class="p-2.5 rounded-xl border text-left transition-all ${combo.id === item.id ? 'border-[var(--wada-btn-primary-bg)] bg-[var(--wada-surface-subtle)] ring-1 ring-[var(--wada-btn-primary-bg)]' : 'border-[var(--wada-border)] hover:border-[var(--wada-border-hover)] bg-[var(--wada-surface)]'}"
+                onclick="window.selectStudioPalette(${item.id})"
+              >
+                <div class="font-mono-code text-[11px] font-bold text-[var(--wada-text)]">${item.label}</div>
+                <div class="text-[10px] text-[var(--wada-text-muted)] mt-0.5">${item.type}</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+      </div>
+    `;
+  }
+
+  // --- SUB-VIEW: INTERIOR ARCHITECTURE ---
+  function renderInteriorView(combo, c0, c1, c2, c3, light) {
+    return `
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left / Center: Interactive SVG Architectural Stage (8 Cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-4">
+            
+            <!-- Stage Header Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--wada-border)]">
+              <div>
+                <h4 class="font-bold text-sm text-[var(--wada-text)] flex items-center gap-2">
+                  <span>Architectural Living Room Simulator</span>
+                  <span class="text-[10px] font-mono-code font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border border-[var(--wada-border)]">60-30-10 Proportions</span>
+                </h4>
+                <p class="text-xs text-[var(--wada-text-muted)] mt-0.5">${light.desc}</p>
+              </div>
+
+              <!-- Controls: Rotate Slots & Lighting -->
+              <div class="flex items-center gap-2">
+                <button class="btn-wada-secondary text-xs flex items-center gap-1.5" onclick="window.cycleRealWorldSlots()" title="Rotate color assignments across wall, sofa, and accent furniture">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                  <span>Swap Color Slots</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Lighting Selector Strip -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
+              <span class="text-[var(--wada-text-subtle)] uppercase font-semibold text-[10px] whitespace-nowrap">Lighting:</span>
+              ${[
+                ['warm', '🌅 Warm Evening 2700K'],
+                ['daylight', '☀️ Studio Daylight 5000K'],
+                ['golden', '🌇 Golden Hour 3200K'],
+                ['sumi', '🌙 Sumi Midnight 2200K']
+              ].map(([key, label]) => `
+                <button class="px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap transition-all ${roomLighting === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${key}')">
+                  ${label}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- THE VECTOR ARCHITECTURAL ROOM SVG -->
+            <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none" style="aspect-ratio: 900 / 520;">
+              
+              <svg viewBox="0 0 900 520" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <!-- Lighting Gradients -->
+                  <linearGradient id="wallGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="${c0.hex}" stop-opacity="0.92" />
+                    <stop offset="100%" stop-color="${c0.hex}" stop-opacity="1" />
+                  </linearGradient>
+
+                  <!-- Ceiling Gradient -->
+                  <linearGradient id="ceilingGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                    <stop offset="0%" stop-color="#eae6dd" stop-opacity="0.8" />
+                    <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+                  </linearGradient>
+
+                  <!-- Floor Parquet Hardwood Perspective -->
+                  <linearGradient id="floorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#cbbba5" />
+                    <stop offset="100%" stop-color="#8c775d" />
+                  </linearGradient>
+
+                  <!-- Lamp Cone of Warm Light -->
+                  <radialGradient id="lampCone" cx="725" cy="225" r="260" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="${light.lampLightColor}" stop-opacity="${light.lampBeamOpacity}" />
+                    <stop offset="40%" stop-color="${light.lampLightColor}" stop-opacity="${Number(light.lampBeamOpacity) * 0.45}" />
+                    <stop offset="100%" stop-color="${light.lampLightColor}" stop-opacity="0" />
+                  </radialGradient>
+
+                  <!-- Sofa Shadow -->
+                  <radialGradient id="sofaShadow" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="${light.shadowColor}" />
+                    <stop offset="100%" stop-color="transparent" />
+                  </radialGradient>
+
+                  <!-- Wall Art Gradient -->
+                  <linearGradient id="artGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="${c1.hex}" />
+                    <stop offset="50%" stop-color="${c2.hex}" />
+                    <stop offset="100%" stop-color="${c3.hex}" />
+                  </linearGradient>
+                </defs>
+
+                <!-- CEILING -->
+                <polygon points="0,0 900,0 760,60 140,60" fill="url(#ceilingGrad)" />
+                <line x1="140" y1="60" x2="760" y2="60" stroke="#d5cebf" stroke-width="2" />
+
+                <!-- BACK ACCENT WALL (60% DOMINANT ENVELOPE) -->
+                <rect x="140" y="60" width="620" height="300" fill="url(#wallGradient)" />
+                
+                <!-- Architectural Wall Wainscoting / Vertical Slats -->
+                <g opacity="0.12" stroke="#ffffff" stroke-width="1">
+                  <line x1="200" y1="60" x2="200" y2="360" />
+                  <line x1="260" y1="60" x2="260" y2="360" />
+                  <line x1="320" y1="60" x2="320" y2="360" />
+                  <line x1="580" y1="60" x2="580" y2="360" />
+                  <line x1="640" y1="60" x2="640" y2="360" />
+                  <line x1="700" y1="60" x2="700" y2="360" />
+                  <line x1="140" y1="280" x2="760" y2="280" stroke-width="2" />
+                </g>
+
+                <!-- LEFT WALL (PERSPECTIVE) WITH SHOJI WINDOW -->
+                <polygon points="0,0 140,60 140,360 0,520" fill="#e2dcce" />
+                <!-- Shoji Screen Frame on Left Wall -->
+                <polygon points="20,70 120,105 120,310 20,360" fill="#ffffff" stroke="#5a4d3f" stroke-width="3" opacity="0.9" />
+                <g stroke="#7b6c59" stroke-width="1.5" opacity="0.7">
+                  <line x1="20" y1="140" x2="120" y2="155" />
+                  <line x1="20" y1="210" x2="120" y2="205" />
+                  <line x1="20" y1="280" x2="120" y2="255" />
+                  <line x1="70" y1="88" x2="70" y2="335" />
+                </g>
+
+                <!-- RIGHT WALL (PERSPECTIVE) -->
+                <polygon points="760,60 900,0 900,520 760,360" fill="#cfc7b7" />
+                <line x1="760" y1="60" x2="760" y2="360" stroke="#b2a895" stroke-width="2" />
+
+                <!-- FLOOR (PERSPECTIVE HARDWOOD OAK) -->
+                <polygon points="0,520 900,520 760,360 140,360" fill="url(#floorGrad)" />
+                <!-- Floor Perspective Planks -->
+                <g stroke="#6e5c46" stroke-width="1" opacity="0.35">
+                  <line x1="140" y1="360" x2="0" y2="520" />
+                  <line x1="260" y1="360" x2="150" y2="520" />
+                  <line x1="380" y1="360" x2="320" y2="520" />
+                  <line x1="450" y1="360" x2="450" y2="520" />
+                  <line x1="520" y1="360" x2="580" y2="520" />
+                  <line x1="640" y1="360" x2="750" y2="520" />
+                  <line x1="760" y1="360" x2="900" y2="520" />
+                  <line x1="90" y1="410" x2="810" y2="410" />
+                  <line x1="40" y1="465" x2="860" y2="465" />
+                </g>
+                <!-- Baseboard molding -->
+                <polygon points="140,354 760,354 760,360 140,360" fill="#2d261e" />
+
+                <!-- GALLERY WALL ART PIECE (Center) -->
+                <rect x="360" y="90" width="180" height="130" fill="#18181b" rx="2" />
+                <rect x="370" y="100" width="160" height="110" fill="#faf8f5" />
+                <!-- Abstract Geometric Art using palette colors -->
+                <g transform="translate(375, 105)">
+                  <circle cx="75" cy="50" r="38" fill="${c1.hex}" />
+                  <rect x="25" y="25" width="60" height="50" fill="${c2.hex}" opacity="0.85" rx="4" />
+                  <circle cx="105" cy="65" r="24" fill="${c3.hex}" opacity="0.9" />
+                  <line x1="20" y1="75" x2="130" y2="25" stroke="${c0.hex}" stroke-width="3" />
+                </g>
+
+                <!-- DESIGNER OVAL AREA RUG -->
+                <ellipse cx="450" cy="445" rx="260" ry="55" fill="${c2.hex}" opacity="0.75" />
+                <ellipse cx="450" cy="445" rx="245" ry="50" fill="${c0.hex}" opacity="0.4" stroke="#ffffff" stroke-dasharray="4,4" stroke-width="1.5" />
+
+                <!-- SOFA DROP SHADOW -->
+                <ellipse cx="430" cy="425" rx="190" ry="25" fill="url(#sofaShadow)" opacity="0.8" />
+
+                <!-- MODERNIST 3-SEATER SOFA (30% SECONDARY) -->
+                <g transform="translate(240, 275)">
+                  <!-- Wooden base frame & legs -->
+                  <rect x="20" y="115" width="340" height="14" rx="3" fill="#3a2e24" />
+                  <polygon points="40,129 35,146 45,146" fill="#2a1f17" />
+                  <polygon points="120,129 117,146 125,146" fill="#2a1f17" />
+                  <polygon points="260,129 257,146 265,146" fill="#2a1f17" />
+                  <polygon points="340,129 335,146 345,146" fill="#2a1f17" />
+
+                  <!-- Sofa Backrest Cushion (Color c1) -->
+                  <rect x="25" y="15" width="330" height="75" rx="14" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.12" stroke-width="2" />
+                  
+                  <!-- Left & Right Armrests -->
+                  <rect x="15" y="40" width="35" height="75" rx="10" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
+                  <rect x="330" y="40" width="35" height="75" rx="10" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
+
+                  <!-- Seat Cushions (3 sections) -->
+                  <rect x="48" y="70" width="92" height="48" rx="8" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.15" stroke-width="1.5" />
+                  <rect x="144" y="70" width="92" height="48" rx="8" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.15" stroke-width="1.5" />
+                  <rect x="240" y="70" width="92" height="48" rx="8" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.15" stroke-width="1.5" />
+
+                  <!-- Accent Throw Cushions (Color c2 & c0) -->
+                  <rect x="58" y="45" width="42" height="38" rx="6" fill="${c2.hex}" transform="rotate(-8 58 45)" stroke="#000000" stroke-opacity="0.1" />
+                  <rect x="285" y="45" width="40" height="38" rx="6" fill="${c0.hex}" transform="rotate(10 285 45)" stroke="#000000" stroke-opacity="0.1" />
+                </g>
+
+                <!-- MODERN MINIMALIST COFFEE TABLE -->
+                <g transform="translate(390, 410)">
+                  <ellipse cx="60" cy="15" rx="75" ry="20" fill="#2d251e" opacity="0.3" />
+                  <!-- Table Top -->
+                  <ellipse cx="60" cy="5" rx="70" ry="18" fill="#f5ede3" stroke="#d5c8b7" stroke-width="1.5" />
+                  <!-- Fluted base -->
+                  <path d="M35,6 C35,25 85,25 85,6" fill="#8c775d" opacity="0.9" />
+                  <!-- Ceramic Matcha Vessel & Cup -->
+                  <ellipse cx="50" cy="0" rx="9" ry="6" fill="${c2.hex}" />
+                  <circle cx="75" cy="2" r="5" fill="${c1.hex}" />
+                </g>
+
+                <!-- SCULPTURAL ACCENT ARMCHAIR (10% ACCENT - Color c2) -->
+                <g transform="translate(640, 310)">
+                  <ellipse cx="60" cy="115" rx="45" ry="14" fill="url(#sofaShadow)" opacity="0.7" />
+                  <!-- Armchair Legs -->
+                  <line x1="30" y1="90" x2="20" y2="120" stroke="#1f1812" stroke-width="3" stroke-linecap="round" />
+                  <line x1="85" y1="90" x2="95" y2="120" stroke="#1f1812" stroke-width="3" stroke-linecap="round" />
+                  <!-- Curved Seat Shell (Color c2) -->
+                  <path d="M15,40 C10,95 105,95 100,40 C95,15 20,15 15,40 Z" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
+                  <!-- Soft Seat Pillow -->
+                  <ellipse cx="58" cy="58" rx="34" ry="16" fill="${c3.hex}" opacity="0.85" />
+                </g>
+
+                <!-- ARCHITECTURAL ARC FLOOR LAMP -->
+                <g transform="translate(710, 140)">
+                  <!-- Lamp Base on Floor -->
+                  <ellipse cx="30" cy="275" rx="22" ry="7" fill="#18181b" />
+                  <!-- Elegant Curved Arc Stem -->
+                  <path d="M30,275 C30,70 15,20 -40,30" fill="none" stroke="#221e1a" stroke-width="4" stroke-linecap="round" />
+                  <!-- Parchment Lamp Shade -->
+                  <path d="M-55,30 L-25,30 L-20,50 L-60,50 Z" fill="#fff5ea" stroke="#d4c5b2" stroke-width="1.5" />
+                  <!-- Inner Light Filament -->
+                  <circle cx="-40" cy="42" r="5" fill="${light.lampLightColor}" />
+                  <!-- Glowing Cone of Downlight -->
+                  <polygon points="-40,48 -140,260 60,260" fill="url(#lampCone)" />
+                </g>
+
+                <!-- AMBIENT ATMOSPHERE OVERLAY (Circadian Lighting Filter) -->
+                <rect x="0" y="0" width="900" height="520" fill="${light.ambientTint}" pointer-events="none" />
+                <rect x="0" y="0" width="900" height="520" fill="${light.floorShine}" mix-blend-mode="overlay" pointer-events="none" />
+              </svg>
+
+            </div>
+
+            <!-- Proportion Legend Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c0.hex};"></span>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">60% Wall Envelope</div>
+                  <div class="text-xs font-bold text-[var(--wada-text)]">${c0.name}</div>
+                  <div class="text-[10px] font-mono-code opacity-75">${c0.hex}</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c1.hex};"></span>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">30% Sofa Upholstery</div>
+                  <div class="text-xs font-bold text-[var(--wada-text)]">${c1.name}</div>
+                  <div class="text-[10px] font-mono-code opacity-75">${c1.hex}</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c2.hex};"></span>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">10% Accent Furniture &amp; Art</div>
+                  <div class="text-xs font-bold text-[var(--wada-text)]">${c2.name}</div>
+                  <div class="text-[10px] font-mono-code opacity-75">${c2.hex}</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Material & Architectural Specifications Card (4 Cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          
+          <!-- Spec Breakdown Card -->
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[var(--wada-border)]">
+              <h4 class="font-bold text-sm text-[var(--wada-text)]">Architectural FF&amp;E Specification</h4>
+              <button class="btn-wada-secondary text-xs flex items-center gap-1" onclick="window.copyInteriorSpec()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Copy Spec</span>
+              </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Recommended Space Archetype</span>
+                <span class="text-[var(--wada-text)] font-semibold text-sm">
+                  ${combo.id === 1 ? 'Mid-Century Architectural Living Room' :
+                    combo.id === 2 ? 'Art Deco Penthouse Dining Salon' :
+                    combo.id === 3 ? 'Japandi Minimalist Sanctuary Bedroom' :
+                    combo.id === 5 ? 'Showa Moody Executive Library' :
+                    combo.id === 11 ? 'Wabi-Sabi Spa Bathroom & Onsen' :
+                    combo.id === 348 ? 'Sovereign Biophilic Reception Lounge' :
+                    'Modern Contemporary Residence / Open Salon'}
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Wall &amp; Architectural Envelope (60%)</span>
+                <span class="text-[var(--wada-text)] font-medium">
+                  Limewash or Roman Clay in <strong>${c0.name}</strong> (${c0.hex}). Light Reflectance Value tuned for diffuse non-glare daylight bounce.
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Primary Furniture &amp; Millwork (30%)</span>
+                <span class="text-[var(--wada-text)] font-medium">
+                  Low-slung modular seating in <strong>${c1.name}</strong> (${c1.hex}) textured bouclé or saddle leather; smoked oak and hinoki joinery.
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Accent Decor &amp; Lighting (10%)</span>
+                <span class="text-[var(--wada-text)] font-medium">
+                  Hand-thrown glazed stoneware in <strong>${c2.name}</strong> (${c2.hex}), brushed unlacquered brass hardware, and hand-knotted wool area rug.
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Curated Materials &amp; Textures</span>
+                <div class="flex flex-wrap gap-1.5 mt-1.5">
+                  <span class="px-2 py-0.5 rounded bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-[11px] font-medium">White Oak</span>
+                  <span class="px-2 py-0.5 rounded bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-[11px] font-medium">Belgian Linen</span>
+                  <span class="px-2 py-0.5 rounded bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-[11px] font-medium">Honed Travertine</span>
+                  <span class="px-2 py-0.5 rounded bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-[11px] font-medium">Unlacquered Brass</span>
+                  <span class="px-2 py-0.5 rounded bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-[11px] font-medium">Washi Paper</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[var(--wada-border)] flex items-center justify-between">
+              <a href="docs/INTERIOR_DESIGN_GUIDE.md" target="_blank" class="text-xs font-bold text-[var(--wada-vermilion)] hover:underline flex items-center gap-1">
+                <span>Read Full Interior Guide (.md)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    `;
+  }
+
+  // --- SUB-VIEW: FASHION & DRESS STYLING ---
+  function renderFashionView(combo, c0, c1, c2, c3) {
+    return `
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left: Interactive SVG Outfit Mannequin Stage (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-4">
+            
+            <!-- Stage Header Toolbar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--wada-border)]">
+              <div>
+                <h4 class="font-bold text-sm text-[var(--wada-text)] flex items-center gap-2">
+                  <span>Apparel &amp; Wardrobe Mannequin</span>
+                  <span class="text-[10px] font-mono-code font-bold uppercase px-2 py-0.5 rounded-full bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border border-[var(--wada-border)]">70-20-10 Rule</span>
+                </h4>
+                <p class="text-xs text-[var(--wada-text-muted)] mt-0.5">
+                  Inspired by Sanzo Wada's 1954 Academy Award for Best Costume Design.
+                </p>
+              </div>
+
+              <!-- Silhouette Selector -->
+              <div class="flex items-center gap-1.5 p-1 bg-[var(--wada-surface-subtle)] rounded-lg border border-[var(--wada-border)] text-xs">
+                ${[
+                  ['smart', 'Tailored Smart Casual'],
+                  ['streetwear', 'Workwear / Street'],
+                  ['robe', 'Modern Haori / Kimono']
+                ].map(([key, label]) => `
+                  <button class="px-2.5 py-1 rounded-md font-semibold transition-all ${fashionSilhouette === key ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${key}')">
+                    ${label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- THE VECTOR FASHION MANNEQUIN SVG -->
+            <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#17171a] shadow-inner select-none flex items-center justify-center p-4" style="aspect-ratio: 600 / 600;">
+              
+              <svg viewBox="0 0 600 600" class="w-full h-full max-h-[560px]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <!-- Studio Pedestal Gradient -->
+                  <radialGradient id="mannequinPedestal" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#323238" />
+                    <stop offset="100%" stop-color="#17171a" />
+                  </radialGradient>
+
+                  <!-- Fabric Texture Overlay -->
+                  <linearGradient id="fabricShading" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
+                    <stop offset="50%" stop-color="#000000" stop-opacity="0" />
+                    <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
+                  </linearGradient>
+                </defs>
+
+                <!-- Studio Backdrop & Pedestal -->
+                <ellipse cx="300" cy="545" rx="190" ry="24" fill="url(#mannequinPedestal)" />
+                <ellipse cx="300" cy="545" rx="140" ry="16" fill="#0d0d0f" opacity="0.6" />
+
+                <!-- MANNEQUIN HEAD & NECK (Minimalist Silhouette) -->
+                <ellipse cx="300" cy="85" rx="32" ry="42" fill="#d9d2c5" />
+                <path d="M288,122 L312,122 L316,150 L284,150 Z" fill="#c4bcad" />
+
+                ${fashionSilhouette === 'smart' ? `
+                  <!-- ============================================== -->
+                  <!-- 1. TAILORED SMART CASUAL SILHOUETTE            -->
+                  <!-- ============================================== -->
+                  
+                  <!-- INNER SHIRT & TIE (20% LAYER - Color c1) -->
+                  <g>
+                    <!-- Shirt Collar & Chest -->
+                    <polygon points="275,150 325,150 335,270 265,270" fill="${c1.hex}" />
+                    <polygon points="275,150 300,180 280,180" fill="#ffffff" />
+                    <polygon points="325,150 300,180 320,180" fill="#ffffff" />
+                    <!-- Woven Silk Tie (Color c2 - 10% Accent) -->
+                    <polygon points="296,178 304,178 308,275 300,295 292,275" fill="${c2.hex}" />
+                  </g>
+
+                  <!-- TAILORED TROUSERS (Color c2 or c0) -->
+                  <g>
+                    <polygon points="245,310 355,310 365,490 325,490 300,360 275,490 235,490" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                    <!-- Center Crease Lines -->
+                    <line x1="255" y1="330" x2="255" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
+                    <line x1="345" y1="330" x2="345" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
+                  </g>
+
+                  <!-- TAILORED OVERCOAT / BLAZER (70% FOUNDATION - Color c0) -->
+                  <g>
+                    <!-- Left Shoulder & Coat Panel -->
+                    <path d="M285,150 L210,180 L195,360 L260,370 L275,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                    <!-- Right Shoulder & Coat Panel -->
+                    <path d="M315,150 L390,180 L405,360 L340,370 L325,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                    <!-- Left Lapel -->
+                    <polygon points="280,150 250,225 285,250 270,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
+                    <!-- Right Lapel -->
+                    <polygon points="320,150 350,225 315,250 330,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
+                    <!-- Silk Pocket Square (Color c3 or c1) -->
+                    <polygon points="345,230 360,220 365,232" fill="${c3.hex}" />
+                    <!-- Coat Sleeves & Hands -->
+                    <path d="M210,180 L175,320 L205,330 L230,220 Z" fill="${c0.hex}" />
+                    <ellipse cx="178" cy="335" rx="10" ry="14" fill="#d9d2c5" />
+                    <path d="M390,180 L425,320 L395,330 L370,220 Z" fill="${c0.hex}" />
+                    <ellipse cx="422" cy="335" rx="10" ry="14" fill="#d9d2c5" />
+                  </g>
+
+                  <!-- LEATHER TOTE BAG (Color c1 or c2) -->
+                  <g transform="translate(145, 330)">
+                    <rect x="0" y="20" width="45" height="55" rx="5" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.3" stroke-width="2" />
+                    <path d="M12,20 C12,0 33,0 33,20" fill="none" stroke="#221e1a" stroke-width="3" />
+                  </g>
+
+                  <!-- DRESS SHOES / LOAFERS -->
+                  <g>
+                    <!-- Left Loafer -->
+                    <path d="M232,490 L260,490 C265,510 240,520 220,520 L220,505 Z" fill="#1f1a16" />
+                    <ellipse cx="235" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.2" />
+                    <!-- Right Loafer -->
+                    <path d="M368,490 L340,490 C335,510 360,520 380,520 L380,505 Z" fill="#1f1a16" />
+                    <ellipse cx="365" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.2" />
+                  </g>
+                ` : fashionSilhouette === 'streetwear' ? `
+                  <!-- ============================================== -->
+                  <!-- 2. JAPANESE WORKWEAR & STREETWEAR SILHOUETTE   -->
+                  <!-- ============================================== -->
+                  
+                  <!-- OVERSIZED HEAVYWEIGHT TEE (Color c1 - 20% Layer) -->
+                  <path d="M250,155 L350,155 L365,300 L235,300 Z" fill="${c1.hex}" />
+                  <polygon points="275,155 325,155 300,175" fill="#ffffff" opacity="0.25" />
+
+                  <!-- RELAXED WIDE-LEG CARGO PANTS (Color c2) -->
+                  <g>
+                    <polygon points="230,290 370,290 380,495 330,495 300,340 270,495 220,495" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
+                    <!-- Cargo Pocket Flaps -->
+                    <rect x="215" y="360" width="28" height="38" rx="4" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" />
+                    <rect x="357" y="360" width="28" height="38" rx="4" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" />
+                  </g>
+
+                  <!-- BOXY UTILITY CHORE JACKET (Color c0 - 70% Foundation) -->
+                  <g>
+                    <path d="M270,150 L190,185 L180,335 L245,340 L260,200 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                    <path d="M330,150 L410,185 L420,335 L355,340 L340,200 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                    <!-- Workwear Pockets -->
+                    <rect x="195" y="270" width="38" height="42" rx="4" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
+                    <rect x="367" y="270" width="38" height="42" rx="4" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
+                    <!-- Sleeves -->
+                    <path d="M190,185 L155,310 L185,320 L210,210 Z" fill="${c0.hex}" />
+                    <path d="M410,185 L445,310 L415,320 L390,210 Z" fill="${c0.hex}" />
+                  </g>
+
+                  <!-- KNIT BEANIE (Color c3 or c0) -->
+                  <path d="M265,75 C265,45 335,45 335,75 Z" fill="${c3.hex}" />
+                  <rect x="260" y="70" width="80" height="14" rx="4" fill="${c3.hex}" stroke="#000000" stroke-opacity="0.2" />
+
+                  <!-- RETRO MULTI-PANEL SNEAKERS -->
+                  <g>
+                    <!-- Left Sneaker -->
+                    <path d="M215,495 L265,495 C270,515 235,525 210,525 Z" fill="#ffffff" stroke="#121215" stroke-width="2" />
+                    <rect x="220" y="500" width="30" height="8" rx="2" fill="${c0.hex}" />
+                    <!-- Right Sneaker -->
+                    <path d="M385,495 L335,495 C330,515 365,525 390,525 Z" fill="#ffffff" stroke="#121215" stroke-width="2" />
+                    <rect x="350" y="500" width="30" height="8" rx="2" fill="${c0.hex}" />
+                  </g>
+                ` : `
+                  <!-- ============================================== -->
+                  <!-- 3. MODERN HAORI & KIMONO DRAPED SILHOUETTE     -->
+                  <!-- ============================================== -->
+                  
+                  <!-- INNER KIMONO TUNIC (Color c1) -->
+                  <g>
+                    <polygon points="260,150 340,150 360,340 240,340" fill="${c1.hex}" />
+                    <polygon points="260,150 320,240 280,240" fill="#fdfbf7" />
+                    <!-- WOVEN OBI SASH WRAP (Color c3 or c2) -->
+                    <rect x="245" y="275" width="110" height="35" rx="3" fill="${c3.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="1.5" />
+                  </g>
+
+                  <!-- WIDE HAKAMA PLEATED TROUSERS (Color c2) -->
+                  <g>
+                    <polygon points="245,310 355,310 395,505 325,505 300,360 275,505 205,505" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                    <line x1="250" y1="320" x2="235" y2="500" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
+                    <line x1="350" y1="320" x2="365" y2="500" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
+                  </g>
+
+                  <!-- FLOWING MODERNIST HAORI JACKET (Color c0 - 70% Foundation) -->
+                  <g>
+                    <path d="M260,150 L160,195 L145,390 L235,395 L255,240 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
+                    <path d="M340,150 L440,195 L455,390 L365,395 L345,240 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
+                    <!-- Wide Draped Kimono Sleeves -->
+                    <path d="M160,195 L105,340 L165,360 L190,230 Z" fill="${c0.hex}" />
+                    <path d="M440,195 L495,340 L435,360 L410,230 Z" fill="${c0.hex}" />
+                    <!-- Haori Collar Lapel Trim -->
+                    <polygon points="260,150 245,395 258,395 272,150" fill="${c2.hex}" />
+                    <polygon points="340,150 355,395 342,395 328,150" fill="${c2.hex}" />
+                  </g>
+
+                  <!-- LEATHER TABI BOOTS -->
+                  <g>
+                    <!-- Left Tabi Boot -->
+                    <path d="M205,505 L235,505 C238,525 210,530 195,530 Z" fill="#1c1c1f" />
+                    <!-- Right Tabi Boot -->
+                    <path d="M395,505 L365,505 C362,525 390,530 405,530 Z" fill="#1c1c1f" />
+                  </g>
+                `}
+
+              </svg>
+
+            </div>
+
+            <!-- Sartorial 70-20-10 Legend Strip -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c0.hex};"></span>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">70% Foundation Outer</div>
+                  <div class="text-xs font-bold text-[var(--wada-text)]">${c0.name}</div>
+                  <div class="text-[10px] font-mono-code opacity-75">${c0.hex}</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c1.hex};"></span>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">20% Inner Layer</div>
+                  <div class="text-xs font-bold text-[var(--wada-text)]">${c1.name}</div>
+                  <div class="text-[10px] font-mono-code opacity-75">${c1.hex}</div>
+                </div>
+              </div>
+
+              <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
+                <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c2.hex};"></span>
+                <div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">10% Punctuation &amp; Pants</div>
+                  <div class="text-xs font-bold text-[var(--wada-text)]">${c2.name}</div>
+                  <div class="text-[10px] font-mono-code opacity-75">${c2.hex}</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Right: Sartorial Specs Card (5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-4">
+            <div class="flex items-center justify-between pb-3 border-b border-[var(--wada-border)]">
+              <h4 class="font-bold text-sm text-[var(--wada-text)]">Sartorial Formula &amp; Wardrobe Guide</h4>
+              <button class="btn-wada-secondary text-xs flex items-center gap-1" onclick="window.copyFashionSpec()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Copy Outfit Spec</span>
+              </button>
+            </div>
+
+            <div class="space-y-3.5 text-xs">
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Style Archetype</span>
+                <span class="text-[var(--wada-text)] font-semibold text-sm">
+                  ${fashionSilhouette === 'smart' ? 'Tokyo Creative Director & Tailored Sartorialism' :
+                    fashionSilhouette === 'streetwear' ? 'Japanese Modern Utilitarian & Workwear' :
+                    'Avant-Garde Draped Haori & Minimalist Kimono'}
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Outerwear Foundation (70%)</span>
+                <span class="text-[var(--wada-text)] font-medium">
+                  Heavyweight Irish linen or wool melton in <strong>${c0.name}</strong> (${c0.hex}). Creates the dominant architectural silhouette.
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Inner Focal Layer (20%)</span>
+                <span class="text-[var(--wada-text)] font-medium">
+                  Fine-gauge merino knit or poplin shirting in <strong>${c1.name}</strong> (${c1.hex}). Provides visual breathing room and high-frequency harmony.
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Trousers &amp; Footwear Punctuation (10%)</span>
+                <span class="text-[var(--wada-text)] font-medium">
+                  Tailored trousers in <strong>${c2.name}</strong> (${c2.hex}), grounded by burnished cordovan calfskin footwear and silk accessories.
+                </span>
+              </div>
+
+              <div>
+                <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Recommended Fabric Weights &amp; Textures</span>
+                <div class="grid grid-cols-2 gap-2 mt-1.5">
+                  <div class="p-2 rounded-lg bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]">
+                    <span class="font-bold text-[11px] block">Outer Layer</span>
+                    <span class="text-[10px] text-[var(--wada-text-muted)]">380gsm Melton Wool / Raw Selvedge Twill</span>
+                  </div>
+                  <div class="p-2 rounded-lg bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]">
+                    <span class="font-bold text-[11px] block">Base Layer</span>
+                    <span class="text-[10px] text-[var(--wada-text-muted)]">240gsm Combed Cotton / Mulberry Silk</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-[var(--wada-border)] flex items-center justify-between">
+              <a href="docs/FASHION_STYLING_GUIDE.md" target="_blank" class="text-xs font-bold text-[var(--wada-vermilion)] hover:underline flex items-center gap-1">
+                <span>Read Full Fashion Guide (.md)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    `;
+  }
+
+  // --- SUB-VIEW: DESIGN GUIDES & DOCUMENTATION (.MD) ---
+  function renderDocsView(combo) {
+    return `
+      <div class="flex flex-col gap-6">
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Doc 1: Interior Design Guide -->
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="hanko-seal text-[10px] py-0.5 px-2">空間指針</span>
+                <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">INTERIOR_DESIGN_GUIDE.md</span>
+              </div>
+              <h3 class="font-bold text-base text-[var(--wada-text)]">Interior Design &amp; Architectural Manual</h3>
+              <p class="text-xs text-[var(--wada-text-muted)] mt-2 leading-relaxed">
+                Comprehensive guide to the 60-30-10 rule, room-by-room blueprints (Living room, bedroom, kitchen, library, spa bath), material translation (oak, walnut, travertine, brass, washi), and lighting color temperatures (2200K–5000K).
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[var(--wada-border)]">
+              <a href="docs/INTERIOR_DESIGN_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5">
+                <span>Open Interior Guide (.md)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Doc 2: Fashion Styling Guide -->
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="hanko-seal text-[10px] py-0.5 px-2">服飾指針</span>
+                <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">FASHION_STYLING_GUIDE.md</span>
+              </div>
+              <h3 class="font-bold text-base text-[var(--wada-text)]">Fashion Styling &amp; Apparel Guide</h3>
+              <p class="text-xs text-[var(--wada-text-muted)] mt-2 leading-relaxed">
+                Sartorial rules celebrating Wada's 1954 Oscar-winning costume design for <em>Gate of Hell</em>. Explores the 70-20-10 wardrobe ratio, fabric physics (melton wool, mulberry silk, Irish linen, cordovan leather), and 10-piece capsule wardrobes.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[var(--wada-border)]">
+              <a href="docs/FASHION_STYLING_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5">
+                <span>Open Fashion Guide (.md)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <!-- Doc 3: Color Combinations Lookbook -->
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="hanko-seal text-[10px] py-0.5 px-2">配色見本帖</span>
+                <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">COLOR_COMBINATIONS_LOOKBOOK.md</span>
+              </div>
+              <h3 class="font-bold text-base text-[var(--wada-text)]">Design Lookbook: Interiors &amp; Outfits</h3>
+              <p class="text-xs text-[var(--wada-text-muted)] mt-2 leading-relaxed">
+                Curated master lookbook covering 25+ iconic Wada combinations across 2, 3, and 4-color palettes. Each palette features an exact Interior Blueprint + Complete Outfit Formulation with material and fabric specs.
+              </p>
+            </div>
+            <div class="pt-4 border-t border-[var(--wada-border)]">
+              <a href="docs/COLOR_COMBINATIONS_LOOKBOOK.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5">
+                <span>Open Lookbook (.md)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    `;
   }
 
   // Render UI Simulator Lab (Tab 2)
@@ -985,6 +1849,8 @@
 
     // Toggle panels
     document.getElementById('panel-gallery').classList.toggle('hidden', tabName !== 'gallery');
+    const panelRw = document.getElementById('panel-realworld');
+    if (panelRw) panelRw.classList.toggle('hidden', tabName !== 'realworld');
     document.getElementById('panel-simulator').classList.toggle('hidden', tabName !== 'simulator');
     document.getElementById('panel-poster').classList.toggle('hidden', tabName !== 'poster');
     document.getElementById('panel-accessibility').classList.toggle('hidden', tabName !== 'accessibility');
@@ -992,6 +1858,7 @@
 
     playSound('tick');
 
+    if (tabName === 'realworld') renderRealWorldLab();
     if (tabName === 'simulator') renderSimulatorLab();
     if (tabName === 'poster') renderPosterLab();
     if (tabName === 'accessibility') renderAccessibilityLab();
@@ -1003,6 +1870,72 @@
   window.selectStudioPalette = selectPalette;
   window.downloadPaletteCardPng = downloadPaletteCardPng;
   window.toggleStudioTheme = toggleTheme;
+
+  // Real-World Lab Public Handlers
+  window.setRealWorldMode = function (mode) {
+    realWorldMode = mode;
+    renderRealWorldLab();
+    playSound('tick');
+  };
+
+  window.setRoomLighting = function (lighting) {
+    roomLighting = lighting;
+    renderRealWorldLab();
+    playSound('tick');
+  };
+
+  window.setFashionSilhouette = function (silhouette) {
+    fashionSilhouette = silhouette;
+    renderRealWorldLab();
+    playSound('tick');
+  };
+
+  window.cycleRealWorldSlots = function () {
+    if (!currentPalette) return;
+    slotOffset = (slotOffset + 1) % currentPalette.colors.length;
+    renderRealWorldLab();
+    playSound('pop');
+    showToast(`Swapped color slot distribution!`, ICONS.dice);
+  };
+
+  window.copyInteriorSpec = function () {
+    const combo = currentPalette;
+    if (!combo) return;
+    const colors = combo.colors;
+    const n = colors.length;
+    const c0 = colors[(0 + slotOffset) % n];
+    const c1 = colors[(1 + slotOffset) % n] || c0;
+    const c2 = colors[(2 + slotOffset) % n] || c1;
+    const text = `# Sanzo Wada Architectural Interior Specification\n` +
+      `Palette #${combo.id} • ${combo.name_jp} (${combo.name_en})\n` +
+      `--------------------------------------------------\n` +
+      `• 60% Wall / Architectural Envelope: ${c0.name} (${c0.hex})\n` +
+      `• 30% Major Upholstery / Furniture: ${c1.name} (${c1.hex})\n` +
+      `• 10% Accent Decor / Art / Rug: ${c2.name} (${c2.hex})\n` +
+      `• Recommended Lighting: 2700K Warm Incandescent or 3000K Soft White\n` +
+      `• Key Materials: Rift-Sawn White Oak, Belgian Linen, Honed Travertine, Unlacquered Brass\n` +
+      `Reference: docs/INTERIOR_DESIGN_GUIDE.md`;
+    copyText(text, `Copied Palette #${combo.id} Interior Spec!`);
+  };
+
+  window.copyFashionSpec = function () {
+    const combo = currentPalette;
+    if (!combo) return;
+    const colors = combo.colors;
+    const n = colors.length;
+    const c0 = colors[(0 + slotOffset) % n];
+    const c1 = colors[(1 + slotOffset) % n] || c0;
+    const c2 = colors[(2 + slotOffset) % n] || c1;
+    const text = `# Sanzo Wada Fashion & Wardrobe Specification\n` +
+      `Palette #${combo.id} • ${combo.name_jp} (${combo.name_en})\n` +
+      `--------------------------------------------------\n` +
+      `• 70% Foundation Outerwear / Suit: ${c0.name} (${c0.hex})\n` +
+      `• 20% Focal Layer / Knit / Shirt: ${c1.name} (${c1.hex})\n` +
+      `• 10% Punctuation / Trousers / Shoes: ${c2.name} (${c2.hex})\n` +
+      `• Recommended Fabrics: 380gsm Melton Wool, Combed Cotton, Mulberry Silk, Cordovan Leather\n` +
+      `Reference: docs/FASHION_STYLING_GUIDE.md`;
+    copyText(text, `Copied Palette #${combo.id} Outfit Spec!`);
+  };
 
   window.togglePaletteBookmark = function (id) {
     if (bookmarks.has(id)) {
