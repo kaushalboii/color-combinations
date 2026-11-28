@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>A Dictionary of Color Combinations by Sanzo Wada</title>
+    <meta name="description" content="An interactive version of Sanzo Wada's 'A Dictionary of Color Combinations'"/>
+    <meta name="robots" content="index, follow"/>
+    <meta property="og:title" content="A Dictionary of Color Combinations by Sanzo Wada"/>
+    <meta property="og:description" content="An interactive version of Sanzo Wada's 'A Dictionary of Color Combinations'"/>
+    <meta property="og:type" content="website"/>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        blue: '#0044ff'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="assets/style.css"/>
+</head>
+<body id="root" class="bg-white text-black font-sans antialiased">
+
+    <!-- Header -->
+    <header class="w-full content--padding pt-6 md:pt-8 md:header--width--md">
+        <h1>
+            <span class="h1 mr-4 font-light">A Dictionary of Color Combinations</span>
+            <br class="lg:hidden"/>
+            <span class="h1 font-light">by Sanzo Wada</span>
+        </h1>
+        <p id="visible-count" class="text-xs text-gray-400 mt-2 font-mono">348 combinations</p>
+    </header>
+
+    <!-- Top Controls Navigation -->
+    <div class="sticky top-0 px-4 md:px-0 md:fixed md:left-auto md:right-8 flex flex-wrap justify-between md:justify-end pt-4 sm:pt-6 md:pt-8 z-20 bg-white/90 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none pb-3 md:pb-0">
+        
+        <!-- Combination Mode Dropdown -->
+        <div class="relative mr-2 sm:mr-3 mb-2">
+            <button id="combo-mode-btn" aria-label="Choose combination mode" class="button min-w-[5.5rem] sm:min-w-[6.5rem]">
+                <span id="combo-mode-label">All</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="7" fill="none" class="ml-2 w-2.5 h-auto opacity-70">
+                    <path fill="currentColor" fill-rule="evenodd" d="M0 1.25.64.483l5.68 4.734L12 .482l.64.769-6.32 5.266z" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+            <div id="combo-mode-dropdown" class="dropdown-menu hidden">
+                <div class="dropdown-item selected" data-val="All">All</div>
+                <div class="dropdown-item" data-val="2">2 colors</div>
+                <div class="dropdown-item" data-val="3">3 colors</div>
+                <div class="dropdown-item" data-val="4">4 colors</div>
+            </div>
+        </div>
+
+        <!-- Color Mode Dropdown -->
+        <div class="relative mr-2 sm:mr-3 mb-2">
+            <button id="color-mode-btn" aria-label="Choose color mode" class="button min-w-[5.2rem] sm:min-w-[6.2rem]">
+                <span id="color-mode-label">Hex</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="7" fill="none" class="ml-2 w-2.5 h-auto opacity-70">
+                    <path fill="currentColor" fill-rule="evenodd" d="M0 1.25.64.483l5.68 4.734L12 .482l.64.769-6.32 5.266z" clip-rule="evenodd"></path>
+                </svg>
+            </button>
+            <div id="color-mode-dropdown" class="dropdown-menu hidden">
+                <div class="dropdown-item selected" data-val="Hex">Hex</div>
+                <div class="dropdown-item" data-val="RGB">RGB</div>
+                <div class="dropdown-item" data-val="CMYK">CMYK</div>
+            </div>
+        </div>
+
+        <!-- About Button -->
+        <button id="about-btn" aria-label="About" class="button mr-2 sm:mr-3 mb-2">About</button>
+
+        <!-- Index Button -->
+        <button id="index-btn" aria-label="Show Index" class="button mb-2">Index</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <main class="content--padding pb-32">
+        <div id="combinations-container">
+            <!-- Combinations dynamically injected via assets/app.js -->
+        </div>
+    </main>
+
+    <!-- About Modal -->
+    <div id="about-modal" class="modal-overlay hidden">
+        <button id="about-backdrop" class="absolute inset-0 w-full h-full cursor-default" aria-label="Close About Modal"></button>
+        <div class="fixed inset-0 w-full h-full flex flex-col justify-end items-end sm:flex-row-reverse sm:justify-start content--padding py-6 md:py-8 pointer-events-none z-10">
+            <button id="about-close-btn" class="button pointer-events-auto self-start min-w-[4rem] mb-4 sm:mb-0 ml-auto sm:ml-0 font-medium">
+                Back
+            </button>
+            <div class="pointer-events-auto relative sm:mr-6 md:mr-8 w-full sm:max-w-[560px] max-h-[85vh] bg-white p-6 md:p-8 border border-black rounded-[4px] text--block overflow-y-auto shadow-2xl">
+                <h2 class="text-2xl font-light mb-4">About</h2>
+                <p>
+                    <a href="https://en.wikipedia.org/wiki/Sanzo_Wada" target="_blank" rel="noopener noreferrer">Sanzo Wada</a> (和田 三造, 1883–1967) was an influential Japanese painter, costume designer, and pioneer in color theory. In 1927 he founded the Japan Standard Color Association (present-day Japan Color Research Institute).
+                </p>
+                <p>
+                    During the 1930s, he published the seminal 6-volume work <em>A Dictionary of Color Combinations</em> (<em>Haishoku Sōkan</em> / 配色総鑑), curating 348 color combinations across 159 traditional and modern shades. His pairings laid the foundation for modern Japanese commercial design and color harmony.
+                </p>
+                <p>
+                    This interactive web edition reinterprets his work as a modern creative tool, inspired by <a href="https://colors.elwyn.co" target="_blank" rel="noopener noreferrer">Ben Elwyn</a> and <a href="https://github.com/dblodorn/sanzo-wada" target="_blank" rel="noopener noreferrer">Dain M. Blodorn Kim</a>, using color space data mapped by <a href="https://github.com/mattdesl/dictionary-of-colour-combinations" target="_blank" rel="noopener noreferrer">Matt DesLauriers</a>.
+                </p>
+                <div class="border-t border-gray-200 pt-4 mt-6 text-sm text-gray-500">
+                    <p class="mb-1"><strong>Datasets:</strong> Full JSON &amp; CSV files are available in this repository under the <code>data/</code> folder.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Index Modal -->
+    <div id="index-modal" class="modal-overlay hidden">
+        <button id="index-backdrop" class="absolute inset-0 w-full h-full cursor-default" aria-label="Close Index Modal"></button>
+        <div class="fixed inset-0 w-full h-full flex flex-col justify-end items-end sm:flex-row-reverse sm:justify-start content--padding py-6 md:py-8 pointer-events-none z-10">
+            <button id="index-close-btn" class="button pointer-events-auto self-start min-w-[4rem] mb-4 sm:mb-0 ml-auto sm:ml-0 font-medium">
+                Back
+            </button>
+            <div class="pointer-events-auto relative sm:mr-6 md:mr-8 w-full sm:max-w-[340px] h-[85vh] bg-white p-5 border border-black rounded-[4px] flex flex-col shadow-2xl">
+                <div class="mb-4">
+                    <h2 class="text-xl font-light mb-2">Palette Index</h2>
+                    <input 
+                        type="text" 
+                        id="index-search" 
+                        placeholder="Search color name or #ID..." 
+                        class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded focus:border-black focus:outline-none transition-colors"
+                    />
+                </div>
+                <div class="flex-1 overflow-y-auto pr-1">
+                    <ul id="index-list">
+                        <!-- Populated by assets/app.js -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/data.js"></script>
+    <script src="assets/app.js"></script>
+</body>
+</html>
