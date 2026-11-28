@@ -2,55 +2,111 @@
 ### *A Dictionary of Color Combinations (配色総鑑)*
 
 [![GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-22c55e?style=for-the-badge&logo=github)](https://kaushalboii.github.io/color-combinations/)
-[![Release](https://img.shields.io/badge/Release-v1.4.0-blue?style=for-the-badge)](https://github.com/kaushalboii/color-combinations/releases/tag/v1.4.0)
+[![Release](https://img.shields.io/badge/Release-v1.5.0-blue?style=for-the-badge)](https://github.com/kaushalboii/color-combinations/releases/tag/v1.5.0)
+[![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_r128-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-An interactive, modern design studio and complete digital archive of the **348 color combinations** and **159 unique colors** curated by Japanese artist, costume designer, and color theorist **Sanzo Wada** (和田 三造, 1883–1967).
+An interactive, responsive digital laboratory and complete historical archive of the **348 color combinations** and **159 unique colors** created by Japanese artist, costume designer, and color theorist **Sanzo Wada** (和田 三造, 1883–1967).
 
-Originally published across six volumes in the 1930s as *Haishoku Sōkan* (配色総鑑), Wada's work captured traditional Japanese natural dyes alongside Western color science, laying the groundwork for modern Japanese commercial art, architecture, and costume design. In 1954, Wada was awarded the **Academy Award for Best Costume Design** for *Gate of Hell* (地獄門).
+Originally published across six volumes in the 1930s as *Haishoku Sōkan* (配色総鑑), Wada's harmonies pioneered modern color theory by synthesizing traditional Japanese plant and mineral pigments with Western avant-garde movements. In 1954, Wada earned international acclaim by winning the **Academy Award for Best Costume Design** for Teinosuke Kinugasa’s *Gate of Hell* (地獄門).
 
-🌐 **Experience the Live Studio**: **[https://kaushalboii.github.io/color-combinations/](https://kaushalboii.github.io/color-combinations/)**
+🌐 **Live Web Application**: **[https://kaushalboii.github.io/color-combinations/](https://kaushalboii.github.io/color-combinations/)**
 
 ---
 
-## 📚 Real-World Design Manuals & Documentation
+## 🧊 Interactive 3D Spatial Visualizer (Three.js WebGL)
 
-We provide extensive, standalone documentation manuals translating Wada's palettes into practical architectural spaces, residential interiors, and wardrobe styling:
+The studio includes real-time, interactive **3D WebGL models** that translate historical color combinations into physical three-dimensional spaces and garments:
+
+```
+                  +Y (Height)
+                   |
+     [ARC LAMP]    |   BACK WALL (60% C0)
+  [-1.9, 3.1, -0.3]|   [0, 2.7, -2.4]
+       o===========+==========o
+       |           |          |
+       |     [GALLERY ART]    |
+       |     (C0 + C1 + C2)   |
+       |                      |       [2.9, 0.4, 1.4]
+       |      3-SEATER SOFA   |        ACCENT CHAIR (10% C2)
+       |        (30% C1)      |         /
+       |   [0.0, 0.32, 0.0]   |        /
+       |                      |       /
+       |       COFFEE TABLE   |      /
+       |      [0, 0.46, 1.45] |     /
+       o======================+====o___ +X (Width)
+      /   FLUTED WOOL RUG     |
+     /    [0, 0.015, 0.6]     |
+    /
+  +Z (Depth / Camera View)
+```
+
+### 1. 🏡 Architectural Living Room 3D Model
+- **60% Wall Envelope ($C_0$):** Dominant architectural back wall and left return wall rendered in soft matte plaster (`roughness: 0.88`).
+- **30% 3-Seater Sofa ($C_1$):** Upholstered sofa with 3 individual cushions and backrest in secondary textured weave (`roughness: 0.72`).
+- **10% Accent Furniture & Pillows ($C_2$):** Sculptural armchair angled at $-37^\circ$ toward the sofa, plus dual accent silk throw pillows.
+- **Fluted Coffee Table & Ceramic Accent:** Dark Japanese walnut low table (`#1f1d1a`) with dominant-colored ceramic bowl.
+- **Arc Floor Lamp with Real Point Light:** Curved unlacquered brass floor lamp containing a real 3D point light emitter casting soft, real-time depth shadows across the hardwood parquet floor and rug.
+- **Circadian Lighting Simulation:** Dynamically test rooms under 4 calibrated lighting temperatures:
+  - 🌅 **Warm Evening (2700K):** Soft incandescent amber glow (`#ffdf9e`).
+  - ☀️ **Studio Daylight (5000K):** Crisp neutral natural sun exposure (`#ffffff`).
+  - 🌇 **Golden Hour (3200K):** Low-angle sunbeam contrast with elongated shadows (`#ffc278`).
+  - 🌙 **Sumi Midnight (2200K):** Atmospheric Tanizaki chiaroscuro celebrating Japanese shadows (`#ff9933`).
+- **Camera Angle Presets:** One-click instant switching between `Perspective 45°`, `Front View`, `Top-Down Plan`, and `Lounge Focus`.
+
+### 2. 👗 Fashion Runway Mannequin 3D Model
+- **70% Tailored Outerwear ($C_0$):** Sculpted trench coat / duster with open-front draping, structured shoulders, and lapels.
+- **20% Inner Garment ($C_1$):** Crewneck cashmere knit sweater / collared shirt body beneath coat.
+- **10% Tailored Trousers & Accessories ($C_2$):** High-waisted pleated wool slacks, plus structured leather tote bag with brass ring hardware.
+- **Polished Calfskin Footwear:** Classic dress shoes in obsidian black calfskin (`roughness: 0.28, metalness: 0.15`).
+- **Circular Display Pedestal:** Dark slate podium with brushed brass rim.
+- **3-Point Runway Studio Lighting:** Key light (directional shadow definition), fill light (cool ambient recovery), and rim/hair light (warm silhouette halo separation).
+- **Camera Angle Presets:** `Full Body 45°`, `Front Runway`, `Profile Side`, and `Torso Detail`.
+
+### 3. Touch & Mouse Navigation Controls
+- **Rotate $360^\circ$:** Click & drag (Desktop) or single-finger swipe (Mobile).
+- **Zoom / Dolly:** Mouse scroll wheel or two-finger pinch.
+- **Color Slot Swap:** Click **Swap Color Slots** to dynamically rotate assignments across 60%, 30%, and 10% surfaces with zero reload.
+- **3D / 2D Toggle:** Seamlessly switch between the **🧊 3D WebGL Model** and the **📐 2D Architectural / Runway Blueprint**.
+
+---
+
+## 🔍 In-Place Quick Inspector (Zero-Scroll Exploration)
+
+Never lose your position while exploring:
+- Clicking any combination card in the gallery opens an instant modal inspector **right where you are**.
+- Test 3D Rooms, 3D Fashion Mannequins, 2D Blueprints, UI Mockups, Swatch values, and WCAG Contrast without scrolling back to the top.
+- Keyboard navigation: use <kbd>←</kbd> and <kbd>→</kbd> arrow keys to browse adjacent combinations inside the inspector.
+
+---
+
+## 📱 Minimalist, Responsive Design System
+
+- **Clean Card Hierarchy:** Restored clean, uncluttered card aesthetics. Each card features palette ID (`№`), color count badge, bookmark heart, edge-to-edge color swatches with hover tooltips, contrast ratio, and clean `CSS` / `PNG` / `Select` buttons.
+- **Mobile-First Responsive Layout:** Flawless layout matching across mobile phones (375px–430px), tablets (768px–1024px), laptops, and ultrawide monitors.
+- **No Floating Clutter:** Removed bottom floating docks to keep viewport quiet and focused on the artwork.
+- **Three Japanese Themes:**
+  - 📜 **Japanese Washi Paper (Light):** Tactile warm beige ground with subtle paper textures.
+  - ✒️ **Sumi Ink (Dark):** Deep obsidian slate with refined contrast.
+  - 🌙 **Sumi Midnight:** Shadow-drenched aesthetic celebrating Tanizaki's *In Praise of Shadows* (陰翳礼讃).
+
+---
+
+## 📚 Real-World Design Manuals
+
+Extensive standalone documentation guides translating Wada's palettes into practical architecture, residential spaces, and wardrobe styling:
 
 | Manual | Format | Focus & Scope |
 |---|---|---|
-| **[🏡 Interior Design & Architectural Manual](docs/INTERIOR_DESIGN_GUIDE.md)** | `.md` | Practical application of the **60-30-10 Rule** to residential & commercial interiors. Room blueprints (Living Room, Bedroom, Dining, Executive Library, Spa Bathroom), material translation (White Oak, Honed Travertine, Unlacquered Brass, Glazed Zellige, Washi), and Kelvin lighting temperature guide (2200K–5000K). |
-| **[👗 Fashion Styling & Apparel Guide](docs/FASHION_STYLING_GUIDE.md)** | `.md` | Sartorial manual grounded in Wada's Oscar-winning costume design. The **70-20-10 Wardrobe Rule**, fabric texture & light reflection physics (Melton Wool, Mulberry Silk, Irish Linen, Raw Selvedge Denim, Cordovan Leather), seasonal color calibration, and a 10-piece capsule wardrobe formula. |
-| **[📖 Design Lookbook: House Interiors & Outfits](docs/COLOR_COMBINATIONS_LOOKBOOK.md)** | `.md` | Curated catalog featuring **25+ iconic Wada combinations** across 2-color, 3-color, and 4-color palettes. Each entry provides an exact **Interior Architectural Blueprint** (60/30/10) alongside an **Apparel Outfit Breakdown** (Outerwear, Base Layer, Trousers, Footwear, Accessories). |
+| **[🏡 Interior Design & Architectural Manual](docs/INTERIOR_DESIGN_GUIDE.md)** | `.md` | Architectural application of the **60-30-10 Rule**. Room blueprints, material translation (White Oak, Honed Travertine, Unlacquered Brass, Glazed Zellige, Washi), Kelvin lighting guide (2200K–5000K), and **Section 9: 3D Spatial Visualization & WebGL Specification**. |
+| **[👗 Fashion Styling & Apparel Guide](docs/FASHION_STYLING_GUIDE.md)** | `.md` | Sartorial manual grounded in Wada's Oscar-winning costume design. The **70-20-10 Wardrobe Rule**, fabric texture & light reflection physics, seasonal color calibration, a 10-piece capsule wardrobe formula, and **Section 8: 3D Mannequin Modeling & Garment Layering Specification**. |
+| **[📖 Design Lookbook: House Interiors & Outfits](docs/COLOR_COMBINATIONS_LOOKBOOK.md)** | `.md` | Curated catalog featuring **25+ iconic Wada combinations** across 2-color, 3-color, and 4-color palettes. Each entry pairs an exact **Interior Architectural Blueprint** (60/30/10) with an **Apparel Outfit Breakdown** (70/20/10), plus **Interactive 3D Spatial Lookbook Presets**. |
 
 ---
 
-## ✨ Studio Features
+## 📊 Complete Production Datasets
 
-- **🔍 In-Place Quick Inspector (Explore Right Where You Are)**: Click any palette card or the "Explore" button anywhere in the gallery to open an instant modal inspector right in your viewport. Test Interior rooms, Fashion outfits, UI mockups, and contrast ratios without ever scrolling back to the top!
-- **⚓ Floating Sticky Palette Dock**: As you scroll through the 348 combinations, a sleek floating dock stays anchored at the bottom of your screen, letting you browse prev/next combinations, open quick views, or jump between Interior and Fashion simulations on the fly.
-- **🏡 Interactive Architectural Room Simulator**: Preview any palette mapped live to an architectural living room interior with live 60-30-10 surface allocation (walls, sofa, accent armchair, area rug, and gallery art) and 4 circadian lighting environments (Warm 2700K, Daylight 5000K, Golden Hour 3200K, Sumi Midnight 2200K).
-- **👗 Apparel & Wardrobe Mannequin Simulator**: Preview any palette styled onto runway mannequins across three silhouette archetypes (Tailored Smart Casual, Japanese Utilitarian Workwear, and Modern Haori / Kimono Drape).
-- **🌓 Light & Dark Theme Engine**: Seamless toggle between tactile Washi Paper light mode and Sumi Ink dark mode with persistent user preference.
-- **📱 Live UI Mockup Simulator**: Apply any palette in real time to interactive mobile app components (headers, buttons, chip badges, and card surfaces).
-- **🖼️ Showa/Bauhaus Art Poster Mode**: Transform palettes into graphic art posters inspired by early 20th-century Japanese avant-garde printmaking.
-- **⚡ Accessibility & WCAG Contrast Matrix**: Computes relative luminance and test contrast ratios for every color pairing against WCAG 2.1 AA and AAA standards.
-- **👁️ Color Vision Deficiency Simulator**: Real-time simulation of Protanopia, Deuteranopia, Tritanopia, and Achromatopsia.
-- **🎨 Multi-Format Inspector**: Toggle seamlessly between **HEX**, **RGB**, **CMYK**, and **HSL** values.
-- **📋 1-Click Code Presets**: Instant export as:
-  - CSS Custom Properties (`:root { --wada-1: #...; }`)
-  - Tailwind CSS configuration presets
-  - SVG palette swatches (ready for Figma, Sketch, or Adobe Illustrator)
-  - Raw JSON
-- **🎲 Random Palette Generator**: Press <kbd>Space</kbd> or click Random to instantly surface a fresh historical harmony.
-- **❤️ Local Bookmarking**: Save your favorite palettes directly in your browser with 1-click filtering.
-- **🔊 Tactile Audio Feedback**: Organic Web Audio API acoustic feedback synthesized in real-time.
-
----
-
-## 📊 Complete Dataset Reference
-
-The `data/` directory provides production-ready, clean datasets:
+All datasets in `data/` are production-ready:
 
 | File | Format | Records | Description |
 |---|---|---|---|
@@ -62,18 +118,29 @@ The `data/` directory provides production-ready, clean datasets:
 
 ---
 
+## ⚡ 100% Offline-First Architecture
+
+To guarantee long-term stability and private local execution:
+- **Zero External Runtime Dependencies:** Three.js r128 (`assets/three.min.js`) and OrbitControls (`assets/OrbitControls.js`) are bundled locally within the repository.
+- **Offline Capable:** The entire studio operates without an internet connection.
+- **Instant Client-Side Data:** All 348 palettes are pre-bundled in `assets/data.js` for zero-latency instant search, filtering, and sorting.
+
+---
+
 ## 📁 Repository Structure
 
 ```
 color-combinations/
 ├── index.html                           # Modern interactive studio application
 ├── assets/
-│   ├── app.js                           # Studio logic: Real-World Lab, UI simulator, contrast matrix
-│   ├── data.js                          # Client-side data bundle for instant offline loading
-│   └── style.css                        # Studio design system & typography
+│   ├── app.js                           # 3D WebGL visualizer, Quick Inspector, Real-World Lab
+│   ├── data.js                          # Client-side 348 palette bundle
+│   ├── style.css                        # Design system, themes & typography
+│   ├── three.min.js                     # Three.js r128 (Local bundle)
+│   └── OrbitControls.js                 # Three.js OrbitControls (Local bundle)
 ├── docs/
-│   ├── INTERIOR_DESIGN_GUIDE.md         # Interior architecture & 60-30-10 manual
-│   ├── FASHION_STYLING_GUIDE.md         # Apparel, wardrobe & 70-20-10 styling manual
+│   ├── INTERIOR_DESIGN_GUIDE.md         # Interior architecture manual & 3D specs
+│   ├── FASHION_STYLING_GUIDE.md         # Apparel styling manual & 3D mannequin specs
 │   └── COLOR_COMBINATIONS_LOOKBOOK.md   # Curated lookbook with 25+ real-world specifications
 ├── data/
 │   ├── combinations.json                # Complete 348 combinations (JSON)
@@ -85,23 +152,34 @@ color-combinations/
 ├── scripts/
 │   └── build_dataset.py                 # Python dataset builder & WCAG analyzer
 ├── .gitignore
+├── LICENSE
 └── README.md
 ```
 
 ---
 
-## 🛠 Rebuilding the Datasets
+## 🛠 Local Development
 
-To regenerate all JSON, CSV, and `assets/data.js` files:
+Run locally using any static web server:
 
+```bash
+# Using Python 3
+python3 -m http.server 8000
+
+# Using Node.js
+npx serve .
+```
+
+Visit `http://localhost:8000` in your browser.
+
+To regenerate datasets from raw sources:
 ```bash
 python3 scripts/build_dataset.py
 ```
 
 ---
 
-## 📜 Credits & Citation
+## 📜 Historical Attribution & License
 
-- **Original Color Harmonies**: Sanzo Wada (和田 三造, 1883–1967).
-- **Color Metric Conversions**: Matt DesLauriers (`dictionary-of-colour-combinations`).
-- **License**: MIT License. Open for design systems, generative art, interior architecture, and creative research.
+- **Color Combinations & Names:** Sanzo Wada (和田 三造, 1883–1967), *Haishoku Sōkan* (配色総鑑 / *A Dictionary of Color Combinations*), published in Tokyo, Japan (1933–1934).
+- **Software & Visualizers:** Released under the **[MIT License](LICENSE)**. Created with care for architects, interior designers, fashion stylists, and digital artists worldwide.

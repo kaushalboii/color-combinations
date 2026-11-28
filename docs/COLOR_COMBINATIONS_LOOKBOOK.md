@@ -313,3 +313,32 @@ A comprehensive curated lookbook translating **25+ iconic color combinations** f
 1. **Test Under Actual Lighting Conditions:** Always sample paint finishes and garment fabrics under both midday natural daylight and night incandescent/LED light before finalizing orders.
 2. **Respect the 60-30-10 & 70-20-10 Ratios:** When combining bold or clashing colors (such as English Red and Cerulian Blue), strictly honor the proportion ratios. Clashes happen when two saturated complementary tones fight for equal 50/50 visual area.
 3. **Ground Saturated Colors with Natural Materials:** The secret to Sanzo Wada’s timelessness is the natural origin of his pigments. Raw woods, honed stones, unbleached linens, and full-grain leathers act as universal diplomatic mediators that make even the most daring Wada combinations feel peaceful and home-like.
+
+---
+
+## Interactive 3D Spatial Lookbook & Real-Time Visualization
+
+Every single combination in this Lookbook can be inspected in real-time **3D WebGL** inside the [Wada Color Studio](https://kaushalboii.github.io/color-combinations/):
+
+### Instant 3D Exploration Steps:
+1. **Zero-Scroll Modal (Where You Are):** Click any combination card in the gallery or click **Select**. The Quick Inspector modal opens immediately right in your viewport.
+2. **Switch between Room & Outfit:** Click **🏡 Interior Room** or **👗 Fashion Outfit** in the modal tabs.
+3. **Toggle 3D View:** Ensure **🧊 3D WebGL Model** or **🧊 3D WebGL Mannequin** is active.
+4. **Interact in 360°:** 
+   - **Rotate:** Click & drag on desktop, or swipe with one finger on mobile.
+   - **Zoom:** Mouse scroll or two-finger pinch.
+   - **Presets:** Use the floating camera buttons (`Perspective`, `Front`, `Top-Down`, `Lounge` / `Full Body`, `Front Runway`, `Profile`, `Torso`).
+5. **Lighting Simulation:** Test the room under **🌅 Warm 2700K**, **☀️ Daylight 5000K**, **🌇 Golden 3200K**, or **🌙 Sumi 2200K**.
+6. **Slot Rotation:** Click **Swap Color Slots** to instantly reassign which color forms the 60% wall vs. 30% sofa vs. 10% accent chair.
+
+| Lookbook Combo | Primary Harmony | 3D Living Room Setup | 3D Mannequin Silhouette | Recommended Lighting Profile |
+|:---:|---|---|---|---|
+| **#1** | English Red & Cerulian Blue | Red Plaster Wall ($C_0$), Cerulian Velvet Sofa ($C_1$), Cream Rug | Red Duster Coat, Cerulian Knit Sweater, Indigo Denim | Warm Evening (2700K) |
+| **#2** | Yellow Orange & Prussian Blue | Prussian Navy Walls, Saffron Gold Sofa, Brass Arc Lamp | Savile Row Navy Double-Breasted Suit, Gold Pocket Square | Golden Hour (3200K) |
+| **#3** | Raw Sienna & Pale Lemon Yellow | Raw Sienna Wabi Plaster, Lemon Linen Sofa, Oak Millwork | Camel Hair Wrap Coat, Pale Lemon Knit, Ecru Slacks | Studio Daylight (5000K) |
+| **#5** | Cossack Green & Vandar Poel's Blue | Forest Green Walls, Midnight Navy Chesterfield, Walnut Table | Pine Flannel Overcoat, Navy Cashmere Turtleneck | Sumi Midnight (2200K) |
+| **#8** | Olive Green & Deep Orange | Olive Plaster Wall, Deep Orange Bouclé Armchair, Brass Fixtures | Olive Heavyweight Chore Coat, Ochre Tee, Raw Denim | Warm Evening (2700K) |
+| **#11** | Ivory Buff & Mineral Gray | Mineral Gray Microcement Walls, Ivory Linen Low Seating | Unbleached Linen Duster, Mineral Gray Trousers | Studio Daylight (5000K) |
+| **#84** | Cream, Burnt Sienna, Ultramarine | Cream Plaster, Burnt Sienna Velvet Sofa, Ultramarine Silk Art | Burnt Sienna Cashmere Coat, Cream Knit, Ultramarine Slacks | Golden Hour (3200K) |
+| **#156** | Sage Green, Terracotta, Charcoal | Terracotta Accent Wall, Sage Green Mohair Sofa, Charcoal Framing | Sage Green Field Jacket, Terracotta Knit, Charcoal Wool Slacks | Warm Evening (2700K) |
+| **#348** | Olive Buff, Cossack, Deep Slate, Cotinga | Olive Grasscloth, Cossack Sofa, Deep Slate Millwork, Purple Murano | Deep Slate Barathea Tuxedo, Olive Habotai Shirt, Cotinga Bowtie | Sumi Midnight (2200K) |

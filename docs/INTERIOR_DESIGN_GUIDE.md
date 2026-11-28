@@ -14,6 +14,7 @@ A definitive guide to translating the 348 historical color harmonies of Sanzo Wa
 6. [Room-by-Room Architectural Blueprints](#6-room-by-room-architectural-blueprints)
 7. [In-Depth Case Studies from Sanzo Wada's Dictionary](#7-in-depth-case-studies-from-sanzo-wadas-dictionary)
 8. [Practical Specification Checklist for Designers](#8-practical-specification-checklist-for-designers)
+9. [3D Spatial Visualization & Interactive WebGL Model](#9-3d-spatial-visualization--interactive-webgl-model)
 
 ---
 
@@ -246,3 +247,93 @@ When preparing construction documents or client FF&E (Furniture, Fixtures & Equi
    - Pair warm palettes (`#bb7125`, `#d96629`, `#f99d1b`) with **Living Brass**, **Oil-Rubbed Bronze**, or **Verdigris Copper**.
    - Pair cool palettes (`#0093a5`, `#12354e`, `#a2b0ad`) with **Brushed Nickel**, **Gunmetal**, or **Matte Black Steel**.
 4. [ ] **Acoustic Absorption:** Ensure at least 40% of surfaces in spaces using bold Wada contrast (such as Combo #1 or Combo #2) incorporate acoustic absorbing materials (area rugs, lined drapes, upholstered wall panels) to match the sonic intimacy to the visual warmth.
+
+---
+
+## 9. 3D Spatial Visualization & Interactive WebGL Model
+
+To experience Sanzo Wada’s color combinations in true three-dimensional depth, the **Wada Color Studio** web application incorporates a real-time, zero-dependency **Three.js WebGL 3D Architectural Visualizer**. 
+
+### How to Inspect in 3D:
+1. **In-Place Quick Inspection (Zero-Scroll):** When browsing the 348 combinations in the Gallery, click anywhere on any palette card or click **Select**. The Quick Inspector modal opens immediately right where you are. Ensure the **🧊 3D WebGL Model** toggle is active.
+2. **Dedicated Design Lab:** Navigate to the **Interior & Fashion Lab** tab in the main header and switch to **House & Interior**.
+
+---
+
+### 3D Coordinate System & Mesh Specification
+
+The 3D Living Room is constructed with millimeter-precise architectural proportions adhering to the **60-30-10 Rule**:
+
+| Element | Allocation | Dimensions ($X, Y, Z$) | World Coordinates ($X, Y, Z$) | Material & Physics | Color Assignment |
+|---|---|---|---|---|---|
+| **Back Wall Envelope** | **60% Dominant** | $11.0 \times 5.4 \times 0.2\,\text{m}$ | $[0.0, 2.7, -2.4]$ | Matte Plaster (Roughness: 0.88, Metalness: 0.02) | **Color $C_0$** (60%) |
+| **Left Return Wall** | **60% Dominant** | $0.2 \times 5.4 \times 7.6\,\text{m}$ | $[-5.5, 2.7, 1.3]$ | Matte Plaster (Roughness: 0.88, Metalness: 0.02) | **Color $C_0$** (60%) |
+| **Main 3-Seater Sofa** | **30% Secondary** | $4.4 \times 1.1 \times 1.9\,\text{m}$ | $[0.0, 0.32, 0.0]$ | Textured Belgian Linen / Bouclé (Roughness: 0.72) | **Color $C_1$** (30%) |
+| **Sofa Cushions (3)** | **30% Secondary** | $1.36 \times 0.32 \times 1.68\,\text{m}$ | $[-1.4, 0.62, 0.08]$ to $[1.4, 0.62, 0.08]$ | High-Density Foam Upholstery | **Color $C_1$** (30%) |
+| **Accent Armchair** | **10% Accent** | $1.35 \times 1.05 \times 1.35\,\text{m}$ | $[2.9, 0.40, 1.40]$ (Rotated $-37^\circ$) | Sculptural Shell Mohair (Roughness: 0.68) | **Color $C_2$** (10%) |
+| **Throw Pillows (2)** | **10% Accent** | $0.55 \times 0.55 \times 0.22\,\text{m}$ | $[\pm 1.42, 0.90, -0.32]$ | Habotai Raw Silk Accent (Roughness: 0.62) | **Color $C_2$** (10%) |
+| **Hardwood Floor** | Neutral Ground | $14.0 \times 14.0\,\text{m}$ | $[0.0, 0.0, 0.0]$ (Rotated $-90^\circ X$) | Smoked Oak Parquet (Roughness: 0.70, Metal: 0.05) | `#d2c7b8` (Warm Oak) |
+| **Fluted Area Rug** | Neutral Ground | $6.4 \times 4.4\,\text{m}$ | $[0.0, 0.015, 0.6]$ | Hand-Knotted Wool (Roughness: 0.92) | `#ebe6dd` (Washi Wool) |
+| **Fluted Coffee Table** | Anchor | $\varnothing 2.1\,\text{m} \times 0.46\,\text{m}$ | $[0.0, 0.21, 1.45]$ | Dark Japanese Walnut (Roughness: 0.50) | `#1f1d1a` (Ebony Timber) |
+| **Arc Floor Lamp Shade** | Fixture | $\varnothing 0.92\,\text{m} \times 0.38\,\text{m}$ | $[-1.9, 3.10, -0.3]$ | Spun Unlacquered Brass (Roughness: 0.35, Metal: 0.8) | `#d4af37` (Aged Brass) |
+| **Lamp Point Light** | Light Emitter | Radius: $11\,\text{m}$, Decay: $1.5$ | $[-1.9, 2.95, -0.3]$ | Real-time Soft Shadow Casting Emitter | Kelvin Temperature |
+
+---
+
+### ASCII 3D Isometric Architectural Projection
+
+```
+                             +Y (Height)
+                              |
+                              |   [-1.9, 3.1, -0.3]
+                              |    [ARC LAMP]
+          ____________________|______________________ [0, 2.7, -2.4]
+         /                   /                      /|  BACK WALL (60% C0)
+        /                   /                      / |
+       /                   /                      /  |
+      /___________________/______________________/   |
+     |                    |                      |   |  [0, 3.4, -2.28]
+     |   [-5.5, 2.7, 1.3] |       [GALLERY ART]  |   |  MODERN ART FRAME
+     |   LEFT RETURN WALL |       (C0 + C1 + C2) |   |
+     |   (60% C0)         |                      |   |
+     |                    |    ________________  |   |
+     |                    |   |  3-SEATER SOFA | |   |
+     |                    |   |    (30% C1)    | |   |
+     |                    |   |                | |   |
+     |                    |   |________________| |   |       [2.9, 0.4, 1.4]
+     |                    |                      |   |        ACCENT CHAIR
+     |                    |        [COFFEE TABLE]|   |          (10% C2)
+     |                    |        [0, 0.46, 1.4]|   |           /
+     |                    |                      |  /           /
+     |                    |       [AREA RUG]     | /           /
+     |____________________|______________________|/___________/___ +X (Width)
+    /
+   /  HARDWOOD TIMBER FLOOR (Smoked Oak)
+  /
++Z (Depth / Camera View)
+```
+
+---
+
+### Circadian Lighting Calibration
+
+The 3D visualizer dynamically adjusts real-time Point and Directional lights to simulate circadian lighting conditions:
+
+| Profile | Kelvin Temp | Light Emitter Hex | Ambient Tint | Lighting Behavior |
+|---|---|---|---|---|
+| **Warm Evening** | **2700K** | `#ffdf9e` | `#fff0de` | Cozy residential incandescent glow; enhances reds, tans, and deep blues. |
+| **Studio Daylight** | **5000K** | `#ffffff` | `#f0f6ff` | Neutral natural sunlight; optimal for objective color and contrast evaluation. |
+| **Golden Hour** | **3200K** | `#ffc278` | `#ffe2c4` | Low-angle sunbeam shadows; amplifies earthy siennas and ochres. |
+| **Sumi Midnight** | **2200K** | `#ff9933` | `#222634` | Theatrical chiaroscuro; deep architectural shadow gradients celebrating *In'ei*. |
+
+---
+
+### Interactive Camera Angles & Controls
+
+- **Orbit Controls:** Click and drag (Desktop) or single-finger swipe (Mobile) to freely rotate $360^\circ$ around the room.
+- **Pinch to Zoom:** Mousewheel or two-finger spread/pinch to zoom from overall space planning to fine textile weaves.
+- **Camera Presets:**
+  - `Perspective 45°` ($[4.6, 3.8, 6.8] \to [0, 1.2, 0.4]$): Standard architectural photographer perspective.
+  - `Front View` ($[0.0, 1.8, 7.2] \to [0, 1.3, 0.0]$): Direct elevation facing the sofa and gallery art.
+  - `Top-Down Plan` ($[0.0, 9.2, 0.05] \to [0, 0, 0]$): Two-dimensional architectural space plan for circulation analysis.
+  - `Lounge Focus` ($[2.2, 1.6, 3.4] \to [1.2, 0.9, 0.8]$): Intimate close-up on the conversational seating cluster.

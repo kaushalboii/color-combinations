@@ -21,6 +21,7 @@ His 1930s compilation *A Dictionary of Color Combinations* represents decades of
 5. [In-Depth Outfit Formulas from Sanzo Wada's Combinations](#5-in-depth-outfit-formulas-from-sanzo-wadas-combinations)
 6. [The Capsule Wardrobe Strategy: 10 Pieces, 5 Palettes](#6-the-capsule-wardrobe-strategy-10-pieces-5-palettes)
 7. [Footwear, Leather Goods & Metal Accessories Coordination](#7-footwear-leather-goods--metal-accessories-coordination)
+8. [3D Mannequin Modeling & Garment Layering Specification](#8-3d-mannequin-modeling--garment-layering-specification)
 
 ---
 
@@ -245,3 +246,91 @@ Accessories anchor the entire ensemble:
 
 > [!NOTE]
 > Always match the leather strap of your timepiece and belt to the dominant leather family of your footwear, while allowing pocket squares, ties, or socks to carry Wada's 10% accent color.
+
+---
+
+## 8. 3D Mannequin Modeling & Garment Layering Specification
+
+In homage to Sanzo Wada’s **1954 Academy Award for Best Costume Design**, the **Wada Color Studio** web app features a real-time, interactive **Three.js WebGL 3D Fashion Runway Mannequin**. 
+
+### How to Inspect in 3D:
+1. **In-Place Quick Inspection (Zero-Scroll):** When browsing combinations in the Gallery, click any palette card or click **Select**. In the Quick Inspector modal, switch to the **👗 Fashion Outfit** tab and ensure **🧊 3D WebGL Mannequin** is active.
+2. **Dedicated Design Lab:** Navigate to the **Interior & Fashion Lab** tab in the main header and switch to **Dress & Fashion**.
+
+---
+
+### 3D Mannequin Geometry & Layering Breakdown
+
+The 3D mannequin model uses a sculptural, high-fashion runway proportion built around the **70-20-10 Wardrobe Rule**:
+
+| Layer / Garment | Allocation | Mesh Geometry | World Position ($X, Y, Z$) | Textile Material & Physics | Color Assignment |
+|---|---|---|---|---|---|
+| **Outerwear (Trench / Coat)** | **70% Foundation** | Double-sided Draped Cylinder + Lapels | Body: $[0.0, 1.88, 0.0]$, Lapels: $[\pm 0.22, 2.68, 0.20]$ | Heavy Melton Wool / Gabardine (Roughness: 0.74) | **Color $C_0$** (70%) |
+| **Coat Shoulders & Sleeves** | **70% Foundation** | Structured Box + Tapered Cylinders | Shoulders: $[0.0, 2.92, 0.0]$, Sleeves: $[\pm 0.55, 2.36, 0.0]$ | Tailored Floating Canvas Interlining | **Color $C_0$** (70%) |
+| **Inner Garment (Knit / Shirt)** | **20% Layer** | Torso Cylinder | $[0.0, 2.52, 0.0]$ | Fine Gauge Cashmere / Oxford Weave (Roughness: 0.82) | **Color $C_1$** (20%) |
+| **Tailored Trousers / Slacks** | **10% Accent** | Twin Cylinders (High-Waisted) | $[\pm 0.20, 0.78, 0.0]$ | Wool Flannel / Japanese Cotton Twill (Roughness: 0.66) | **Color $C_2$** (10%) |
+| **Structured Leather Tote Bag** | **10% Accent** | Geometric Box + Torus Handles | Bag: $[0.72, 1.52, 0.08]$, Handles: $[0.72, 1.84, 0.08]$ | Bridle Leather (Roughness: 0.40) + Brass Rings | **Color $C_2$** (10%) / Brass |
+| **Dress Shoes / Boots** | Neutral Ground | Sculpted Rounded Boxes | $[\pm 0.20, 0.13, 0.06]$ | Polished Calfskin Leather (Roughness: 0.28, Metal: 0.15) | `#141416` (Obsidian Black) |
+| **Mannequin Form** | Stylized Core | Abstract Egg Sphere + Neck | Head: $[0.0, 3.44, 0.0]$, Neck: $[0.0, 3.16, 0.0]$ | Matte Alabaster Porcelain (Roughness: 0.55) | `#e6e3dc` (Porcelain) |
+| **Display Pedestal** | Runway Base | Circular Podium + Ring | Base: $[0.0, 0.08, 0.0]$, Rim: $[0.0, 0.16, 0.0]$ | Brushed Dark Slate + Polished Brass Rim | `#1b1c21` / `#d4af37` |
+
+---
+
+### ASCII 3D Runway Mannequin Projection
+
+```
+                           +Y (Height)
+                            |
+                         [  o  ]   HEAD (Matte Porcelain) [0, 3.44, 0]
+                            |      NECK [0, 3.16, 0]
+                      /-----------\
+                     /             \  SHOULDERS (70% C0) [0, 2.92, 0]
+                    / |     |     | \
+                   /  |  *  |  *  |  \
+       SLEEVE C0  |   |  \  |  /  |   |  SLEEVE C0
+  [-0.55, 2.36, 0]|   |   \___/   |   |  [0.55, 2.36, 0]
+                  |   |  INNER    |   |
+                  |   |  SWEATER  |   |  [0.72, 1.52, 0.08]
+                  \   | (20% C1)  |   /  STRUCTURED TOTE BAG
+                   \  |           |  /   (10% C2 + BRASS RINGS)
+                    \ |  TAILORED | /    |‾‾‾‾|
+                     \|  OVERCOAT |/     |____|
+                      |  (70% C0) |
+                      |           |
+                     /|           |\
+                    / |           | \
+                      |           |
+                      |___________|
+                      |     |     |
+                      |     |     |  TAILORED TROUSERS (10% C2)
+                      |  L  |  R  |  [±0.2, 0.78, 0]
+                      |     |     |
+                      |     |     |
+                      |_____|_____|
+                      |___| |___|    CALFSKIN DRESS SHOES [±0.2, 0.13, 0.06]
+                    /===============\
+                   /  CIRCULAR POD   \ DISPLAY PEDESTAL [0, 0.08, 0]
+                  /___________________\___ +X (Width)
+                 /
+                /
+               +Z (Camera Front View)
+```
+
+---
+
+### Runway 3-Point Studio Lighting
+
+To capture fabric sheen, drapery physics, and silhouette separation, the 3D scene implements professional studio lighting:
+
+1. **Key Light ($3.5, 5.5, 4.5$):** `0xffffff` at $1.2$ intensity. Casts crisp directional shadows defining shoulder structure, coat lapels, and trouser crease folds.
+2. **Fill Light ($-4.0, 3.5, 3.0$):** `0xdbeafe` at $0.55$ intensity. Soft cool daylight fill that prevents deep dark pockets beneath open coat fronts.
+3. **Rim / Edge Light ($0.0, 4.5, -4.5$):** `0xffedd5` at $0.95$ intensity. Warm back-lighting that creates an ethereal halo separating the mannequin from the dark studio background.
+
+---
+
+### Interactive Runway Camera Angles
+
+- **Full Body ($[0.0, 2.1, 5.2] \to [0.0, 1.85, 0.0]$):** Standard runway fashion week photography perspective capturing the full head-to-toe silhouette.
+- **Front Runway ($[2.8, 2.2, 4.2] \to [0.0, 1.85, 0.0]$):** Three-quarter dynamic runway angle illustrating fabric depth and lapel crossover.
+- **Profile Side ($[4.8, 2.0, 0.0] \to [0.0, 1.85, 0.0]$):** Pure lateral profile showing garment drape, shoulder-to-hem slope, and bag volume.
+- **Torso Detail ($[0.0, 2.7, 2.6] \to [0.0, 2.5, 0.0]$):** Macro zoom on collar, lapel trim, inner knit texture, and accessory hardware.

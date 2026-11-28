@@ -53,6 +53,14 @@
   let quickInspectorPaletteId = 1;
   let quickInspectorActiveTab = 'interior'; // 'interior', 'fashion', 'swatches', 'simulator', 'contrast'
   let isQuickInspectorOpen = false;
+  let quickInspector3DMode = '3d'; // '3d' or '2d'
+  let realWorld3DMode = '3d'; // '3d' or '2d'
+  let current3DScene = null;
+  let current3DRenderer = null;
+  let current3DAnimId = null;
+  let current3DControls = null;
+  let current3DCamera = null;
+  let current3DMode = 'interior';
 
   // Theme State
   const storedTheme = localStorage.getItem('wada_theme');
@@ -328,6 +336,18 @@
         </div>
       </div>
     `;
+
+    setTimeout(() => {
+      if (!isQuickInspectorOpen && activeTab === 'realworld') {
+        if (realWorldMode === 'interior' && realWorld3DMode === '3d') {
+          const stage = document.getElementById('interior-3d-lab-stage');
+          if (stage) init3DScene(stage, currentPalette, 'interior');
+        } else if (realWorldMode === 'fashion' && realWorld3DMode === '3d') {
+          const stage = document.getElementById('fashion-3d-lab-stage');
+          if (stage) init3DScene(stage, currentPalette, 'fashion');
+        }
+      }
+    }, 40);
   }
 
   // Filter Combinations
@@ -432,9 +452,8 @@
                 <button class="btn-wada-icon w-7 h-7 ${isBookmarked ? 'text-red-500 border-red-300' : ''}" onclick="event.stopPropagation(); window.togglePaletteBookmark(${combo.id})" title="Bookmark">
                   ${ICONS.heart(isBookmarked)}
                 </button>
-                <button class="btn-wada-primary text-[11px] py-1 px-3 flex items-center gap-1 shadow-xs" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})" title="Explore this palette right where you are">
-                  ${ICONS.eye}
-                  <span>Explore</span>
+                <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})" title="Inspect Palette in 3D">
+                  Select
                 </button>
               </div>
             </div>
@@ -448,9 +467,8 @@
             <div class="p-3 bg-[var(--wada-surface-subtle)] border-t border-[var(--wada-border)] flex items-center justify-between text-xs">
               <span class="text-[var(--wada-text-muted)] font-medium">Contrast: <strong class="text-[var(--wada-text)]">${combo.max_contrast}:1</strong></span>
               <div class="flex items-center gap-1.5">
-                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'interior')" title="Explore in Interior Room">🏡 Room</button>
-                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'fashion')" title="Explore in Fashion Outfit">👗 Outfit</button>
                 <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="event.stopPropagation(); window.copyPaletteCss(${combo.id})">CSS</button>
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="event.stopPropagation(); window.downloadPaletteCardPng(${combo.id})">PNG</button>
               </div>
             </div>
           </div>
@@ -461,7 +479,7 @@
       galleryEl.innerHTML = items.map((combo) => {
         const c = combo.colors;
         return `
-          <div class="studio-card poster-art-frame p-6 rounded-2xl flex flex-col justify-between aspect-[3/4] cursor-pointer" onclick="window.openQuickInspector(${combo.id})" title="Click to explore Palette #${combo.id} in-place">
+          <div class="studio-card poster-art-frame p-6 rounded-2xl flex flex-col justify-between aspect-[3/4] cursor-pointer" onclick="window.openQuickInspector(${combo.id})" title="Click to inspect Palette #${combo.id} in 3D">
             <div class="flex justify-between items-start z-10">
               <div>
                 <div class="hanko-seal text-[10px] py-0.5 px-2">和田 三造</div>
@@ -469,10 +487,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="font-mono-code text-xs px-2 py-0.5 rounded border border-[var(--wada-border)] bg-[var(--wada-surface)] text-[var(--wada-text)]">${combo.color_count}C</span>
-                <button class="btn-wada-primary text-[10px] py-0.5 px-2 flex items-center gap-1 shadow-xs" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})">
-                  ${ICONS.eye}
-                  <span>Explore</span>
-                </button>
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})">Select</button>
               </div>
             </div>
             <div class="my-auto py-6 relative flex items-center justify-center">
@@ -481,17 +496,11 @@
               ${c[2] ? `<div class="w-20 h-20 absolute -top-2 -right-2 rounded-full shadow-md" style="background-color: ${c[2].hex};"></div>` : ''}
               ${c[3] ? `<div class="w-14 h-14 absolute bottom-1 right-8 rounded-lg shadow-sm" style="background-color: ${c[3].hex};"></div>` : ''}
             </div>
-            <div class="z-10 bg-[var(--wada-surface)]/95 backdrop-blur-sm p-3 rounded-xl border border-[var(--wada-border)] flex items-center justify-between">
-              <div>
-                <div class="flex h-4 w-28 rounded overflow-hidden mb-1 shadow-inner">
-                  ${c.map((col) => `<span class="flex-1" style="background-color: ${col.hex}"></span>`).join('')}
-                </div>
-                <div class="text-[11px] font-medium text-[var(--wada-text-muted)] truncate">${combo.color_names.join(' • ')}</div>
+            <div class="z-10 bg-[var(--wada-surface)]/95 backdrop-blur-sm p-3 rounded-xl border border-[var(--wada-border)]">
+              <div class="flex h-4 w-28 rounded overflow-hidden mb-1 shadow-inner">
+                ${c.map((col) => `<span class="flex-1" style="background-color: ${col.hex}"></span>`).join('')}
               </div>
-              <div class="flex items-center gap-1">
-                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'interior')">🏡</button>
-                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'fashion')">👗</button>
-              </div>
+              <div class="text-[11px] font-medium text-[var(--wada-text-muted)] truncate">${combo.color_names.join(' • ')}</div>
             </div>
           </div>
         `;
@@ -527,11 +536,7 @@
                 </td>
                 <td class="p-3 font-mono-code font-bold text-[var(--wada-text)]">${combo.max_contrast}:1</td>
                 <td class="p-3 text-right">
-                  <div class="flex items-center justify-end gap-1.5" onclick="event.stopPropagation()">
-                    <button class="btn-wada-secondary text-[10px] py-1 px-2" onclick="window.openQuickInspector(${combo.id}, 'interior')">🏡 Room</button>
-                    <button class="btn-wada-secondary text-[10px] py-1 px-2" onclick="window.openQuickInspector(${combo.id}, 'fashion')">👗 Outfit</button>
-                    <button class="btn-wada-primary text-[11px] py-1 px-2.5 flex items-center gap-1 shadow-xs" onclick="window.openQuickInspector(${combo.id})">${ICONS.eye}<span>Explore</span></button>
-                  </div>
+                  <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})">Select</button>
                 </td>
               </tr>
             `).join('')}
@@ -586,6 +591,541 @@
   };
 
   // ==========================================================================
+
+  // ==========================================================================
+  // THREE.JS 3D WEBGL VISUALIZER ENGINE (INTERIOR ROOM & FASHION MANNEQUIN)
+  // ==========================================================================
+  function cleanup3DScene() {
+    if (current3DAnimId) {
+      cancelAnimationFrame(current3DAnimId);
+      current3DAnimId = null;
+    }
+    if (current3DControls) {
+      try { current3DControls.dispose(); } catch (e) {}
+      current3DControls = null;
+    }
+    if (current3DScene) {
+      if (current3DScene._ro) {
+        try { current3DScene._ro.disconnect(); } catch (e) {}
+      }
+      current3DScene.traverse((obj) => {
+        if (obj.geometry) {
+          try { obj.geometry.dispose(); } catch (e) {}
+        }
+        if (obj.material) {
+          if (Array.isArray(obj.material)) {
+            obj.material.forEach((m) => { try { m.dispose(); } catch (e) {} });
+          } else {
+            try { obj.material.dispose(); } catch (e) {}
+          }
+        }
+      });
+      current3DScene = null;
+    }
+    if (current3DRenderer) {
+      if (current3DRenderer.domElement && current3DRenderer.domElement.parentNode) {
+        current3DRenderer.domElement.parentNode.removeChild(current3DRenderer.domElement);
+      }
+      try { current3DRenderer.dispose(); } catch (e) {}
+      current3DRenderer = null;
+    }
+    current3DCamera = null;
+  }
+
+  function init3DScene(container, combo, mode) {
+    if (!container) return;
+    if (typeof THREE === 'undefined') {
+      container.innerHTML = `
+        <div class="flex flex-col items-center justify-center h-full p-8 text-center text-[var(--wada-text-muted)]">
+          <p class="font-mono-code text-xs">Three.js WebGL Engine Initializing...</p>
+        </div>
+      `;
+      return;
+    }
+
+    cleanup3DScene();
+    current3DMode = mode;
+
+    const width = container.clientWidth || 800;
+    const height = container.clientHeight || 460;
+
+    const scene = new THREE.Scene();
+    current3DScene = scene;
+
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 100);
+    current3DCamera = camera;
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    container.innerHTML = '';
+    container.appendChild(renderer.domElement);
+    current3DRenderer = renderer;
+
+    let controls = null;
+    if (typeof THREE.OrbitControls === 'function') {
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.05;
+      controls.maxPolarAngle = Math.PI / 2 - 0.02; // Keep above floor
+      controls.minDistance = 1.8;
+      controls.maxDistance = 16.0;
+      controls.touches = {
+        ONE: THREE.TOUCH.ROTATE,
+        TWO: THREE.TOUCH.DOLLY_PAN
+      };
+      current3DControls = controls;
+    }
+
+    // Color assignments
+    const colors = combo.colors;
+    const n = colors.length;
+    const c0 = colors[(0 + slotOffset) % n];
+    const c1 = colors[(1 + slotOffset) % n] || c0;
+    const c2 = colors[(2 + slotOffset) % n] || c1;
+    const c3 = colors[(3 + slotOffset) % n] || c0;
+
+    if (mode === 'interior') {
+      buildInterior3DScene(scene, camera, controls, c0, c1, c2, c3);
+    } else {
+      buildFashion3DScene(scene, camera, controls, c0, c1, c2, c3);
+    }
+
+    function renderLoop() {
+      current3DAnimId = requestAnimationFrame(renderLoop);
+      if (current3DControls) current3DControls.update();
+      renderer.render(scene, camera);
+    }
+    renderLoop();
+
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => {
+        if (!container || !current3DRenderer || !current3DCamera) return;
+        const nw = container.clientWidth;
+        const nh = container.clientHeight;
+        if (nw > 0 && nh > 0) {
+          current3DCamera.aspect = nw / nh;
+          current3DCamera.updateProjectionMatrix();
+          current3DRenderer.setSize(nw, nh);
+        }
+      });
+      ro.observe(container);
+      scene._ro = ro;
+    }
+  }
+
+  function buildInterior3DScene(scene, camera, controls, c0, c1, c2, c3) {
+    const lightKey = roomLighting || 'warm';
+    let ambientCol = 0xfff0de, ambientInt = 0.7;
+    let sunCol = 0xffe6c2, sunInt = 0.9;
+    let lampCol = 0xffdf9e, lampInt = 2.4;
+
+    if (lightKey === 'daylight') {
+      ambientCol = 0xf0f6ff; ambientInt = 0.85;
+      sunCol = 0xffffff; sunInt = 1.1;
+      lampCol = 0xffffff; lampInt = 1.4;
+    } else if (lightKey === 'golden') {
+      ambientCol = 0xffe2c4; ambientInt = 0.65;
+      sunCol = 0xffaa5e; sunInt = 1.4;
+      lampCol = 0xffc278; lampInt = 2.6;
+    } else if (lightKey === 'sumi') {
+      ambientCol = 0x222634; ambientInt = 0.35;
+      sunCol = 0x3e4a60; sunInt = 0.3;
+      lampCol = 0xff9933; lampInt = 3.4;
+    }
+
+    const ambient = new THREE.AmbientLight(ambientCol, ambientInt);
+    scene.add(ambient);
+
+    const sun = new THREE.DirectionalLight(sunCol, sunInt);
+    sun.position.set(6, 9, 7);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 1024;
+    sun.shadow.mapSize.height = 1024;
+    sun.shadow.bias = -0.001;
+    scene.add(sun);
+
+    // Floor (Parquet Hardwood)
+    const floorGeo = new THREE.PlaneGeometry(14, 14);
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0xd2c7b8, roughness: 0.7, metalness: 0.05 });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Fluted Wool Rug
+    const rugGeo = new THREE.PlaneGeometry(6.4, 4.4);
+    const rugMat = new THREE.MeshStandardMaterial({ color: 0xebe6dd, roughness: 0.92 });
+    const rug = new THREE.Mesh(rugGeo, rugMat);
+    rug.rotation.x = -Math.PI / 2;
+    rug.position.set(0, 0.015, 0.6);
+    rug.receiveShadow = true;
+    scene.add(rug);
+
+    // 60% Dominant Color: Architectural Back Wall & Left Wall
+    const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c0.hex), roughness: 0.88, metalness: 0.02 });
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(11, 5.4, 0.2), wallMat);
+    backWall.position.set(0, 2.7, -2.4);
+    backWall.receiveShadow = true;
+    scene.add(backWall);
+
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.4, 7.6), wallMat);
+    leftWall.position.set(-5.5, 2.7, 1.3);
+    leftWall.receiveShadow = true;
+    scene.add(leftWall);
+
+    // Art Frame on Back Wall
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1f1d1a, roughness: 0.5 });
+    const artFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 0.06), frameMat);
+    artFrame.position.set(0, 3.4, -2.28);
+    scene.add(artFrame);
+
+    // Canvas Color Blocks
+    const artGroup = new THREE.Group();
+    artGroup.position.set(0, 3.4, -2.24);
+    const artP1 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(c0.hex) }));
+    artP1.position.set(-0.85, 0, 0);
+    artGroup.add(artP1);
+    const artP2 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(c1.hex) }));
+    artP2.position.set(0, 0, 0);
+    artGroup.add(artP2);
+    const artP3 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(c2.hex) }));
+    artP3.position.set(0.85, 0, 0);
+    artGroup.add(artP3);
+    scene.add(artGroup);
+
+    // 30% Secondary Color: 3-Seater Sofa
+    const sofaGroup = new THREE.Group();
+    const sofaMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c1.hex), roughness: 0.72 });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x2b231d, roughness: 0.6 });
+
+    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.38, 1.9), sofaMat);
+    sofaBase.position.set(0, 0.32, 0);
+    sofaBase.castShadow = true;
+    sofaBase.receiveShadow = true;
+    sofaGroup.add(sofaBase);
+
+    for (let i = -1; i <= 1; i++) {
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.32, 1.68), sofaMat);
+      seat.position.set(i * 1.4, 0.62, 0.08);
+      seat.castShadow = true;
+      seat.receiveShadow = true;
+      sofaGroup.add(seat);
+    }
+
+    const backrest = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.1, 0.45), sofaMat);
+    backrest.position.set(0, 1.18, -0.68);
+    backrest.castShadow = true;
+    backrest.receiveShadow = true;
+    sofaGroup.add(backrest);
+
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.8, 1.9), sofaMat);
+    armL.position.set(-2.19, 0.82, 0);
+    armL.castShadow = true;
+    armL.receiveShadow = true;
+    sofaGroup.add(armL);
+
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.8, 1.9), sofaMat);
+    armR.position.set(2.19, 0.82, 0);
+    armR.castShadow = true;
+    armR.receiveShadow = true;
+    sofaGroup.add(armR);
+
+    [[-2.0, -0.8], [2.0, -0.8], [-2.0, 0.8], [2.0, 0.8]].forEach(([x, z]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.28, 16), woodMat);
+      leg.position.set(x, 0.14, z);
+      leg.castShadow = true;
+      sofaGroup.add(leg);
+    });
+
+    // 10% Accent Color: Throw Pillows
+    const pillowMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c2.hex), roughness: 0.62 });
+    const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.22), pillowMat);
+    p1.position.set(-1.42, 0.9, -0.32);
+    p1.rotation.y = 0.28;
+    p1.castShadow = true;
+    sofaGroup.add(p1);
+
+    const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.22), pillowMat);
+    p2.position.set(1.42, 0.9, -0.32);
+    p2.rotation.y = -0.28;
+    p2.castShadow = true;
+    sofaGroup.add(p2);
+
+    scene.add(sofaGroup);
+
+    // 10% Accent Armchair (Angled toward sofa)
+    const chairGroup = new THREE.Group();
+    chairGroup.position.set(2.9, 0, 1.4);
+    chairGroup.rotation.y = -0.65;
+
+    const chairMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c2.hex), roughness: 0.68 });
+    const seatCh = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.32, 1.35), chairMat);
+    seatCh.position.set(0, 0.4, 0);
+    seatCh.castShadow = true;
+    seatCh.receiveShadow = true;
+    chairGroup.add(seatCh);
+
+    const backCh = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.05, 0.28), chairMat);
+    backCh.position.set(0, 1.02, -0.52);
+    backCh.castShadow = true;
+    chairGroup.add(backCh);
+
+    [[-0.55, -0.5], [0.55, -0.5], [-0.55, 0.5], [0.55, 0.5]].forEach(([x, z]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.025, 0.32, 16), woodMat);
+      leg.position.set(x, 0.16, z);
+      leg.castShadow = true;
+      chairGroup.add(leg);
+    });
+    scene.add(chairGroup);
+
+    // Fluted Coffee Table
+    const tableGroup = new THREE.Group();
+    tableGroup.position.set(0, 0, 1.45);
+    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.08, 32), frameMat);
+    tableTop.position.set(0, 0.46, 0);
+    tableTop.castShadow = true;
+    tableTop.receiveShadow = true;
+    tableGroup.add(tableTop);
+
+    const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 0.42, 24), frameMat);
+    tableBase.position.set(0, 0.21, 0);
+    tableBase.castShadow = true;
+    tableGroup.add(tableBase);
+
+    // Decorative ceramic bowl on table
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.12, 0.14, 20), wallMat);
+    bowl.position.set(0.18, 0.57, -0.05);
+    bowl.castShadow = true;
+    tableGroup.add(bowl);
+    scene.add(tableGroup);
+
+    // Arc Floor Lamp
+    const lampGroup = new THREE.Group();
+    lampGroup.position.set(-3.3, 0, -0.9);
+
+    const baseLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 24), frameMat);
+    baseLamp.position.set(0, 0.04, 0);
+    baseLamp.castShadow = true;
+    lampGroup.add(baseLamp);
+
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.8 });
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.4, 16), brassMat);
+    stem.position.set(0, 1.7, 0);
+    stem.castShadow = true;
+    lampGroup.add(stem);
+
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.46, 0.38, 24), brassMat);
+    shade.position.set(1.4, 3.1, 0.6);
+    shade.castShadow = true;
+    lampGroup.add(shade);
+
+    // Real Point Light inside lamp shade
+    const lampLight = new THREE.PointLight(lampCol, lampInt, 11, 1.5);
+    lampLight.position.set(-1.9, 2.95, -0.3);
+    lampLight.castShadow = true;
+    lampLight.shadow.bias = -0.001;
+    scene.add(lampLight);
+    scene.add(lampGroup);
+
+    camera.position.set(4.6, 3.8, 6.8);
+    if (controls) {
+      controls.target.set(0, 1.2, 0.4);
+      controls.update();
+    }
+  }
+
+  function buildFashion3DScene(scene, camera, controls, c0, c1, c2, c3) {
+    const ambient = new THREE.AmbientLight(0xffffff, 0.5);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    keyLight.position.set(3.5, 5.5, 4.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.width = 1024;
+    keyLight.shadow.mapSize.height = 1024;
+    keyLight.shadow.bias = -0.001;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.55);
+    fillLight.position.set(-4, 3.5, 3);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffedd5, 0.95);
+    rimLight.position.set(0, 4.5, -4.5);
+    scene.add(rimLight);
+
+    // Pedestal
+    const slateMat = new THREE.MeshStandardMaterial({ color: 0x1b1c21, roughness: 0.6, metalness: 0.1 });
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.8 });
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.75, 0.16, 36), slateMat);
+    pod.position.set(0, 0.08, 0);
+    pod.receiveShadow = true;
+    scene.add(pod);
+
+    const rimRing = new THREE.Mesh(new THREE.CylinderGeometry(1.67, 1.67, 0.04, 36), brassMat);
+    rimRing.position.set(0, 0.16, 0);
+    scene.add(rimRing);
+
+    const mannequin = new THREE.Group();
+
+    // Head
+    const headMat = new THREE.MeshStandardMaterial({ color: 0xe6e3dc, roughness: 0.55 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), headMat);
+    head.scale.set(1, 1.28, 1);
+    head.position.set(0, 3.44, 0);
+    head.castShadow = true;
+    mannequin.add(head);
+
+    // Neck
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.28, 16), headMat);
+    neck.position.set(0, 3.16, 0);
+    neck.castShadow = true;
+    mannequin.add(neck);
+
+    // 20% Secondary Inner Knit
+    const innerMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c1.hex), roughness: 0.82 });
+    const innerTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.33, 1.05, 24), innerMat);
+    innerTorso.position.set(0, 2.52, 0);
+    innerTorso.castShadow = true;
+    innerTorso.receiveShadow = true;
+    mannequin.add(innerTorso);
+
+    // 10% Accent Trousers
+    const pantMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c2.hex), roughness: 0.66 });
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.22, 16), pantMat);
+    legL.position.set(-0.2, 0.78, 0);
+    legL.castShadow = true;
+    legL.receiveShadow = true;
+    mannequin.add(legL);
+
+    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.22, 16), pantMat);
+    legR.position.set(0.2, 0.78, 0);
+    legR.castShadow = true;
+    legR.receiveShadow = true;
+    mannequin.add(legR);
+
+    // Shoes
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.28, metalness: 0.15 });
+    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.42), shoeMat);
+    shoeL.position.set(-0.2, 0.13, 0.06);
+    shoeL.castShadow = true;
+    mannequin.add(shoeL);
+
+    const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.42), shoeMat);
+    shoeR.position.set(0.2, 0.13, 0.06);
+    shoeR.castShadow = true;
+    mannequin.add(shoeR);
+
+    // 70% Dominant Tailored Trench / Coat
+    const coatMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c0.hex), roughness: 0.74, side: THREE.DoubleSide });
+
+    const shoulders = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.32, 0.44), coatMat);
+    shoulders.position.set(0, 2.92, 0);
+    shoulders.castShadow = true;
+    mannequin.add(shoulders);
+
+    const coatBody = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.62, 1.54, 24, 1, true, 0.45, Math.PI * 2 - 0.9), coatMat);
+    coatBody.position.set(0, 1.88, 0);
+    coatBody.castShadow = true;
+    coatBody.receiveShadow = true;
+    mannequin.add(coatBody);
+
+    const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.75, 0.06), coatMat);
+    lapelL.position.set(-0.22, 2.68, 0.2);
+    lapelL.rotation.z = -0.15;
+    lapelL.castShadow = true;
+    mannequin.add(lapelL);
+
+    const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.75, 0.06), coatMat);
+    lapelR.position.set(0.22, 2.68, 0.2);
+    lapelR.rotation.z = 0.15;
+    lapelR.castShadow = true;
+    mannequin.add(lapelR);
+
+    const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 1.15, 16), coatMat);
+    sleeveL.position.set(-0.55, 2.36, 0);
+    sleeveL.rotation.z = 0.12;
+    sleeveL.castShadow = true;
+    mannequin.add(sleeveL);
+
+    const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 1.15, 16), coatMat);
+    sleeveR.position.set(0.55, 2.36, 0);
+    sleeveR.rotation.z = -0.12;
+    sleeveR.castShadow = true;
+    mannequin.add(sleeveR);
+
+    const bagGroup = new THREE.Group();
+    bagGroup.position.set(0.72, 1.52, 0.08);
+    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.48), pantMat);
+    bagBody.castShadow = true;
+    bagGroup.add(bagBody);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 12, 24), brassMat);
+    handle.position.set(0, 0.32, 0);
+    bagGroup.add(handle);
+    mannequin.add(bagGroup);
+
+    scene.add(mannequin);
+
+    camera.position.set(0, 2.1, 5.2);
+    if (controls) {
+      controls.target.set(0, 1.85, 0);
+      controls.update();
+    }
+  }
+
+  function set3DCameraAngle(preset) {
+    if (!current3DCamera || !current3DControls) return;
+    if (current3DMode === 'interior') {
+      if (preset === 'perspective') {
+        current3DCamera.position.set(4.6, 3.8, 6.8);
+        current3DControls.target.set(0, 1.2, 0.4);
+      } else if (preset === 'front') {
+        current3DCamera.position.set(0, 1.8, 7.2);
+        current3DControls.target.set(0, 1.3, 0);
+      } else if (preset === 'top') {
+        current3DCamera.position.set(0, 9.2, 0.05);
+        current3DControls.target.set(0, 0, 0);
+      } else if (preset === 'lounge') {
+        current3DCamera.position.set(2.2, 1.6, 3.4);
+        current3DControls.target.set(1.2, 0.9, 0.8);
+      }
+    } else {
+      if (preset === 'full' || preset === 'perspective') {
+        current3DCamera.position.set(0, 2.1, 5.2);
+        current3DControls.target.set(0, 1.85, 0);
+      } else if (preset === 'angle' || preset === 'front') {
+        current3DCamera.position.set(2.8, 2.2, 4.2);
+        current3DControls.target.set(0, 1.85, 0);
+      } else if (preset === 'side') {
+        current3DCamera.position.set(4.8, 2.0, 0);
+        current3DControls.target.set(0, 1.85, 0);
+      } else if (preset === 'torso' || preset === 'top') {
+        current3DCamera.position.set(0, 2.7, 2.6);
+        current3DControls.target.set(0, 2.5, 0);
+      }
+    }
+    current3DControls.update();
+    playSound('tick');
+  }
+
+  function setQuickInspector3DMode(mode) {
+    quickInspector3DMode = mode;
+    renderQuickInspectorContent();
+    playSound('tick');
+  }
+
+  function setRealWorld3DMode(mode) {
+    realWorld3DMode = mode;
+    renderRealWorldLab();
+    playSound('tick');
+  }
+
   // TAB: REAL-WORLD DESIGN LAB (INTERIOR ARCHITECTURE & FASHION STYLING)
   // ==========================================================================
   function renderRealWorldLab() {
@@ -654,19 +1194,19 @@
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
             ${[
-              { id: 1, label: '#1 Mid-Century Living', type: '2-Color' },
-              { id: 2, label: '#2 Art Deco Penthouse', type: '2-Color' },
-              { id: 3, label: '#3 Japandi Bedroom', type: '2-Color' },
-              { id: 5, label: '#5 Executive Library', type: '2-Color' },
-              { id: 8, label: '#8 Artisan Kitchen', type: '2-Color' },
-              { id: 11, label: '#11 Spa Onsen Bath', type: '2-Color' },
-              { id: 17, label: '#17 Dressing Suite', type: '2-Color' },
-              { id: 84, label: '#84 Townhouse Salon', type: '3-Color' },
-              { id: 156, label: '#156 Biophilic Dining', type: '3-Color' },
-              { id: 212, label: '#212 Seaside Suite', type: '3-Color' },
-              { id: 230, label: '#230 Desert Veranda', type: '3-Color' },
-              { id: 348, label: '#348 Sovereign Lounge', type: '4-Color' }
-            ].map(item => `
+        { id: 1, label: '#1 Mid-Century Living', type: '2-Color' },
+        { id: 2, label: '#2 Art Deco Penthouse', type: '2-Color' },
+        { id: 3, label: '#3 Japandi Bedroom', type: '2-Color' },
+        { id: 5, label: '#5 Executive Library', type: '2-Color' },
+        { id: 8, label: '#8 Artisan Kitchen', type: '2-Color' },
+        { id: 11, label: '#11 Spa Onsen Bath', type: '2-Color' },
+        { id: 17, label: '#17 Dressing Suite', type: '2-Color' },
+        { id: 84, label: '#84 Townhouse Salon', type: '3-Color' },
+        { id: 156, label: '#156 Biophilic Dining', type: '3-Color' },
+        { id: 212, label: '#212 Seaside Suite', type: '3-Color' },
+        { id: 230, label: '#230 Desert Veranda', type: '3-Color' },
+        { id: 348, label: '#348 Sovereign Lounge', type: '4-Color' }
+      ].map(item => `
               <button 
                 class="p-2.5 rounded-xl border text-left transition-all ${combo.id === item.id ? 'border-[var(--wada-btn-primary-bg)] bg-[var(--wada-surface-subtle)] ring-1 ring-[var(--wada-btn-primary-bg)]' : 'border-[var(--wada-border)] hover:border-[var(--wada-border-hover)] bg-[var(--wada-surface)]'}"
                 onclick="window.selectStudioPalette(${item.id})"
@@ -714,17 +1254,44 @@
             <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
               <span class="text-[var(--wada-text-subtle)] uppercase font-semibold text-[10px] whitespace-nowrap">Lighting:</span>
               ${[
-                ['warm', '🌅 Warm Evening 2700K'],
-                ['daylight', '☀️ Studio Daylight 5000K'],
-                ['golden', '🌇 Golden Hour 3200K'],
-                ['sumi', '🌙 Sumi Midnight 2200K']
-              ].map(([key, label]) => `
+        ['warm', '🌅 Warm Evening 2700K'],
+        ['daylight', '☀️ Studio Daylight 5000K'],
+        ['golden', '🌇 Golden Hour 3200K'],
+        ['sumi', '🌙 Sumi Midnight 2200K']
+      ].map(([key, label]) => `
                 <button class="px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap transition-all ${roomLighting === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${key}')">
                   ${label}
                 </button>
               `).join('')}
             </div>
 
+            <!-- 3D WebGL vs 2D Blueprint Toggle -->
+            <div class="flex items-center justify-between flex-wrap gap-2 pb-1">
+              <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-xs">
+                <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('3d')">
+                  🧊 3D WebGL Model
+                </button>
+                <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('2d')">
+                  📐 2D Blueprint
+                </button>
+              </div>
+              <span class="text-[11px] text-[var(--wada-text-muted)] font-mono-code hidden sm:inline">Orbit 360° • Zoom • Real-time Lights</span>
+            </div>
+
+            ${realWorld3DMode === '3d' ? `
+              <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 360px;">
+                <div id="interior-3d-lab-stage" class="w-full h-full flex-1"></div>
+                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
+                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">🖱️ Orbit 360° • Pinch / Zoom</span>
+                  <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('perspective')">Perspective</button>
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('front')">Front</button>
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('top')">Top-Down</button>
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('lounge')">Lounge</button>
+                  </div>
+                </div>
+              </div>
+            ` : `
             <!-- THE VECTOR ARCHITECTURAL ROOM SVG -->
             <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none" style="aspect-ratio: 900 / 520;">
               
@@ -907,6 +1474,7 @@
               </svg>
 
             </div>
+            `}
 
             <!-- Proportion Legend Bar -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -959,12 +1527,12 @@
                 <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Recommended Space Archetype</span>
                 <span class="text-[var(--wada-text)] font-semibold text-sm">
                   ${combo.id === 1 ? 'Mid-Century Architectural Living Room' :
-                    combo.id === 2 ? 'Art Deco Penthouse Dining Salon' :
-                    combo.id === 3 ? 'Japandi Minimalist Sanctuary Bedroom' :
-                    combo.id === 5 ? 'Showa Moody Executive Library' :
-                    combo.id === 11 ? 'Wabi-Sabi Spa Bathroom & Onsen' :
-                    combo.id === 348 ? 'Sovereign Biophilic Reception Lounge' :
-                    'Modern Contemporary Residence / Open Salon'}
+        combo.id === 2 ? 'Art Deco Penthouse Dining Salon' :
+          combo.id === 3 ? 'Japandi Minimalist Sanctuary Bedroom' :
+            combo.id === 5 ? 'Showa Moody Executive Library' :
+              combo.id === 11 ? 'Wabi-Sabi Spa Bathroom & Onsen' :
+                combo.id === 348 ? 'Sovereign Biophilic Reception Lounge' :
+                  'Modern Contemporary Residence / Open Salon'}
                 </span>
               </div>
 
@@ -1039,10 +1607,10 @@
               <!-- Silhouette Selector -->
               <div class="flex items-center gap-1.5 p-1 bg-[var(--wada-surface-subtle)] rounded-lg border border-[var(--wada-border)] text-xs">
                 ${[
-                  ['smart', 'Tailored Smart Casual'],
-                  ['streetwear', 'Workwear / Street'],
-                  ['robe', 'Modern Haori / Kimono']
-                ].map(([key, label]) => `
+        ['smart', 'Tailored Smart Casual'],
+        ['streetwear', 'Workwear / Street'],
+        ['robe', 'Modern Haori / Kimono']
+      ].map(([key, label]) => `
                   <button class="px-2.5 py-1 rounded-md font-semibold transition-all ${fashionSilhouette === key ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${key}')">
                     ${label}
                   </button>
@@ -1050,6 +1618,33 @@
               </div>
             </div>
 
+            <!-- 3D WebGL vs 2D Runway Toggle -->
+            <div class="flex items-center justify-between flex-wrap gap-2 pb-1">
+              <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-xs">
+                <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('3d')">
+                  🧊 3D WebGL Mannequin
+                </button>
+                <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('2d')">
+                  📐 2D Runway
+                </button>
+              </div>
+              <span class="text-[11px] text-[var(--wada-text-muted)] font-mono-code hidden sm:inline">Orbit 360° • Zoom • 3-Point Lighting</span>
+            </div>
+
+            ${realWorld3DMode === '3d' ? `
+              <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 360px;">
+                <div id="fashion-3d-lab-stage" class="w-full h-full flex-1"></div>
+                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
+                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">🖱️ Orbit 360° • Pinch / Zoom</span>
+                  <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('full')">Full Body</button>
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('angle')">Front Runway</button>
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('side')">Profile</button>
+                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('torso')">Torso</button>
+                  </div>
+                </div>
+              </div>
+            ` : `
             <!-- THE VECTOR FASHION MANNEQUIN SVG -->
             <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#17171a] shadow-inner select-none flex items-center justify-center p-4" style="aspect-ratio: 600 / 600;">
               
@@ -1220,6 +1815,7 @@
               </svg>
 
             </div>
+            `}
 
             <!-- Sartorial 70-20-10 Legend Strip -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
@@ -1271,8 +1867,8 @@
                 <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Style Archetype</span>
                 <span class="text-[var(--wada-text)] font-semibold text-sm">
                   ${fashionSilhouette === 'smart' ? 'Tokyo Creative Director & Tailored Sartorialism' :
-                    fashionSilhouette === 'streetwear' ? 'Japanese Modern Utilitarian & Workwear' :
-                    'Avant-Garde Draped Haori & Minimalist Kimono'}
+        fashionSilhouette === 'streetwear' ? 'Japanese Modern Utilitarian & Workwear' :
+          'Avant-Garde Draped Haori & Minimalist Kimono'}
                 </span>
               </div>
 
@@ -1548,8 +2144,8 @@
     const gradientCss = combo.color_count === 2
       ? `linear-gradient(135deg, ${c[0].hex} 0%, ${c[1].hex} 100%)`
       : combo.color_count === 3
-      ? `linear-gradient(135deg, ${c[0].hex} 0%, ${c[1].hex} 50%, ${c[2].hex} 100%)`
-      : `linear-gradient(135deg, ${c[0].hex} 0%, ${c[1].hex} 33%, ${c[2].hex} 66%, ${c[3].hex} 100%)`;
+        ? `linear-gradient(135deg, ${c[0].hex} 0%, ${c[1].hex} 50%, ${c[2].hex} 100%)`
+        : `linear-gradient(135deg, ${c[0].hex} 0%, ${c[1].hex} 33%, ${c[2].hex} 66%, ${c[3].hex} 100%)`;
 
     lab.innerHTML = `
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
@@ -1659,12 +2255,12 @@
           </div>
           <div class="flex flex-wrap gap-1.5">
             ${[
-              ['normal', 'Normal Vision'],
-              ['protanopia', 'Protanopia (Red-blind)'],
-              ['deuteranopia', 'Deuteranopia (Green-blind)'],
-              ['tritanopia', 'Tritanopia (Blue-blind)'],
-              ['achromatopsia', 'Achromatopsia (Monochrome)']
-            ].map(([key, name]) => `
+        ['normal', 'Normal Vision'],
+        ['protanopia', 'Protanopia (Red-blind)'],
+        ['deuteranopia', 'Deuteranopia (Green-blind)'],
+        ['tritanopia', 'Tritanopia (Blue-blind)'],
+        ['achromatopsia', 'Achromatopsia (Monochrome)']
+      ].map(([key, name]) => `
               <button class="btn-wada-secondary text-xs ${visionFilter === key ? 'btn-wada-primary' : ''}" onclick="window.setVisionFilter('${key}')">${name}</button>
             `).join('')}
           </div>
@@ -1706,9 +2302,9 @@
               </thead>
               <tbody class="divide-y divide-[var(--wada-border)]">
                 ${(combo.contrasts || []).map((ct) => {
-                  const c1 = combo.colors[ct.pair[0]];
-                  const c2 = combo.colors[ct.pair[1]];
-                  return `
+        const c1 = combo.colors[ct.pair[0]];
+        const c2 = combo.colors[ct.pair[1]];
+        return `
                     <tr>
                       <td class="p-3.5">
                         <div class="flex items-center gap-2">
@@ -1737,7 +2333,7 @@
                       </td>
                     </tr>
                   `;
-                }).join('')}
+      }).join('')}
               </tbody>
             </table>
           </div>
@@ -1992,6 +2588,7 @@
   }
 
   function closeQuickInspector() {
+    cleanup3DScene();
     const modal = document.getElementById('quick-inspector-modal');
     if (modal) {
       modal.classList.add('hidden');
@@ -1999,6 +2596,9 @@
       document.body.style.overflow = '';
     }
     playSound('tick');
+    if (activeTab === 'realworld') {
+      setTimeout(renderRealWorldLab, 50);
+    }
   }
 
   function setQuickInspectorTab(tab) {
@@ -2096,53 +2696,167 @@
     if (quickInspectorActiveTab === 'interior') {
       tabBodyHtml = `
         <div class="flex flex-col gap-4">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-[var(--wada-text-subtle)]">Room Lighting:</span>
-              <div class="flex items-center gap-1.5">
-                ${[
-                  ['warm', '🌅 Warm 2700K'],
-                  ['daylight', '☀️ Daylight 5000K'],
-                  ['golden', '🌇 Golden 3200K'],
-                  ['sumi', '🌙 Sumi 2200K']
-                ].map(([k, lbl]) => `
-                  <button class="px-2 py-0.5 rounded text-[11px] font-semibold border ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
-                `).join('')}
-              </div>
+          <!-- Toolbar: 3D/2D Toggle, Lighting, Swap Slots -->
+          <div class="flex items-center justify-between flex-wrap gap-2.5 pb-2 border-b border-[var(--wada-border)]">
+            <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--wada-surface)] border border-[var(--wada-border)] text-xs">
+              <button class="px-3 py-1 rounded font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+                <span>🧊 3D WebGL Model</span>
+              </button>
+              <button class="px-3 py-1 rounded font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+                <span>📐 2D Blueprint</span>
+              </button>
             </div>
-            <button class="btn-wada-secondary text-xs py-1 px-2.5 flex items-center gap-1" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();">
+
+            <div class="flex items-center gap-1.5 overflow-x-auto py-1 text-xs">
+              ${[
+                ['warm', '🌅 Warm 2700K'],
+                ['daylight', '☀️ Daylight 5000K'],
+                ['golden', '🌇 Golden 3200K'],
+                ['sumi', '🌙 Sumi 2200K']
+              ].map(([k, lbl]) => `
+                <button class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+              `).join('')}
+            </div>
+
+            <button class="btn-wada-secondary text-xs py-1 px-3 flex items-center gap-1.5" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
               <span>Swap Color Slots</span>
             </button>
           </div>
 
-          <div class="w-full">
-            ${renderInteriorView(combo, c0, c1, c2, c3, light)}
+          ${quickInspector3DMode === '3d' ? `
+            <div class="relative w-full rounded-2xl overflow-hidden bg-[#121215] border border-[var(--wada-border)] shadow-inner flex flex-col" style="aspect-ratio: 16/9; min-height: 320px; max-height: 520px;">
+              <div id="quick-inspector-3d-stage" class="w-full h-full flex-1"></div>
+              
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
+                <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">
+                  🖱️ Orbit 360° • Pinch / Zoom
+                </span>
+                <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('perspective')">Perspective 45°</button>
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('front')">Front View</button>
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('top')">Top-Down Plan</button>
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('lounge')">Lounge Focus</button>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="w-full">
+              ${renderInteriorView(combo, c0, c1, c2, c3, light)}
+            </div>
+          `}
+
+          <!-- 60-30-10 Proportion Legend -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
+              <span class="w-8 h-8 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c0.hex};"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">60% Wall Envelope</div>
+                <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c0.name}</div>
+                <div class="text-[11px] font-mono-code opacity-75">${c0.hex}</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
+              <span class="w-8 h-8 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c1.hex};"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">30% Sofa Upholstery</div>
+                <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c1.name}</div>
+                <div class="text-[11px] font-mono-code opacity-75">${c1.hex}</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
+              <span class="w-8 h-8 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c2.hex};"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">10% Armchair &amp; Art</div>
+                <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c2.name}</div>
+                <div class="text-[11px] font-mono-code opacity-75">${c2.hex}</div>
+              </div>
+            </div>
           </div>
         </div>
       `;
     } else if (quickInspectorActiveTab === 'fashion') {
       tabBodyHtml = `
         <div class="flex flex-col gap-4">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-[var(--wada-text-subtle)]">Silhouette:</span>
-              <div class="flex items-center gap-1.5">
-                ${[
-                  ['smart', 'Tailored Smart Casual'],
-                  ['streetwear', 'Workwear / Street'],
-                  ['robe', 'Modern Haori / Kimono']
-                ].map(([k, lbl]) => `
-                  <button class="px-2.5 py-1 rounded text-[11px] font-semibold border ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
-                `).join('')}
-              </div>
+          <!-- Toolbar: 3D/2D Toggle, Silhouette, Swap Slots -->
+          <div class="flex items-center justify-between flex-wrap gap-2.5 pb-2 border-b border-[var(--wada-border)]">
+            <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--wada-surface)] border border-[var(--wada-border)] text-xs">
+              <button class="px-3 py-1 rounded font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+                <span>🧊 3D WebGL Mannequin</span>
+              </button>
+              <button class="px-3 py-1 rounded font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+                <span>📐 2D Runway</span>
+              </button>
             </div>
-            <button class="btn-wada-secondary text-xs py-1 px-2.5 flex items-center gap-1" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();">
+
+            <div class="flex items-center gap-1.5 overflow-x-auto py-1 text-xs">
+              ${[
+                ['smart', 'Tailored Smart Casual'],
+                ['streetwear', 'Workwear / Street'],
+                ['robe', 'Modern Haori / Kimono']
+              ].map(([k, lbl]) => `
+                <button class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+              `).join('')}
+            </div>
+
+            <button class="btn-wada-secondary text-xs py-1 px-3 flex items-center gap-1.5" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();">
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
               <span>Swap Color Slots</span>
             </button>
           </div>
 
-          <div class="w-full">
-            ${renderFashionView(combo, c0, c1, c2, c3)}
+          ${quickInspector3DMode === '3d' ? `
+            <div class="relative w-full rounded-2xl overflow-hidden bg-[#121215] border border-[var(--wada-border)] shadow-inner flex flex-col" style="aspect-ratio: 16/9; min-height: 320px; max-height: 520px;">
+              <div id="quick-inspector-3d-stage-fashion" class="w-full h-full flex-1"></div>
+              
+              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
+                <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">
+                  🖱️ Orbit 360° • Pinch / Zoom
+                </span>
+                <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('full')">Full Body 45°</button>
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('angle')">Front Runway</button>
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('side')">Profile Side</button>
+                  <button class="px-2.5 py-1 rounded-md text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('torso')">Torso Detail</button>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="w-full">
+              ${renderFashionView(combo, c0, c1, c2, c3)}
+            </div>
+          `}
+
+          <!-- 70-20-10 Proportion Legend -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
+              <span class="w-8 h-8 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c0.hex};"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">70% Tailored Outerwear</div>
+                <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c0.name}</div>
+                <div class="text-[11px] font-mono-code opacity-75">${c0.hex}</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
+              <span class="w-8 h-8 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c1.hex};"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">20% Inner Knit / Layer</div>
+                <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c1.name}</div>
+                <div class="text-[11px] font-mono-code opacity-75">${c1.hex}</div>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
+              <span class="w-8 h-8 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c2.hex};"></span>
+              <div class="min-w-0">
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">10% Trousers &amp; Bag</div>
+                <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c2.name}</div>
+                <div class="text-[11px] font-mono-code opacity-75">${c2.hex}</div>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -2350,6 +3064,18 @@
         </div>
       </div>
     `;
+
+    setTimeout(() => {
+      if (isQuickInspectorOpen) {
+        if (quickInspectorActiveTab === 'interior' && quickInspector3DMode === '3d') {
+          const stage = document.getElementById('quick-inspector-3d-stage');
+          if (stage) init3DScene(stage, combo, 'interior');
+        } else if (quickInspectorActiveTab === 'fashion' && quickInspector3DMode === '3d') {
+          const stage = document.getElementById('quick-inspector-3d-stage-fashion');
+          if (stage) init3DScene(stage, combo, 'fashion');
+        }
+      }
+    }, 30);
   }
 
   // Public Exports for In-Place Quick Inspector
