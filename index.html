@@ -295,6 +295,19 @@
 
     </main>
 
+    <!-- In-Place Quick Inspector Modal (Explore Right Where You Are) -->
+    <div id="quick-inspector-modal" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/65 backdrop-blur-md hidden transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="quick-inspector-title">
+        <div id="quick-inspector-backdrop" class="absolute inset-0 cursor-pointer" onclick="window.closeQuickInspector()"></div>
+        <div id="quick-inspector-card" class="relative z-10 w-full max-w-4xl max-h-[92vh] bg-[var(--wada-surface)] border border-[var(--wada-border)] rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto flex flex-col transition-all">
+            <!-- Populated via assets/app.js renderQuickInspector() -->
+        </div>
+    </div>
+
+    <!-- Floating Sticky Palette Dock (Follows user as they scroll down) -->
+    <div id="sticky-palette-dock" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[var(--wada-surface)]/95 backdrop-blur-md border border-[var(--wada-border)] shadow-2xl rounded-full px-4 py-2 flex items-center gap-3 transition-all duration-300 translate-y-24 opacity-0 pointer-events-none">
+        <!-- Populated via assets/app.js updateStickyDock() -->
+    </div>
+
     <!-- Toast Notification Container -->
     <div id="toast-container"></div>
 

@@ -25,6 +25,10 @@
     check: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
     download: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
     arrowRight: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+    arrowLeft: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
+    arrowUp: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`,
+    close: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+    eye: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
     search: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`
   };
 
@@ -46,6 +50,9 @@
   let roomLighting = 'warm'; // 'warm', 'daylight', 'golden', 'sumi'
   let fashionSilhouette = 'smart'; // 'smart', 'streetwear', 'robe'
   let slotOffset = 0; // offset to rotate colors across elements
+  let quickInspectorPaletteId = 1;
+  let quickInspectorActiveTab = 'interior'; // 'interior', 'fashion', 'swatches', 'simulator', 'contrast'
+  let isQuickInspectorOpen = false;
 
   // Theme State
   const storedTheme = localStorage.getItem('wada_theme');
@@ -234,6 +241,10 @@
     // Update Hero Stage
     renderHeroStage();
 
+    // Update floating dock and in-place inspector if open
+    updateStickyDock();
+    if (isQuickInspectorOpen) renderQuickInspectorContent();
+
     // Update active lab if open
     if (activeTab === 'realworld') renderRealWorldLab();
     if (activeTab === 'simulator') renderSimulatorLab();
@@ -410,34 +421,36 @@
         }).join('');
 
         return `
-          <div class="studio-card overflow-hidden flex flex-col justify-between ${isSelected ? 'ring-2 ring-[var(--wada-vermilion)] shadow-xl' : ''}" id="card-combo-${combo.id}">
+          <div class="studio-card overflow-hidden flex flex-col justify-between cursor-pointer ${isSelected ? 'ring-2 ring-[var(--wada-vermilion)] shadow-xl' : ''}" id="card-combo-${combo.id}" onclick="window.openQuickInspector(${combo.id})">
             <!-- Card Header -->
             <div class="p-3.5 pb-2.5 flex items-center justify-between border-b border-[var(--wada-border)] bg-[var(--wada-surface)]">
-              <div class="flex items-center gap-2 cursor-pointer" onclick="window.selectStudioPalette(${combo.id})">
+              <div class="flex items-center gap-2">
                 <span class="font-mono-code text-sm font-extrabold text-[var(--wada-text)]">№ ${combo.id}</span>
                 <span class="text-xs text-[var(--wada-text-subtle)] font-medium">${combo.color_count} colors</span>
               </div>
               <div class="flex items-center gap-1.5">
-                <button class="btn-wada-icon w-7 h-7 ${isBookmarked ? 'text-red-500 border-red-300' : ''}" onclick="window.togglePaletteBookmark(${combo.id})" title="Bookmark">
+                <button class="btn-wada-icon w-7 h-7 ${isBookmarked ? 'text-red-500 border-red-300' : ''}" onclick="event.stopPropagation(); window.togglePaletteBookmark(${combo.id})" title="Bookmark">
                   ${ICONS.heart(isBookmarked)}
                 </button>
-                <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="window.selectStudioPalette(${combo.id})">
-                  Select
+                <button class="btn-wada-primary text-[11px] py-1 px-3 flex items-center gap-1 shadow-xs" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})" title="Explore this palette right where you are">
+                  ${ICONS.eye}
+                  <span>Explore</span>
                 </button>
               </div>
             </div>
 
             <!-- Swatches -->
-            <div class="flex w-full select-none" onclick="window.selectStudioPalette(${combo.id})">
+            <div class="flex w-full select-none">
               ${swatches}
             </div>
 
             <!-- Card Bottom Bar -->
             <div class="p-3 bg-[var(--wada-surface-subtle)] border-t border-[var(--wada-border)] flex items-center justify-between text-xs">
               <span class="text-[var(--wada-text-muted)] font-medium">Contrast: <strong class="text-[var(--wada-text)]">${combo.max_contrast}:1</strong></span>
-              <div class="flex items-center gap-2">
-                <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="window.copyPaletteCss(${combo.id})">CSS</button>
-                <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="window.downloadPaletteCardPng(${combo.id})">PNG</button>
+              <div class="flex items-center gap-1.5">
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'interior')" title="Explore in Interior Room">🏡 Room</button>
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'fashion')" title="Explore in Fashion Outfit">👗 Outfit</button>
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="event.stopPropagation(); window.copyPaletteCss(${combo.id})">CSS</button>
               </div>
             </div>
           </div>
@@ -448,13 +461,19 @@
       galleryEl.innerHTML = items.map((combo) => {
         const c = combo.colors;
         return `
-          <div class="studio-card poster-art-frame p-6 rounded-2xl flex flex-col justify-between aspect-[3/4] cursor-pointer" onclick="window.selectStudioPalette(${combo.id})">
+          <div class="studio-card poster-art-frame p-6 rounded-2xl flex flex-col justify-between aspect-[3/4] cursor-pointer" onclick="window.openQuickInspector(${combo.id})" title="Click to explore Palette #${combo.id} in-place">
             <div class="flex justify-between items-start z-10">
               <div>
                 <div class="hanko-seal text-[10px] py-0.5 px-2">和田 三造</div>
                 <h4 class="font-serif text-lg font-bold mt-1 text-[var(--wada-text)]">№ ${combo.id}</h4>
               </div>
-              <span class="font-mono-code text-xs px-2 py-0.5 rounded border border-[var(--wada-border)] bg-[var(--wada-surface)] text-[var(--wada-text)]">${combo.color_count}C</span>
+              <div class="flex items-center gap-1.5">
+                <span class="font-mono-code text-xs px-2 py-0.5 rounded border border-[var(--wada-border)] bg-[var(--wada-surface)] text-[var(--wada-text)]">${combo.color_count}C</span>
+                <button class="btn-wada-primary text-[10px] py-0.5 px-2 flex items-center gap-1 shadow-xs" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})">
+                  ${ICONS.eye}
+                  <span>Explore</span>
+                </button>
+              </div>
             </div>
             <div class="my-auto py-6 relative flex items-center justify-center">
               <div class="w-36 h-36 rounded-full shadow-lg" style="background-color: ${c[0].hex};"></div>
@@ -462,11 +481,17 @@
               ${c[2] ? `<div class="w-20 h-20 absolute -top-2 -right-2 rounded-full shadow-md" style="background-color: ${c[2].hex};"></div>` : ''}
               ${c[3] ? `<div class="w-14 h-14 absolute bottom-1 right-8 rounded-lg shadow-sm" style="background-color: ${c[3].hex};"></div>` : ''}
             </div>
-            <div class="z-10 bg-[var(--wada-surface)]/95 backdrop-blur-sm p-3 rounded-xl border border-[var(--wada-border)]">
-              <div class="flex h-5 rounded overflow-hidden mb-1.5 shadow-inner">
-                ${c.map((col) => `<span class="flex-1" style="background-color: ${col.hex}"></span>`).join('')}
+            <div class="z-10 bg-[var(--wada-surface)]/95 backdrop-blur-sm p-3 rounded-xl border border-[var(--wada-border)] flex items-center justify-between">
+              <div>
+                <div class="flex h-4 w-28 rounded overflow-hidden mb-1 shadow-inner">
+                  ${c.map((col) => `<span class="flex-1" style="background-color: ${col.hex}"></span>`).join('')}
+                </div>
+                <div class="text-[11px] font-medium text-[var(--wada-text-muted)] truncate">${combo.color_names.join(' • ')}</div>
               </div>
-              <div class="text-[11px] font-medium text-[var(--wada-text-muted)] truncate">${combo.color_names.join(' • ')}</div>
+              <div class="flex items-center gap-1">
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'interior')">🏡</button>
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id}, 'fashion')">👗</button>
+              </div>
             </div>
           </div>
         `;
@@ -487,7 +512,7 @@
           </thead>
           <tbody class="divide-y divide-[var(--wada-border)]">
             ${items.map((combo) => `
-              <tr class="hover:bg-[var(--wada-surface-hover)] transition-colors cursor-pointer" onclick="window.selectStudioPalette(${combo.id})">
+              <tr class="hover:bg-[var(--wada-surface-hover)] transition-colors cursor-pointer" onclick="window.openQuickInspector(${combo.id})">
                 <td class="p-3 font-mono-code font-bold text-[var(--wada-text)]">#${combo.id}</td>
                 <td class="p-3">
                   <div class="flex h-5 w-24 rounded overflow-hidden shadow-sm">
@@ -502,7 +527,11 @@
                 </td>
                 <td class="p-3 font-mono-code font-bold text-[var(--wada-text)]">${combo.max_contrast}:1</td>
                 <td class="p-3 text-right">
-                  <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="event.stopPropagation(); window.selectStudioPalette(${combo.id})">Select</button>
+                  <div class="flex items-center justify-end gap-1.5" onclick="event.stopPropagation()">
+                    <button class="btn-wada-secondary text-[10px] py-1 px-2" onclick="window.openQuickInspector(${combo.id}, 'interior')">🏡 Room</button>
+                    <button class="btn-wada-secondary text-[10px] py-1 px-2" onclick="window.openQuickInspector(${combo.id}, 'fashion')">👗 Outfit</button>
+                    <button class="btn-wada-primary text-[11px] py-1 px-2.5 flex items-center gap-1 shadow-xs" onclick="window.openQuickInspector(${combo.id})">${ICONS.eye}<span>Explore</span></button>
+                  </div>
                 </td>
               </tr>
             `).join('')}
@@ -511,6 +540,50 @@
       `;
     }
   }
+
+  // Shared Lighting Environments Configuration
+  const LIGHTING_PROFILES = {
+    warm: {
+      name: 'Warm Evening (2700K)',
+      desc: 'Soft incandescent amber glow; ideal for residential living rooms, cozy lounges, and dining pavilions.',
+      ambientTint: 'rgba(255, 230, 190, 0.15)',
+      wallGlow: 'rgba(255, 215, 140, 0.22)',
+      lampBeamOpacity: '0.45',
+      lampLightColor: '#ffdf9e',
+      shadowColor: 'rgba(40, 20, 10, 0.45)',
+      floorShine: 'rgba(255, 220, 160, 0.18)'
+    },
+    daylight: {
+      name: 'Studio Daylight (5000K)',
+      desc: 'Crisp natural sun exposure; faithful color rendering for kitchens, modern galleries, and workspaces.',
+      ambientTint: 'rgba(240, 248, 255, 0.12)',
+      wallGlow: 'rgba(255, 255, 255, 0.2)',
+      lampBeamOpacity: '0.15',
+      lampLightColor: '#ffffff',
+      shadowColor: 'rgba(20, 30, 45, 0.35)',
+      floorShine: 'rgba(255, 255, 255, 0.25)'
+    },
+    golden: {
+      name: 'Golden Hour (3200K)',
+      desc: 'Low-angle late afternoon sunbeams; rich warm contrasts and dramatic elongated shadows.',
+      ambientTint: 'rgba(255, 185, 95, 0.25)',
+      wallGlow: 'rgba(255, 190, 90, 0.35)',
+      lampBeamOpacity: '0.35',
+      lampLightColor: '#ffc87a',
+      shadowColor: 'rgba(60, 25, 5, 0.5)',
+      floorShine: 'rgba(255, 195, 110, 0.3)'
+    },
+    sumi: {
+      name: 'Sumi Midnight (2200K)',
+      desc: 'Shadow-drenched Tanizaki aesthetic (陰翳礼讃); architectural darkness with glowing paper lantern radiance.',
+      ambientTint: 'rgba(10, 12, 18, 0.55)',
+      wallGlow: 'rgba(255, 190, 100, 0.08)',
+      lampBeamOpacity: '0.85',
+      lampLightColor: '#ffaa44',
+      shadowColor: 'rgba(0, 0, 0, 0.75)',
+      floorShine: 'rgba(255, 180, 70, 0.15)'
+    }
+  };
 
   // ==========================================================================
   // TAB: REAL-WORLD DESIGN LAB (INTERIOR ARCHITECTURE & FASHION STYLING)
@@ -531,51 +604,7 @@
     const c2 = colors[(2 + slotOffset) % n] || c1;
     const c3 = colors[(3 + slotOffset) % n] || c0;
 
-    // Lighting environments for Interior
-    const lightingProfiles = {
-      warm: {
-        name: 'Warm Evening (2700K)',
-        desc: 'Soft incandescent amber glow; ideal for residential living rooms, cozy lounges, and dining pavilions.',
-        ambientTint: 'rgba(255, 230, 190, 0.15)',
-        wallGlow: 'rgba(255, 215, 140, 0.22)',
-        lampBeamOpacity: '0.45',
-        lampLightColor: '#ffdf9e',
-        shadowColor: 'rgba(40, 20, 10, 0.45)',
-        floorShine: 'rgba(255, 220, 160, 0.18)'
-      },
-      daylight: {
-        name: 'Studio Daylight (5000K)',
-        desc: 'Crisp natural sun exposure; faithful color rendering for kitchens, modern galleries, and workspaces.',
-        ambientTint: 'rgba(240, 248, 255, 0.12)',
-        wallGlow: 'rgba(255, 255, 255, 0.2)',
-        lampBeamOpacity: '0.15',
-        lampLightColor: '#ffffff',
-        shadowColor: 'rgba(20, 30, 45, 0.35)',
-        floorShine: 'rgba(255, 255, 255, 0.25)'
-      },
-      golden: {
-        name: 'Golden Hour (3200K)',
-        desc: 'Low-angle late afternoon sunbeams; rich warm contrasts and dramatic elongated shadows.',
-        ambientTint: 'rgba(255, 185, 95, 0.25)',
-        wallGlow: 'rgba(255, 190, 90, 0.35)',
-        lampBeamOpacity: '0.35',
-        lampLightColor: '#ffc87a',
-        shadowColor: 'rgba(60, 25, 5, 0.5)',
-        floorShine: 'rgba(255, 195, 110, 0.3)'
-      },
-      sumi: {
-        name: 'Sumi Midnight (2200K)',
-        desc: 'Shadow-drenched Tanizaki aesthetic (陰翳礼讃); architectural darkness with glowing paper lantern radiance.',
-        ambientTint: 'rgba(10, 12, 18, 0.55)',
-        wallGlow: 'rgba(255, 190, 100, 0.08)',
-        lampBeamOpacity: '0.85',
-        lampLightColor: '#ffaa44',
-        shadowColor: 'rgba(0, 0, 0, 0.75)',
-        floorShine: 'rgba(255, 180, 70, 0.15)'
-      }
-    };
-
-    const light = lightingProfiles[roomLighting] || lightingProfiles.warm;
+    const light = LIGHTING_PROFILES[roomLighting] || LIGHTING_PROFILES.warm;
 
     lab.innerHTML = `
       <div class="flex flex-col gap-6">
@@ -1937,6 +1966,401 @@
     copyText(text, `Copied Palette #${combo.id} Outfit Spec!`);
   };
 
+  // ==========================================================================
+  // IN-PLACE QUICK INSPECTOR (EXPLORE RIGHT WHERE YOU ARE)
+  // ==========================================================================
+  function openQuickInspector(id = null, tab = null) {
+    if (id) {
+      quickInspectorPaletteId = id;
+      selectPalette(id, false);
+    } else if (!quickInspectorPaletteId) {
+      quickInspectorPaletteId = currentPaletteId;
+    }
+    if (tab) {
+      quickInspectorActiveTab = tab;
+    }
+
+    renderQuickInspectorContent();
+
+    const modal = document.getElementById('quick-inspector-modal');
+    if (modal) {
+      modal.classList.remove('hidden');
+      isQuickInspectorOpen = true;
+      document.body.style.overflow = 'hidden';
+    }
+    playSound('pop');
+  }
+
+  function closeQuickInspector() {
+    const modal = document.getElementById('quick-inspector-modal');
+    if (modal) {
+      modal.classList.add('hidden');
+      isQuickInspectorOpen = false;
+      document.body.style.overflow = '';
+    }
+    playSound('tick');
+  }
+
+  function setQuickInspectorTab(tab) {
+    quickInspectorActiveTab = tab;
+    renderQuickInspectorContent();
+    playSound('tick');
+  }
+
+  function navQuickInspectorPalette(delta) {
+    let nextId = quickInspectorPaletteId + delta;
+    if (nextId < 1) nextId = 348;
+    if (nextId > 348) nextId = 1;
+    quickInspectorPaletteId = nextId;
+    selectPalette(nextId, false);
+    renderQuickInspectorContent();
+    playSound('tick');
+  }
+
+  function jumpToTopStudio(id) {
+    selectPalette(id);
+    closeQuickInspector();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    showToast(`Jumped to Palette #${id} in Top Studio`, ICONS.arrowUp);
+  }
+
+  function updateStickyDock() {
+    const dock = document.getElementById('sticky-palette-dock');
+    if (!dock) return;
+
+    const combo = currentPalette;
+    if (!combo) return;
+
+    const isScrolled = window.scrollY > 350;
+    if (isScrolled && activeTab === 'gallery') {
+      dock.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      dock.classList.add('translate-y-0', 'opacity-100');
+    } else {
+      dock.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none');
+      dock.classList.remove('translate-y-0', 'opacity-100');
+    }
+
+    dock.innerHTML = `
+      <button class="btn-wada-icon w-7 h-7" onclick="window.navQuickInspectorPalette(-1)" title="Previous Palette (Left Arrow)">
+        ${ICONS.arrowLeft}
+      </button>
+
+      <div class="flex items-center gap-2 cursor-pointer px-2 py-0.5 rounded-full hover:bg-[var(--wada-surface-hover)] transition-colors" onclick="window.openQuickInspector(${combo.id})">
+        <div class="flex h-4 w-10 rounded overflow-hidden shadow-xs border border-black/10">
+          ${combo.colors.map(c => `<span class="flex-1" style="background-color: ${c.hex}"></span>`).join('')}
+        </div>
+        <span class="font-mono-code font-bold text-xs text-[var(--wada-text)]">№ ${combo.id}</span>
+        <span class="text-xs text-[var(--wada-text-muted)] truncate max-w-[110px] hidden sm:inline">${combo.name_en}</span>
+      </div>
+
+      <button class="btn-wada-primary text-xs py-1 px-3 flex items-center gap-1.5 shadow-sm" onclick="window.openQuickInspector(${combo.id})">
+        ${ICONS.eye}
+        <span>Explore Here</span>
+      </button>
+
+      <button class="btn-wada-secondary text-xs py-1 px-2.5 hidden sm:inline-flex items-center gap-1" onclick="window.openQuickInspector(${combo.id}, 'interior')">
+        <span>🏡 Room</span>
+      </button>
+
+      <button class="btn-wada-secondary text-xs py-1 px-2.5 hidden sm:inline-flex items-center gap-1" onclick="window.openQuickInspector(${combo.id}, 'fashion')">
+        <span>👗 Outfit</span>
+      </button>
+
+      <button class="btn-wada-icon w-7 h-7" onclick="window.navQuickInspectorPalette(1)" title="Next Palette (Right Arrow)">
+        ${ICONS.arrowRight}
+      </button>
+
+      <button class="btn-wada-icon w-7 h-7 ml-1" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="Scroll to Top Studio">
+        ${ICONS.arrowUp}
+      </button>
+    `;
+  }
+
+  function renderQuickInspectorContent() {
+    const card = document.getElementById('quick-inspector-card');
+    if (!card) return;
+
+    const combo = window.COMBINATIONS ? window.COMBINATIONS.find(c => c.id === quickInspectorPaletteId) : currentPalette;
+    if (!combo) return;
+
+    const colors = combo.colors;
+    const n = colors.length;
+    const c0 = colors[(0 + slotOffset) % n];
+    const c1 = colors[(1 + slotOffset) % n] || c0;
+    const c2 = colors[(2 + slotOffset) % n] || c1;
+    const c3 = colors[(3 + slotOffset) % n] || c0;
+    const light = LIGHTING_PROFILES[roomLighting] || LIGHTING_PROFILES.warm;
+
+    let tabBodyHtml = '';
+
+    if (quickInspectorActiveTab === 'interior') {
+      tabBodyHtml = `
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--wada-text-subtle)]">Room Lighting:</span>
+              <div class="flex items-center gap-1.5">
+                ${[
+                  ['warm', '🌅 Warm 2700K'],
+                  ['daylight', '☀️ Daylight 5000K'],
+                  ['golden', '🌇 Golden 3200K'],
+                  ['sumi', '🌙 Sumi 2200K']
+                ].map(([k, lbl]) => `
+                  <button class="px-2 py-0.5 rounded text-[11px] font-semibold border ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                `).join('')}
+              </div>
+            </div>
+            <button class="btn-wada-secondary text-xs py-1 px-2.5 flex items-center gap-1" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();">
+              <span>Swap Color Slots</span>
+            </button>
+          </div>
+
+          <div class="w-full">
+            ${renderInteriorView(combo, c0, c1, c2, c3, light)}
+          </div>
+        </div>
+      `;
+    } else if (quickInspectorActiveTab === 'fashion') {
+      tabBodyHtml = `
+        <div class="flex flex-col gap-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[var(--wada-text-subtle)]">Silhouette:</span>
+              <div class="flex items-center gap-1.5">
+                ${[
+                  ['smart', 'Tailored Smart Casual'],
+                  ['streetwear', 'Workwear / Street'],
+                  ['robe', 'Modern Haori / Kimono']
+                ].map(([k, lbl]) => `
+                  <button class="px-2.5 py-1 rounded text-[11px] font-semibold border ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                `).join('')}
+              </div>
+            </div>
+            <button class="btn-wada-secondary text-xs py-1 px-2.5 flex items-center gap-1" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();">
+              <span>Swap Color Slots</span>
+            </button>
+          </div>
+
+          <div class="w-full">
+            ${renderFashionView(combo, c0, c1, c2, c3)}
+          </div>
+        </div>
+      `;
+    } else if (quickInspectorActiveTab === 'swatches') {
+      tabBodyHtml = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-${n <= 3 ? n : 4} gap-4">
+          ${combo.colors.map((c, idx) => `
+            <div class="bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] overflow-hidden shadow-sm flex flex-col justify-between">
+              <div class="h-28 w-full p-3 flex flex-col justify-between text-white" style="background-color: ${c.hex};">
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-black/30 backdrop-blur-sm self-start">Color ${idx + 1}</span>
+                <div class="drop-shadow">
+                  <div class="font-bold text-sm leading-tight">${c.name}</div>
+                  <div class="font-mono-code text-[11px] opacity-90">${c.hex}</div>
+                </div>
+              </div>
+              <div class="p-3.5 space-y-2 text-xs">
+                <div class="flex justify-between items-center py-1 border-b border-[var(--wada-border)]">
+                  <span class="text-[var(--wada-text-muted)]">HEX:</span>
+                  <button class="font-mono-code font-bold text-[var(--wada-text)] hover:underline" onclick="window.copyText('${c.hex}', 'Copied ${c.hex}!')">${c.hex} 📋</button>
+                </div>
+                <div class="flex justify-between items-center py-1 border-b border-[var(--wada-border)]">
+                  <span class="text-[var(--wada-text-muted)]">RGB:</span>
+                  <button class="font-mono-code text-[var(--wada-text)] hover:underline" onclick="window.copyText('rgb(${c.rgb.join(', ')})', 'Copied RGB!')">rgb(${c.rgb.join(', ')}) 📋</button>
+                </div>
+                <div class="flex justify-between items-center py-1 border-b border-[var(--wada-border)]">
+                  <span class="text-[var(--wada-text-muted)]">CMYK:</span>
+                  <button class="font-mono-code text-[var(--wada-text)] hover:underline" onclick="window.copyText('cmyk(${c.cmyk.join(', ')})', 'Copied CMYK!')">cmyk(${c.cmyk.join(', ')}) 📋</button>
+                </div>
+                <div class="flex justify-between items-center py-1">
+                  <span class="text-[var(--wada-text-muted)]">HSL:</span>
+                  <button class="font-mono-code text-[var(--wada-text)] hover:underline" onclick="window.copyText('hsl(${c.hsl.join(', ')})', 'Copied HSL!')">hsl(${c.hsl.join(', ')}) 📋</button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    } else if (quickInspectorActiveTab === 'simulator') {
+      const isDark = simulatorTheme === 'dark';
+      const surfaceBg = isDark ? '#161619' : '#ffffff';
+      const surfaceText = isDark ? '#f4f4f6' : '#18181b';
+      const surfaceMuted = isDark ? '#a1a1aa' : '#71717a';
+      const surfaceBorder = isDark ? '#29292e' : '#e4e4e7';
+
+      tabBodyHtml = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="rounded-2xl p-6 border shadow-lg" style="background-color: ${surfaceBg}; color: ${surfaceText}; border-color: ${surfaceBorder};">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style="background-color: ${c0.hex}25; color: ${c0.hex};">App Navigation</span>
+            <h4 class="font-bold text-base mt-2" style="color: ${c0.hex};">${combo.name_jp} • ${combo.name_en}</h4>
+            <p class="text-xs mt-1" style="color: ${surfaceMuted};">Live interactive preview of button interactions, badges, and surfaces.</p>
+            <div class="flex flex-wrap gap-2 mt-4">
+              <button class="px-4 py-2 rounded-xl text-xs font-bold text-white shadow-sm" style="background-color: ${c0.hex};">Primary Action</button>
+              <button class="px-4 py-2 rounded-xl text-xs font-bold shadow-sm" style="background-color: ${c1.hex}; color: #ffffff;">Secondary</button>
+              <button class="px-3 py-2 rounded-xl text-xs font-semibold border" style="border-color: ${c2.hex}; color: ${c2.hex};">Outline</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl p-6 border shadow-lg flex flex-col justify-between" style="background-color: ${c0.hex}; color: #ffffff;">
+            <div>
+              <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-black/30 backdrop-blur-sm">Hero Surface</span>
+              <h3 class="font-serif text-xl font-bold mt-2">${combo.name_en}</h3>
+              <p class="text-xs opacity-90 mt-1">High-contrast surface background rendering.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-between mt-4">
+              <span class="text-xs font-medium">Max Contrast: <strong>${combo.max_contrast}:1</strong></span>
+              <span class="text-[11px] font-mono-code">${c0.hex}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (quickInspectorActiveTab === 'contrast') {
+      tabBodyHtml = `
+        <div class="bg-[var(--wada-surface)] p-5 rounded-2xl border border-[var(--wada-border)] overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-[var(--wada-border)] text-[var(--wada-text-muted)] uppercase tracking-wider font-semibold">
+                <th class="p-3">Pair</th>
+                <th class="p-3">Contrast Ratio</th>
+                <th class="p-3">WCAG AA</th>
+                <th class="p-3">WCAG AAA</th>
+                <th class="p-3">Sample Text</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--wada-border)]">
+              ${(combo.contrasts || []).map(ct => {
+                const cA = combo.colors[ct.pair[0]];
+                const cB = combo.colors[ct.pair[1]];
+                return `
+                  <tr>
+                    <td class="p-3 font-semibold text-[var(--wada-text)]">${cA.name} <span class="text-[var(--wada-text-subtle)]">vs</span> ${cB.name}</td>
+                    <td class="p-3 font-mono-code font-bold text-sm">${ct.ratio}:1</td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${ct.wcag_aa ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">${ct.wcag_aa ? 'PASS' : 'FAIL'}</span></td>
+                    <td class="p-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${ct.wcag_aaa ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-600'}">${ct.wcag_aaa ? 'PASS' : 'FAIL'}</span></td>
+                    <td class="p-3"><span class="px-2.5 py-1 rounded text-xs font-semibold" style="background-color: ${cA.hex}; color: ${cB.hex};">The quick brown fox</span></td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    card.innerHTML = `
+      <!-- Sticky Modal Top Header -->
+      <div class="sticky top-0 z-30 px-6 py-4 border-b border-[var(--wada-border)] bg-[var(--wada-surface)]/95 backdrop-blur-md flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="hanko-seal text-[10px] py-0.5 px-2">見本帖</span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-mono-code font-bold text-lg text-[var(--wada-text)]">Palette #${combo.id}</h3>
+              <span class="font-serif text-sm text-[var(--wada-text-muted)]">${combo.name_jp}</span>
+              <span class="text-xs text-[var(--wada-text-subtle)] font-medium">• ${combo.name_en}</span>
+              <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border border-[var(--wada-border)]">${combo.color_count} Colors</span>
+            </div>
+            <div class="text-[11px] text-[var(--wada-text-muted)] mt-0.5">Explore right where you are • Contrast: <strong class="text-[var(--wada-text)]">${combo.max_contrast}:1</strong></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <!-- Prev / Next Navigation -->
+          <div class="flex items-center rounded-lg border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] p-0.5 text-xs">
+            <button class="px-2 py-1 rounded hover:bg-[var(--wada-surface)] text-[var(--wada-text)] flex items-center gap-1 font-mono-code" onclick="window.navQuickInspectorPalette(-1)" title="Previous Palette (Left Arrow)">
+              ${ICONS.arrowLeft}
+              <span class="hidden sm:inline">Prev</span>
+            </button>
+            <span class="text-[var(--wada-text-subtle)] px-1">|</span>
+            <button class="px-2 py-1 rounded hover:bg-[var(--wada-surface)] text-[var(--wada-text)] flex items-center gap-1 font-mono-code" onclick="window.navQuickInspectorPalette(1)" title="Next Palette (Right Arrow)">
+              <span class="hidden sm:inline">Next</span>
+              ${ICONS.arrowRight}
+            </button>
+          </div>
+
+          <!-- Jump to Full Studio at Top -->
+          <button class="btn-wada-secondary text-xs py-1.5 px-3 flex items-center gap-1.5" onclick="window.jumpToTopStudio(${combo.id})" title="Jump to Top Studio Hero Stage">
+            ${ICONS.arrowUp}
+            <span class="hidden md:inline">Top Studio</span>
+          </button>
+
+          <!-- Close button -->
+          <button class="btn-wada-icon w-8 h-8" onclick="window.closeQuickInspector()" title="Close Inspector (Esc)">
+            ${ICONS.close}
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Swatches Bar -->
+      <div class="px-6 pt-5 pb-3 bg-[var(--wada-surface)]">
+        <div class="flex h-16 rounded-xl overflow-hidden shadow-sm border border-[var(--wada-border)]">
+          ${combo.colors.map(c => `
+            <div class="flex-1 flex flex-col justify-end p-2 cursor-pointer transition-transform hover:opacity-95" style="background-color: ${c.hex};" onclick="window.copyText('${c.hex}', 'Copied ${c.name} (${c.hex})!')" title="Click to copy ${c.hex}">
+              <span class="text-[11px] font-bold text-white drop-shadow truncate">${c.name}</span>
+              <span class="font-mono-code text-[10px] text-white/90 drop-shadow">${c.hex}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- In-Place View Tabs -->
+      <div class="px-6 py-2 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-2 overflow-x-auto text-xs">
+        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
+          🏡 Interior Room
+        </button>
+        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
+          👗 Fashion Outfit
+        </button>
+        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
+          🎨 Swatches &amp; Values
+        </button>
+        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
+          📱 UI Mockup
+        </button>
+        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
+          ⚡ WCAG Contrast
+        </button>
+      </div>
+
+      <!-- Tab Body -->
+      <div class="p-6 flex-1 bg-[var(--wada-surface-subtle)]">
+        ${tabBodyHtml}
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="px-6 py-3.5 border-t border-[var(--wada-border)] bg-[var(--wada-surface)] flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2">
+          <button class="btn-wada-secondary text-xs py-1.5 px-3 flex items-center gap-1" onclick="window.togglePaletteBookmark(${combo.id})">
+            ${ICONS.heart(bookmarks.has(combo.id))}
+            <span>${bookmarks.has(combo.id) ? 'Bookmarked' : 'Bookmark'}</span>
+          </button>
+          <button class="btn-wada-secondary text-xs py-1.5 px-3 font-mono-code" onclick="window.copyPaletteCss(${combo.id})">
+            ${ICONS.copy}
+            <span>Copy CSS</span>
+          </button>
+          <button class="btn-wada-secondary text-xs py-1.5 px-3" onclick="window.downloadPaletteCardPng(${combo.id})">
+            ${ICONS.download}
+            <span>PNG Card</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-3 font-mono-code text-[11px]">
+          <span class="text-[var(--wada-text-muted)] hidden sm:inline">Use ← / → keys to browse</span>
+          <button class="btn-wada-primary text-xs py-1.5 px-4" onclick="window.closeQuickInspector()">
+            Done
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // Public Exports for In-Place Quick Inspector
+  window.openQuickInspector = openQuickInspector;
+  window.closeQuickInspector = closeQuickInspector;
+  window.setQuickInspectorTab = setQuickInspectorTab;
+  window.navQuickInspectorPalette = navQuickInspectorPalette;
+  window.jumpToTopStudio = jumpToTopStudio;
+  window.renderQuickInspectorContent = renderQuickInspectorContent;
+  window.updateStickyDock = updateStickyDock;
+
   window.togglePaletteBookmark = function (id) {
     if (bookmarks.has(id)) {
       bookmarks.delete(id);
@@ -2137,6 +2561,23 @@
     window.addEventListener('keydown', (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
 
+      // In-Place Quick Inspector Keyboard Navigation
+      if (isQuickInspectorOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeQuickInspector();
+          return;
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          navQuickInspectorPalette(-1);
+          return;
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          navQuickInspectorPalette(1);
+          return;
+        }
+      }
+
       if (e.code === 'Space') {
         e.preventDefault();
         const randomBtn = document.getElementById('btn-random-hero');
@@ -2150,18 +2591,21 @@
       } else if (e.key === '1') {
         switchStudioTab('gallery');
       } else if (e.key === '2') {
-        switchStudioTab('simulator');
+        switchStudioTab('realworld');
       } else if (e.key === '3') {
-        switchStudioTab('poster');
+        switchStudioTab('simulator');
       } else if (e.key === '4') {
-        switchStudioTab('accessibility');
+        switchStudioTab('poster');
       } else if (e.key === '5') {
+        switchStudioTab('accessibility');
+      } else if (e.key === '6') {
         switchStudioTab('export');
       }
     });
 
-    // Infinite scroll
+    // Window scroll handler for infinite scroll & sticky dock
     window.addEventListener('scroll', () => {
+      updateStickyDock();
       if (activeTab === 'gallery') {
         if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 900) {
           if (visibleCount < filteredCombinations.length) {
@@ -2190,6 +2634,7 @@
     checkUrlHash();
     selectPalette(currentPaletteId, false);
     renderGallery();
+    updateStickyDock();
     setupListeners();
   }
 
