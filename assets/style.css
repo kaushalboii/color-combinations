@@ -1,52 +1,255 @@
-/* Sanzo Wada Color Studio Styles */
+/* ==========================================================================
+   SANZO WADA COLOR STUDIO — PREMIUM DESIGN SYSTEM (和田 三造 色彩研究所)
+   ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Shippori+Mincho:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Shippori+Mincho:wght@500;700;800&display=swap');
 
 :root {
-  --bg-primary: #fdfbf7;
-  --bg-card: #ffffff;
-  --text-main: #18181b;
-  --text-muted: #71717a;
-  --border-light: #e4e4e7;
-  --border-accent: #18181b;
-  --accent-red: #c93b2b;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: 'Shippori Mincho', 'Songti SC', serif;
+  --wada-bg: #fbf9f5;
+  --wada-surface: #ffffff;
+  --wada-dark: #121214;
+  --wada-border: #e6e2da;
+  --wada-border-strong: #121214;
+  --wada-vermilion: #c83b2b;
+  --wada-indigo: #1a365d;
+  --wada-gold: #c59b27;
+  --wada-muted: #6b6964;
+
+  --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Shippori Mincho', 'Songti SC', 'Cinzel', serif;
+  --font-display: 'Cinzel', serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--bg-primary);
-  color: var(--text-main);
-  margin: 0;
-  padding: 0;
+/* Base setup */
+html {
   scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
 }
 
-.font-serif-jp {
+body {
+  font-family: var(--font-main);
+  background-color: var(--wada-bg);
+  color: var(--wada-dark);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Japanese Typography Utilities */
+.font-kanji {
   font-family: var(--font-serif);
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 .font-mono-code {
   font-family: var(--font-mono);
 }
 
-/* Red Seal / Hanko Japanese Stamp */
-.hanko-stamp {
+/* Washi Paper Subtle Texture */
+.washi-pattern {
+  background-color: var(--wada-bg);
+  background-image: radial-gradient(rgba(18, 18, 20, 0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Traditional Red Seal Stamp (Hanko / 印鑑) */
+.hanko-seal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--accent-red);
-  color: var(--accent-red);
-  padding: 2px 8px;
+  border: 1.5px solid var(--wada-vermilion);
+  color: var(--wada-vermilion);
+  padding: 3px 9px;
   border-radius: 4px;
   font-family: var(--font-serif);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 700;
   letter-spacing: 0.15em;
-  transform: rotate(-1deg);
-  background: rgba(201, 59, 43, 0.04);
+  line-height: 1;
+  background: rgba(200, 59, 43, 0.05);
+  box-shadow: 0 0 0 1px rgba(200, 59, 43, 0.15);
+  transform: rotate(-1.5deg);
+  user-select: none;
+}
+
+/* Studio Nav Tabs */
+.studio-nav-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: 9999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--wada-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.studio-nav-tab:hover {
+  color: var(--wada-dark);
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.studio-nav-tab.active {
+  background: var(--wada-dark);
+  color: #ffffff;
+  border-color: var(--wada-dark);
+  box-shadow: 0 4px 12px rgba(18, 18, 20, 0.12);
+}
+
+/* Interactive Hero Palette Stage */
+.hero-palette-bar {
+  transition: flex-grow 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-palette-bar:hover {
+  flex-grow: 2.2 !important;
+  filter: brightness(1.03);
+}
+
+/* Studio Card */
+.studio-card {
+  background: #ffffff;
+  border: 1px solid var(--wada-border);
+  border-radius: 14px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+}
+
+.studio-card:hover {
+  transform: translateY(-4px);
+  border-color: #a8a29e;
+  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.08);
+}
+
+/* Interactive Swatch Block in Cards */
+.swatch-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: flex-grow 0.3s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
+}
+
+.swatch-interactive:hover {
+  flex-grow: 1.8 !important;
+  filter: brightness(1.05);
+}
+
+.swatch-interactive .swatch-quick-bar {
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.swatch-interactive:hover .swatch-quick-bar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Filter Pill Tags */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #ffffff;
+  border: 1px solid var(--wada-border);
+  color: var(--wada-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+}
+
+.filter-chip:hover {
+  border-color: #a8a29e;
+  color: var(--wada-dark);
+}
+
+.filter-chip.active {
+  background: var(--wada-dark);
+  color: #ffffff;
+  border-color: var(--wada-dark);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Hue Circle Dots */
+.hue-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.hue-dot:hover {
+  transform: scale(1.25);
+}
+
+.hue-dot.active {
+  transform: scale(1.3);
+  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--wada-dark);
+}
+
+/* Toast System */
+#toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #18181b;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.2);
+  animation: toastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes toastSlide {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Poster Artwork Style */
+.poster-art-frame {
+  background: #fbf9f5;
+  border: 1px solid var(--wada-dark);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
+  position: relative;
+  overflow: hidden;
 }
 
 /* Custom Scrollbars */
@@ -63,133 +266,4 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #a1a1aa;
-}
-
-/* Card hover animation */
-.studio-card {
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-}
-
-.studio-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.08);
-  border-color: #a1a1aa;
-}
-
-/* Interactive Swatch block */
-.swatch-block {
-  transition: flex-grow 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.swatch-block:hover {
-  filter: brightness(1.03);
-}
-
-.swatch-block .swatch-overlay {
-  opacity: 0;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-  transform: translateY(4px);
-}
-
-.swatch-block:hover .swatch-overlay {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Hue Filter Dots */
-.hue-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  position: relative;
-}
-
-.hue-dot:hover {
-  transform: scale(1.18);
-}
-
-.hue-dot.active {
-  transform: scale(1.22);
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #18181b;
-}
-
-/* Filter Pills */
-.pill-filter {
-  padding: 6px 14px;
-  border-radius: 9999px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  border: 1px solid var(--border-light);
-  background: #ffffff;
-  color: var(--text-muted);
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-
-.pill-filter:hover {
-  color: var(--text-main);
-  border-color: #a1a1aa;
-}
-
-.pill-filter.active {
-  background: var(--text-main);
-  color: #ffffff;
-  border-color: var(--text-main);
-}
-
-/* Modals */
-.studio-modal-backdrop {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Toasts */
-#toast-container {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.toast-message {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 18px;
-  border-radius: 8px;
-  background: #18181b;
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 500;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
-  animation: slideUpToast 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-@keyframes slideUpToast {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Poster Artwork Canvas */
-.poster-showcase {
-  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.8) 0%, rgba(250, 248, 245, 0.8) 100%);
-  border: 1px solid #18181b;
-  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.03);
 }
