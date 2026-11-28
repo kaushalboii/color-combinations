@@ -1,0 +1,44 @@
+name: Create Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }} - Wada Color Studio & Complete Dataset
+          draft: false
+          prerelease: false
+          body: |
+            ## 🎉 Wada Color Studio & Sanzo Wada Color Harmonies v1.0.0
+
+            Complete release of **348 curated color combinations** and **159 unique colors** based on Sanzo Wada's (和田 三造) 1930s classic *A Dictionary of Color Combinations* (*Haishoku Sōkan* / 配色総鑑).
+
+            ### 🌐 Live Studio Web App
+            - **[Wada Color Studio](https://kaushalboii.github.io/color-combinations/)**
+            - Interactive UI simulator mockup, art poster generator, and WCAG accessibility contrast matrix.
+
+            ### 📦 Included Datasets
+            - `combinations.json` — All 348 combinations with tags, HSL, and contrast pairings.
+            - `combinations.csv` — Wide format CSV.
+            - `combinations_long.csv` — Normalized tidy format (1,032 rows).
+            - `colors.json` & `colors.csv` — 159 unique colors with HEX, RGB, CMYK, LAB.
+          files: |
+            data/combinations.json
+            data/combinations.csv
+            data/combinations_long.csv
+            data/colors.json
+            data/colors.csv
