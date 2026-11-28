@@ -8,6 +8,26 @@
 (function () {
   'use strict';
 
+  // --- SVG Icon Library (Bespoke & Minimalist) ---
+  const ICONS = {
+    dice: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M12 12h.01"/><path d="M16 8h.01"/><path d="M8 16h.01"/><path d="M16 16h.01"/><path d="M8 8h.01"/></svg>`,
+    heart: (filled = false) => `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`,
+    sun: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`,
+    moon: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    soundOn: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+    soundOff: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>`,
+    archive: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>`,
+    simulator: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>`,
+    poster: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>`,
+    accessibility: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></svg>`,
+    export: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
+    copy: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+    check: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+    download: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>`,
+    arrowRight: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+    search: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`
+  };
+
   // State
   let activeTab = 'gallery'; // 'gallery', 'simulator', 'poster', 'accessibility', 'export'
   let currentPaletteId = 1; // Active palette in focus
@@ -22,6 +42,11 @@
   let soundEnabled = localStorage.getItem('wada_sound') !== 'false';
   let simulatorTheme = 'light'; // 'light', 'dark'
   let visionFilter = 'normal'; // 'normal', 'protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia'
+
+  // Theme State
+  const storedTheme = localStorage.getItem('wada_theme');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  let activeTheme = storedTheme ? storedTheme : (prefersDark ? 'dark' : 'light');
 
   // Pagination
   let visibleCount = 36;
@@ -53,7 +78,6 @@
 
       const now = ctx.currentTime;
       if (type === 'tick') {
-        // High soft woodblock tick
         osc.type = 'sine';
         osc.frequency.setValueAtTime(620, now);
         osc.frequency.exponentialRampToValueAtTime(880, now + 0.025);
@@ -62,7 +86,6 @@
         osc.start(now);
         osc.stop(now + 0.025);
       } else if (type === 'pop') {
-        // Confirm pop
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(520, now);
         osc.frequency.exponentialRampToValueAtTime(780, now + 0.06);
@@ -71,7 +94,6 @@
         osc.start(now);
         osc.stop(now + 0.06);
       } else if (type === 'chime') {
-        // Chord shimmer
         [523.25, 659.25, 783.99].forEach((freq, i) => {
           const o = ctx.createOscillator();
           const g = ctx.createGain();
@@ -91,13 +113,13 @@
   }
 
   // Toast Notification System
-  function showToast(message, icon = '✓') {
+  function showToast(message, iconSvg = ICONS.check) {
     playSound('pop');
     const container = document.getElementById('toast-container');
     if (!container) return;
     const toast = document.createElement('div');
     toast.className = 'toast-item';
-    toast.innerHTML = `<span class="text-amber-400 font-bold">${icon}</span><span>${message}</span>`;
+    toast.innerHTML = `<span class="text-amber-500 font-bold">${iconSvg}</span><span>${message}</span>`;
     container.appendChild(toast);
     setTimeout(() => {
       toast.style.opacity = '0';
@@ -119,9 +141,9 @@
   // Copy with Toast
   function copyText(text, label = 'Copied to clipboard!') {
     navigator.clipboard.writeText(text).then(() => {
-      showToast(label, '📋');
+      showToast(label, ICONS.copy);
     }).catch(() => {
-      showToast('Copy failed, please copy manually.', '⚠️');
+      showToast('Copy failed, please copy manually.', ICONS.check);
     });
   }
 
@@ -158,6 +180,41 @@
 
   function rgbToHex(rgb) {
     return '#' + rgb.map((x) => x.toString(16).padStart(2, '0')).join('');
+  }
+
+  // Theme Management (Light / Dark)
+  function applyTheme(theme) {
+    activeTheme = theme;
+    localStorage.setItem('wada_theme', theme);
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+    updateThemeToggleBtn();
+    renderHeroStage();
+    if (activeTab === 'simulator') renderSimulatorLab();
+    if (activeTab === 'poster') renderPosterLab();
+    if (activeTab === 'accessibility') renderAccessibilityLab();
+    if (activeTab === 'export') renderExportLab();
+  }
+
+  function toggleTheme() {
+    const next = activeTheme === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    showToast(`Switched to ${next === 'dark' ? 'Dark' : 'Light'} theme`, next === 'dark' ? ICONS.moon : ICONS.sun);
+  }
+
+  function updateThemeToggleBtn() {
+    const btn = document.getElementById('btn-theme-toggle');
+    if (!btn) return;
+    if (activeTheme === 'dark') {
+      btn.innerHTML = `${ICONS.sun}<span>Light</span>`;
+      btn.title = 'Switch to Light Theme';
+    } else {
+      btn.innerHTML = `${ICONS.moon}<span>Dark</span>`;
+      btn.title = 'Switch to Dark Theme';
+    }
   }
 
   // Set Active Palette (Hero Stage & Labs)
@@ -210,29 +267,27 @@
     }).join('');
 
     heroContainer.innerHTML = `
-      <div class="w-full bg-white rounded-2xl border border-zinc-200 overflow-hidden shadow-lg">
+      <div class="w-full bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] overflow-hidden shadow-lg">
         <!-- Palette Header Bar -->
-        <div class="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 bg-zinc-50/50">
+        <div class="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--wada-border)] bg-[var(--wada-surface-subtle)]">
           <div class="flex items-center gap-3">
-            <span class="font-mono-code text-xl sm:text-2xl font-black text-zinc-900">№ ${combo.id}</span>
+            <span class="font-mono-code text-xl sm:text-2xl font-black text-[var(--wada-text)]">№ ${combo.id}</span>
             <div class="hanko-seal">配色総鑑</div>
-            <span class="text-sm font-semibold text-zinc-700 hidden sm:inline">${combo.color_names.join(' • ')}</span>
+            <span class="text-sm font-semibold text-[var(--wada-text-muted)] hidden sm:inline">${combo.color_names.join(' • ')}</span>
           </div>
 
           <!-- Quick Action Buttons -->
           <div class="flex items-center gap-2">
-            <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 hover:border-zinc-900 bg-white text-xs font-semibold text-zinc-700 transition-all" onclick="window.switchStudioTab('simulator')">
-              <span>📱</span>
-              <span>Test in Simulator</span>
+            <button class="btn-wada-secondary text-xs" onclick="window.switchStudioTab('simulator')">
+              ${ICONS.simulator}
+              <span>Simulator</span>
             </button>
-            <button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-300 hover:border-zinc-900 bg-white text-xs font-semibold text-zinc-700 transition-all" onclick="window.switchStudioTab('poster')">
-              <span>🖼️</span>
-              <span>Poster Studio</span>
+            <button class="btn-wada-secondary text-xs" onclick="window.switchStudioTab('poster')">
+              ${ICONS.poster}
+              <span>Poster</span>
             </button>
-            <button class="p-2 rounded-lg border ${isBookmarked ? 'border-red-300 text-red-500 bg-red-50' : 'border-zinc-300 text-zinc-400 hover:text-zinc-800 bg-white'} transition-colors" onclick="window.togglePaletteBookmark(${combo.id})" title="Save to Bookmarks">
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-              </svg>
+            <button class="btn-wada-icon ${isBookmarked ? 'text-red-500 border-red-400' : ''}" onclick="window.togglePaletteBookmark(${combo.id})" title="Save to Bookmarks">
+              ${ICONS.heart(isBookmarked)}
             </button>
           </div>
         </div>
@@ -243,15 +298,15 @@
         </div>
 
         <!-- Palette Details Footer -->
-        <div class="p-3 sm:px-6 bg-zinc-50/80 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600 border-t border-zinc-100">
+        <div class="p-3 sm:px-6 bg-[var(--wada-surface)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--wada-text-muted)] border-t border-[var(--wada-border)]">
           <div class="flex items-center gap-2">
-            <span class="font-medium">Tags:</span>
-            ${(combo.tags || []).map((t) => `<span class="px-2 py-0.5 rounded-full font-semibold bg-zinc-200/60 text-zinc-700 text-[11px]">${t}</span>`).join('')}
+            <span class="font-bold text-[var(--wada-text-subtle)] uppercase text-[10px] tracking-wider">Tags:</span>
+            ${(combo.tags || []).map((t) => `<span class="px-2 py-0.5 rounded-full font-semibold bg-[var(--wada-surface-subtle)] text-[var(--wada-text)] text-[11px] border border-[var(--wada-border)]">${t}</span>`).join('')}
           </div>
           <div class="flex items-center gap-4 font-mono-code text-[11px]">
-            <span>Contrast: <strong class="text-zinc-900">${combo.max_contrast}:1</strong></span>
-            <button class="hover:text-blue-600 font-semibold" onclick="window.copyPaletteCss(${combo.id})">📋 Copy CSS Variables</button>
-            <button class="hover:text-blue-600 font-semibold" onclick="window.downloadPaletteCardPng(${combo.id})">📥 Download PNG Card</button>
+            <span>Contrast: <strong class="text-[var(--wada-text)]">${combo.max_contrast}:1</strong></span>
+            <button class="hover:text-blue-500 font-semibold inline-flex items-center gap-1" onclick="window.copyPaletteCss(${combo.id})">${ICONS.copy}<span>Copy CSS</span></button>
+            <button class="hover:text-blue-500 font-semibold inline-flex items-center gap-1" onclick="window.downloadPaletteCardPng(${combo.id})">${ICONS.download}<span>PNG Card</span></button>
           </div>
         </div>
       </div>
@@ -299,7 +354,6 @@
     } else if (activeSort === 'contrast-desc') {
       list.sort((a, b) => (b.max_contrast || 0) - (a.max_contrast || 0));
     } else if (activeSort === 'warmth-desc') {
-      // Sort by warmth (percentage of warm hues)
       const warmthScore = (c) => c.colors.reduce((acc, col) => acc + (col.hsl[0] <= 60 || col.hsl[0] >= 310 ? 1 : 0), 0);
       list.sort((a, b) => warmthScore(b) - warmthScore(a));
     } else {
@@ -320,10 +374,10 @@
 
     if (filteredCombinations.length === 0) {
       galleryEl.innerHTML = `
-        <div class="col-span-full py-16 text-center text-zinc-400 flex flex-col items-center">
-          <p class="text-lg font-bold text-zinc-700">No color combinations found</p>
+        <div class="col-span-full py-16 text-center text-[var(--wada-text-muted)] flex flex-col items-center">
+          <p class="text-lg font-bold text-[var(--wada-text)]">No color combinations found</p>
           <p class="text-sm mt-1">Try resetting your filters or search keywords.</p>
-          <button class="mt-4 px-4 py-2 bg-zinc-900 text-white rounded-lg text-sm font-semibold hover:bg-zinc-800" onclick="window.resetStudioFilters()">Reset Filters</button>
+          <button class="mt-4 btn-wada-primary text-xs" onclick="window.resetStudioFilters()">Reset Filters</button>
         </div>
       `;
       return;
@@ -350,20 +404,18 @@
         }).join('');
 
         return `
-          <div class="studio-card overflow-hidden flex flex-col justify-between ${isSelected ? 'ring-2 ring-zinc-900 shadow-xl' : ''}" id="card-combo-${combo.id}">
+          <div class="studio-card overflow-hidden flex flex-col justify-between ${isSelected ? 'ring-2 ring-[var(--wada-vermilion)] shadow-xl' : ''}" id="card-combo-${combo.id}">
             <!-- Card Header -->
-            <div class="p-3.5 pb-2.5 flex items-center justify-between border-b border-zinc-100">
+            <div class="p-3.5 pb-2.5 flex items-center justify-between border-b border-[var(--wada-border)] bg-[var(--wada-surface)]">
               <div class="flex items-center gap-2 cursor-pointer" onclick="window.selectStudioPalette(${combo.id})">
-                <span class="font-mono-code text-sm font-extrabold text-zinc-900">№ ${combo.id}</span>
-                <span class="text-xs text-zinc-400 font-medium">${combo.color_count} colors</span>
+                <span class="font-mono-code text-sm font-extrabold text-[var(--wada-text)]">№ ${combo.id}</span>
+                <span class="text-xs text-[var(--wada-text-subtle)] font-medium">${combo.color_count} colors</span>
               </div>
-              <div class="flex items-center gap-1">
-                <button class="p-1.5 rounded-md hover:bg-zinc-100 ${isBookmarked ? 'text-red-500' : 'text-zinc-400 hover:text-zinc-700'}" onclick="window.togglePaletteBookmark(${combo.id})" title="Bookmark">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2">
-                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-                  </svg>
+              <div class="flex items-center gap-1.5">
+                <button class="btn-wada-icon w-7 h-7 ${isBookmarked ? 'text-red-500 border-red-300' : ''}" onclick="window.togglePaletteBookmark(${combo.id})" title="Bookmark">
+                  ${ICONS.heart(isBookmarked)}
                 </button>
-                <button class="px-2 py-1 text-xs font-semibold rounded bg-zinc-100 hover:bg-zinc-900 hover:text-white transition-all" onclick="window.selectStudioPalette(${combo.id})">
+                <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="window.selectStudioPalette(${combo.id})">
                   Select
                 </button>
               </div>
@@ -375,11 +427,11 @@
             </div>
 
             <!-- Card Bottom Bar -->
-            <div class="p-3 bg-zinc-50/70 border-t border-zinc-100 flex items-center justify-between text-xs">
-              <span class="text-zinc-500 font-medium">Contrast: <strong class="text-zinc-800">${combo.max_contrast}:1</strong></span>
+            <div class="p-3 bg-[var(--wada-surface-subtle)] border-t border-[var(--wada-border)] flex items-center justify-between text-xs">
+              <span class="text-[var(--wada-text-muted)] font-medium">Contrast: <strong class="text-[var(--wada-text)]">${combo.max_contrast}:1</strong></span>
               <div class="flex items-center gap-2">
-                <button class="hover:text-blue-600 font-mono-code text-[11px] font-semibold" onclick="window.copyPaletteCss(${combo.id})">CSS</button>
-                <button class="hover:text-blue-600 font-mono-code text-[11px] font-semibold" onclick="window.downloadPaletteCardPng(${combo.id})">PNG</button>
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="window.copyPaletteCss(${combo.id})">CSS</button>
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="window.downloadPaletteCardPng(${combo.id})">PNG</button>
               </div>
             </div>
           </div>
@@ -394,9 +446,9 @@
             <div class="flex justify-between items-start z-10">
               <div>
                 <div class="hanko-seal text-[10px] py-0.5 px-2">和田 三造</div>
-                <h4 class="font-serif text-lg font-bold mt-1 text-zinc-900">№ ${combo.id}</h4>
+                <h4 class="font-serif text-lg font-bold mt-1 text-[var(--wada-text)]">№ ${combo.id}</h4>
               </div>
-              <span class="font-mono-code text-xs px-2 py-0.5 rounded border border-zinc-800">${combo.color_count}C</span>
+              <span class="font-mono-code text-xs px-2 py-0.5 rounded border border-[var(--wada-border)] bg-[var(--wada-surface)] text-[var(--wada-text)]">${combo.color_count}C</span>
             </div>
             <div class="my-auto py-6 relative flex items-center justify-center">
               <div class="w-36 h-36 rounded-full shadow-lg" style="background-color: ${c[0].hex};"></div>
@@ -404,21 +456,21 @@
               ${c[2] ? `<div class="w-20 h-20 absolute -top-2 -right-2 rounded-full shadow-md" style="background-color: ${c[2].hex};"></div>` : ''}
               ${c[3] ? `<div class="w-14 h-14 absolute bottom-1 right-8 rounded-lg shadow-sm" style="background-color: ${c[3].hex};"></div>` : ''}
             </div>
-            <div class="z-10 bg-white/95 backdrop-blur-sm p-3 rounded-xl border border-zinc-200">
+            <div class="z-10 bg-[var(--wada-surface)]/95 backdrop-blur-sm p-3 rounded-xl border border-[var(--wada-border)]">
               <div class="flex h-5 rounded overflow-hidden mb-1.5 shadow-inner">
                 ${c.map((col) => `<span class="flex-1" style="background-color: ${col.hex}"></span>`).join('')}
               </div>
-              <div class="text-[11px] font-medium text-zinc-600 truncate">${combo.color_names.join(' • ')}</div>
+              <div class="text-[11px] font-medium text-[var(--wada-text-muted)] truncate">${combo.color_names.join(' • ')}</div>
             </div>
           </div>
         `;
       }).join('');
     } else if (activeViewMode === 'table') {
-      galleryEl.className = 'w-full bg-white border border-zinc-200 rounded-xl overflow-x-auto';
+      galleryEl.className = 'w-full bg-[var(--wada-surface)] border border-[var(--wada-border)] rounded-xl overflow-x-auto';
       galleryEl.innerHTML = `
         <table class="w-full text-left border-collapse text-xs">
           <thead>
-            <tr class="bg-zinc-50 border-b border-zinc-200 text-zinc-500 uppercase tracking-wider font-semibold">
+            <tr class="bg-[var(--wada-surface-subtle)] border-b border-[var(--wada-border)] text-[var(--wada-text-muted)] uppercase tracking-wider font-semibold">
               <th class="p-3">ID</th>
               <th class="p-3">Swatches</th>
               <th class="p-3">Colors</th>
@@ -427,24 +479,24 @@
               <th class="p-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-zinc-100">
+          <tbody class="divide-y divide-[var(--wada-border)]">
             ${items.map((combo) => `
-              <tr class="hover:bg-zinc-50/80 transition-colors cursor-pointer" onclick="window.selectStudioPalette(${combo.id})">
-                <td class="p-3 font-mono-code font-bold">#${combo.id}</td>
+              <tr class="hover:bg-[var(--wada-surface-hover)] transition-colors cursor-pointer" onclick="window.selectStudioPalette(${combo.id})">
+                <td class="p-3 font-mono-code font-bold text-[var(--wada-text)]">#${combo.id}</td>
                 <td class="p-3">
                   <div class="flex h-5 w-24 rounded overflow-hidden shadow-sm">
                     ${combo.colors.map((c) => `<span class="flex-1" style="background-color: ${c.hex}"></span>`).join('')}
                   </div>
                 </td>
-                <td class="p-3 font-medium">${combo.color_names.join(', ')}</td>
+                <td class="p-3 font-medium text-[var(--wada-text)]">${combo.color_names.join(', ')}</td>
                 <td class="p-3">
                   <div class="flex gap-1">
-                    ${(combo.tags || []).slice(0, 3).map((t) => `<span class="px-1.5 py-0.5 rounded bg-zinc-100 text-[10px]">${t}</span>`).join('')}
+                    ${(combo.tags || []).slice(0, 3).map((t) => `<span class="px-1.5 py-0.5 rounded bg-[var(--wada-surface-subtle)] text-[10px] text-[var(--wada-text-muted)]">${t}</span>`).join('')}
                   </div>
                 </td>
-                <td class="p-3 font-mono-code font-bold">${combo.max_contrast}:1</td>
+                <td class="p-3 font-mono-code font-bold text-[var(--wada-text)]">${combo.max_contrast}:1</td>
                 <td class="p-3 text-right">
-                  <button class="px-2.5 py-1 rounded bg-zinc-100 hover:bg-zinc-900 hover:text-white font-semibold" onclick="event.stopPropagation(); window.selectStudioPalette(${combo.id})">Select</button>
+                  <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="event.stopPropagation(); window.selectStudioPalette(${combo.id})">Select</button>
                 </td>
               </tr>
             `).join('')}
@@ -469,25 +521,25 @@
     const accent = c[3] || c[1];
 
     const isDark = simulatorTheme === 'dark';
-    const surfaceBg = isDark ? '#18181b' : '#ffffff';
-    const surfaceText = isDark ? '#f4f4f5' : '#18181b';
+    const surfaceBg = isDark ? '#161619' : '#ffffff';
+    const surfaceText = isDark ? '#f4f4f6' : '#18181b';
     const surfaceMuted = isDark ? '#a1a1aa' : '#71717a';
-    const surfaceBorder = isDark ? '#27272a' : '#e4e4e7';
+    const surfaceBorder = isDark ? '#29292e' : '#e4e4e7';
 
     lab.innerHTML = `
       <div class="flex flex-col gap-6">
         <!-- Lab Header Toolbar -->
-        <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-white rounded-xl border border-zinc-200">
+        <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-[var(--wada-surface)] rounded-xl border border-[var(--wada-border)]">
           <div class="flex items-center gap-3">
-            <span class="font-mono-code text-lg font-bold">Palette #${combo.id}</span>
+            <span class="font-mono-code text-lg font-bold text-[var(--wada-text)]">Palette #${combo.id}</span>
             <div class="flex h-5 w-20 rounded overflow-hidden">
               ${c.map((col) => `<span class="flex-1" style="background-color: ${col.hex}"></span>`).join('')}
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-zinc-500">Surface Theme:</span>
-            <button class="px-3 py-1 text-xs font-semibold rounded-lg border ${!isDark ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300'}" onclick="window.setSimulatorTheme('light')">Light Surface</button>
-            <button class="px-3 py-1 text-xs font-semibold rounded-lg border ${isDark ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300'}" onclick="window.setSimulatorTheme('dark')">Dark Surface</button>
+            <span class="text-xs font-semibold text-[var(--wada-text-muted)]">Surface Theme:</span>
+            <button class="btn-wada-secondary text-xs ${!isDark ? 'btn-wada-primary' : ''}" onclick="window.setSimulatorTheme('light')">Light Surface</button>
+            <button class="btn-wada-secondary text-xs ${isDark ? 'btn-wada-primary' : ''}" onclick="window.setSimulatorTheme('dark')">Dark Surface</button>
           </div>
         </div>
 
@@ -506,7 +558,7 @@
                   +18.4%
                 </span>
               </div>
-              <div class="h-16 w-full rounded-lg mb-5 flex items-end gap-2 p-2" style="background: rgba(0,0,0,0.03);">
+              <div class="h-16 w-full rounded-lg mb-5 flex items-end gap-2 p-2" style="background: rgba(0,0,0,0.04);">
                 <div class="flex-1 rounded-t" style="height: 40%; background-color: ${primary.hex};"></div>
                 <div class="flex-1 rounded-t" style="height: 65%; background-color: ${accent.hex};"></div>
                 <div class="flex-1 rounded-t" style="height: 50%; background-color: ${primary.hex}; opacity: 0.7;"></div>
@@ -556,7 +608,7 @@
                 磁器
               </div>
               <div class="flex-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style="background-color: ${primary.hex}20; color: ${primary.hex};">Artisan Edition</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style="background-color: ${primary.hex}25; color: ${primary.hex};">Artisan Edition</span>
                 <h4 class="font-bold text-sm mt-1">Japanese Minimalist Ceramic</h4>
                 <div class="font-mono-code font-bold text-base mt-1">$89.00</div>
                 <button class="mt-3 px-3.5 py-1.5 rounded-lg text-xs font-bold text-white shadow-sm" style="background-color: ${primary.hex};">
@@ -571,7 +623,7 @@
             <div>
               <div class="flex items-center gap-2 mb-3">
                 <span class="hanko-seal text-[10px] py-0.5 px-2">色彩美学</span>
-                <span class="text-xs font-serif text-zinc-500">昭和初期の配色設計</span>
+                <span class="text-xs font-serif text-[var(--wada-text-muted)]">昭和初期の配色設計</span>
               </div>
               <h3 class="font-serif text-2xl font-black mb-3 leading-tight" style="color: ${primary.hex};">
                 "Color harmony is not an accident of nature, but a deliberate orchestration of resonance."
@@ -615,10 +667,10 @@
             <div class="flex justify-between items-start z-10">
               <div>
                 <div class="hanko-seal mb-2">和田 三造</div>
-                <div class="font-serif-jp text-xs tracking-widest text-zinc-600">A DICTIONARY OF COLOR COMBINATIONS</div>
-                <h2 class="font-serif-jp text-3xl font-extrabold mt-1 text-zinc-900 tracking-wide">№ ${combo.id}</h2>
+                <div class="font-serif-jp text-xs tracking-widest text-[var(--wada-text-muted)]">A DICTIONARY OF COLOR COMBINATIONS</div>
+                <h2 class="font-serif-jp text-3xl font-extrabold mt-1 text-[var(--wada-text)] tracking-wide">№ ${combo.id}</h2>
               </div>
-              <div class="text-right font-mono-code text-xs text-zinc-600">
+              <div class="text-right font-mono-code text-xs text-[var(--wada-text-muted)]">
                 <div>TOKYO 1930s</div>
                 <div>${combo.color_count} SHADES</div>
               </div>
@@ -633,45 +685,47 @@
             </div>
 
             <!-- Poster Footer Strip -->
-            <div class="z-10 bg-white/95 backdrop-blur-md p-4 rounded-xl border border-zinc-200">
+            <div class="z-10 bg-[var(--wada-surface)]/95 backdrop-blur-md p-4 rounded-xl border border-[var(--wada-border)]">
               <div class="flex h-6 rounded-md overflow-hidden mb-2 shadow-inner">
                 ${c.map((col) => `<span class="flex-1" style="background-color: ${col.hex};"></span>`).join('')}
               </div>
-              <div class="text-xs font-serif-jp text-zinc-800 flex justify-between font-bold">
+              <div class="text-xs font-serif-jp text-[var(--wada-text)] flex justify-between font-bold">
                 <span>${combo.color_names.join(' ・ ')}</span>
               </div>
             </div>
           </div>
 
           <div class="mt-4 flex gap-3">
-            <button class="px-5 py-2.5 bg-zinc-900 text-white rounded-xl text-xs font-bold hover:bg-zinc-800 shadow-md flex items-center gap-2" onclick="window.downloadPaletteCardPng(${combo.id})">
-              <span>📥 Download High-Res Poster (PNG)</span>
+            <button class="btn-wada-primary text-xs" onclick="window.downloadPaletteCardPng(${combo.id})">
+              ${ICONS.download}
+              <span>Download High-Res Poster (PNG)</span>
             </button>
           </div>
         </div>
 
         <!-- Generative Gradient Studio -->
         <div class="flex flex-col gap-6">
-          <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col gap-4">
-            <h3 class="font-bold text-base text-zinc-900">CSS Mesh Gradient</h3>
+          <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-4">
+            <h3 class="font-bold text-base text-[var(--wada-text)]">CSS Mesh Gradient</h3>
             <div class="w-full h-44 rounded-xl shadow-inner border border-black/10 transition-all" style="background: ${gradientCss};"></div>
             <div class="flex justify-between items-center mt-1">
-              <span class="text-xs font-mono-code text-zinc-500 truncate max-w-xs">${gradientCss}</span>
-              <button class="px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-900 hover:text-white text-xs font-bold transition-all" onclick="navigator.clipboard.writeText('background: ${gradientCss};')">
-                Copy CSS
+              <span class="text-xs font-mono-code text-[var(--wada-text-muted)] truncate max-w-xs">${gradientCss}</span>
+              <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText('background: ${gradientCss};')">
+                ${ICONS.copy}
+                <span>Copy CSS</span>
               </button>
             </div>
           </div>
 
-          <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col gap-3">
-            <h3 class="font-bold text-base text-zinc-900">Color DNA</h3>
+          <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
+            <h3 class="font-bold text-base text-[var(--wada-text)]">Color DNA</h3>
             ${c.map((col) => `
-              <div class="flex items-center justify-between p-2.5 rounded-lg border border-zinc-100 bg-zinc-50/50">
+              <div class="flex items-center justify-between p-2.5 rounded-lg border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)]">
                 <div class="flex items-center gap-3">
                   <span class="w-6 h-6 rounded-md border" style="background-color: ${col.hex};"></span>
-                  <span class="text-xs font-bold text-zinc-800">${col.name}</span>
+                  <span class="text-xs font-bold text-[var(--wada-text)]">${col.name}</span>
                 </div>
-                <div class="flex items-center gap-3 font-mono-code text-xs text-zinc-500">
+                <div class="flex items-center gap-3 font-mono-code text-xs text-[var(--wada-text-muted)]">
                   <span>${col.hex}</span>
                   <span>HSL(${col.hsl[0]}, ${col.hsl[1]}%, ${col.hsl[2]}%)</span>
                 </div>
@@ -705,10 +759,10 @@
     lab.innerHTML = `
       <div class="flex flex-col gap-6">
         <!-- Vision Simulation Selector -->
-        <div class="p-4 bg-white rounded-xl border border-zinc-200 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="p-4 bg-[var(--wada-surface)] rounded-xl border border-[var(--wada-border)] flex flex-wrap items-center justify-between gap-3 shadow-sm">
           <div>
-            <h4 class="font-bold text-sm text-zinc-900">Color Vision Simulator</h4>
-            <p class="text-xs text-zinc-500">Preview Palette #${combo.id} as perceived by individuals with color vision deficiencies.</p>
+            <h4 class="font-bold text-sm text-[var(--wada-text)]">Color Vision Simulator</h4>
+            <p class="text-xs text-[var(--wada-text-muted)]">Preview Palette #${combo.id} as perceived by individuals with color vision deficiencies.</p>
           </div>
           <div class="flex flex-wrap gap-1.5">
             ${[
@@ -718,14 +772,14 @@
               ['tritanopia', 'Tritanopia (Blue-blind)'],
               ['achromatopsia', 'Achromatopsia (Monochrome)']
             ].map(([key, name]) => `
-              <button class="px-3 py-1 text-xs font-semibold rounded-lg border ${visionFilter === key ? 'bg-zinc-900 text-white border-zinc-900' : 'bg-white text-zinc-700 border-zinc-300 hover:border-zinc-800'}" onclick="window.setVisionFilter('${key}')">${name}</button>
+              <button class="btn-wada-secondary text-xs ${visionFilter === key ? 'btn-wada-primary' : ''}" onclick="window.setVisionFilter('${key}')">${name}</button>
             `).join('')}
           </div>
         </div>
 
         <!-- Simulated Swatches Bar -->
-        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm">
-          <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Simulated Spectrum (${visionFilter.toUpperCase()})</div>
+        <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm">
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--wada-text-subtle)] mb-3">Simulated Spectrum (${visionFilter.toUpperCase()})</div>
           <div class="flex h-24 rounded-xl overflow-hidden shadow-md">
             ${simColors.map((c) => `
               <div class="flex-1 flex flex-col justify-end p-2.5 text-white" style="background-color: ${c.simHex};">
@@ -737,18 +791,18 @@
         </div>
 
         <!-- WCAG 2.1 Contrast Matrix -->
-        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col gap-4">
+        <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-4">
           <div class="flex justify-between items-center">
             <div>
-              <h4 class="font-bold text-sm text-zinc-900">WCAG 2.1 Pairwise Contrast Matrix</h4>
-              <p class="text-xs text-zinc-500 mt-0.5">Tested against normal body text (4.5:1 AA / 7.0:1 AAA) and large display text (3.0:1).</p>
+              <h4 class="font-bold text-sm text-[var(--wada-text)]">WCAG 2.1 Pairwise Contrast Matrix</h4>
+              <p class="text-xs text-[var(--wada-text-muted)] mt-0.5">Tested against normal body text (4.5:1 AA / 7.0:1 AAA) and large display text (3.0:1).</p>
             </div>
-            <span class="text-xs font-mono-code font-bold bg-zinc-100 text-zinc-800 px-2.5 py-1 rounded-md">Max Contrast: ${combo.max_contrast}:1</span>
+            <span class="text-xs font-mono-code font-bold bg-[var(--wada-surface-subtle)] text-[var(--wada-text)] px-2.5 py-1 rounded-md border border-[var(--wada-border)]">Max Contrast: ${combo.max_contrast}:1</span>
           </div>
 
-          <div class="overflow-x-auto border border-zinc-200 rounded-xl">
+          <div class="overflow-x-auto border border-[var(--wada-border)] rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
-              <thead class="bg-zinc-50 border-b border-zinc-200 uppercase tracking-wider text-zinc-500 font-semibold">
+              <thead class="bg-[var(--wada-surface-subtle)] border-b border-[var(--wada-border)] uppercase tracking-wider text-[var(--wada-text-muted)] font-semibold">
                 <tr>
                   <th class="p-3.5">Color Pair</th>
                   <th class="p-3.5">Contrast Ratio</th>
@@ -757,7 +811,7 @@
                   <th class="p-3.5">Live Text Preview</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-zinc-100">
+              <tbody class="divide-y divide-[var(--wada-border)]">
                 ${(combo.contrasts || []).map((ct) => {
                   const c1 = combo.colors[ct.pair[0]];
                   const c2 = combo.colors[ct.pair[1]];
@@ -766,20 +820,20 @@
                       <td class="p-3.5">
                         <div class="flex items-center gap-2">
                           <span class="w-4 h-4 rounded-full border border-black/10" style="background-color: ${c1.hex};"></span>
-                          <span class="font-bold">${c1.name}</span>
-                          <span class="text-zinc-400">vs</span>
+                          <span class="font-bold text-[var(--wada-text)]">${c1.name}</span>
+                          <span class="text-[var(--wada-text-subtle)]">vs</span>
                           <span class="w-4 h-4 rounded-full border border-black/10" style="background-color: ${c2.hex};"></span>
-                          <span class="font-bold">${c2.name}</span>
+                          <span class="font-bold text-[var(--wada-text)]">${c2.name}</span>
                         </div>
                       </td>
-                      <td class="p-3.5 font-mono-code font-bold text-zinc-900 text-sm">${ct.ratio}:1</td>
+                      <td class="p-3.5 font-mono-code font-bold text-[var(--wada-text)] text-sm">${ct.ratio}:1</td>
                       <td class="p-3.5">
-                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${ct.wcag_aa ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${ct.wcag_aa ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'}">
                           ${ct.wcag_aa ? '✓ PASS' : '✕ FAIL'}
                         </span>
                       </td>
                       <td class="p-3.5">
-                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${ct.wcag_aaa ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-500'}">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold ${ct.wcag_aaa ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'}">
                           ${ct.wcag_aaa ? '✓ PASS' : '✕ FAIL'}
                         </span>
                       </td>
@@ -817,39 +871,39 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         <!-- CSS Variables -->
-        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col gap-3">
+        <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
-            <span class="font-bold text-xs uppercase tracking-wider text-zinc-400">CSS Custom Properties</span>
-            <button class="px-2.5 py-1 text-xs font-bold rounded bg-zinc-100 hover:bg-zinc-900 hover:text-white transition-all" onclick="navigator.clipboard.writeText(\`${cssCode}\`)">Copy CSS</button>
+            <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">CSS Custom Properties</span>
+            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${cssCode}\`)">${ICONS.copy}<span>Copy CSS</span></button>
           </div>
-          <pre class="bg-zinc-900 text-zinc-200 p-4 rounded-xl text-xs font-mono-code overflow-x-auto"><code>${cssCode}</code></pre>
+          <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code overflow-x-auto border border-[var(--wada-border)]"><code>${cssCode}</code></pre>
         </div>
 
         <!-- Tailwind Configuration -->
-        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col gap-3">
+        <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
-            <span class="font-bold text-xs uppercase tracking-wider text-zinc-400">Tailwind Config Preset</span>
-            <button class="px-2.5 py-1 text-xs font-bold rounded bg-zinc-100 hover:bg-zinc-900 hover:text-white transition-all" onclick="navigator.clipboard.writeText(\`${tailwindCode}\`)">Copy Tailwind</button>
+            <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">Tailwind Config Preset</span>
+            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${tailwindCode}\`)">${ICONS.copy}<span>Copy Tailwind</span></button>
           </div>
-          <pre class="bg-zinc-900 text-zinc-200 p-4 rounded-xl text-xs font-mono-code overflow-x-auto"><code>${tailwindCode}</code></pre>
+          <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code overflow-x-auto border border-[var(--wada-border)]"><code>${tailwindCode}</code></pre>
         </div>
 
         <!-- SCSS Variables -->
-        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col gap-3">
+        <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
-            <span class="font-bold text-xs uppercase tracking-wider text-zinc-400">SCSS / SASS Variables</span>
-            <button class="px-2.5 py-1 text-xs font-bold rounded bg-zinc-100 hover:bg-zinc-900 hover:text-white transition-all" onclick="navigator.clipboard.writeText(\`${scssCode}\`)">Copy SCSS</button>
+            <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">SCSS / SASS Variables</span>
+            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${scssCode}\`)">${ICONS.copy}<span>Copy SCSS</span></button>
           </div>
-          <pre class="bg-zinc-900 text-zinc-200 p-4 rounded-xl text-xs font-mono-code overflow-x-auto"><code>${scssCode}</code></pre>
+          <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code overflow-x-auto border border-[var(--wada-border)]"><code>${scssCode}</code></pre>
         </div>
 
         <!-- Raw JSON -->
-        <div class="bg-white p-6 rounded-2xl border border-zinc-200 shadow-sm flex flex-col gap-3">
+        <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
-            <span class="font-bold text-xs uppercase tracking-wider text-zinc-400">JSON Data</span>
-            <button class="px-2.5 py-1 text-xs font-bold rounded bg-zinc-100 hover:bg-zinc-900 hover:text-white transition-all" onclick="navigator.clipboard.writeText(\`${jsonCode}\`)">Copy JSON</button>
+            <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">JSON Data</span>
+            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${jsonCode}\`)">${ICONS.copy}<span>Copy JSON</span></button>
           </div>
-          <pre class="bg-zinc-900 text-zinc-200 p-4 rounded-xl text-xs font-mono-code max-h-48 overflow-y-auto"><code>${jsonCode}</code></pre>
+          <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code max-h-48 overflow-y-auto border border-[var(--wada-border)]"><code>${jsonCode}</code></pre>
         </div>
 
       </div>
@@ -866,69 +920,60 @@
     canvas.height = 750;
     const ctx = canvas.getContext('2d');
 
-    // Background washi paper color
-    ctx.fillStyle = '#fbf9f5';
+    const isDarkCanvas = activeTheme === 'dark';
+    ctx.fillStyle = isDarkCanvas ? '#0d0d0f' : '#fbf9f5';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Subtle border
-    ctx.strokeStyle = '#e6e2da';
+    ctx.strokeStyle = isDarkCanvas ? '#29292e' : '#e6e2da';
     ctx.lineWidth = 2;
     ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
 
-    // Title & Japanese Stamp
     ctx.fillStyle = '#c83b2b';
     ctx.font = 'bold 20px serif';
     ctx.fillText('和田 三造', 80, 100);
 
-    ctx.fillStyle = '#18181b';
+    ctx.fillStyle = isDarkCanvas ? '#f5f4f2' : '#18181b';
     ctx.font = 'bold 36px sans-serif';
     ctx.fillText(`A Dictionary of Color Combinations — № ${combo.id}`, 80, 150);
 
-    ctx.fillStyle = '#71717a';
+    ctx.fillStyle = isDarkCanvas ? '#a3a19b' : '#71717a';
     ctx.font = '16px monospace';
     ctx.fillText(`TOKYO 1930s • ${combo.color_count} HARMONIZED COLORS`, 80, 185);
 
-    // Swatches
     const swatchWidth = (canvas.width - 160) / combo.color_count;
     const swatchY = 220;
     const swatchHeight = 360;
 
     combo.colors.forEach((col, idx) => {
       const x = 80 + idx * swatchWidth;
-      // Main color rect
       ctx.fillStyle = col.hex;
       ctx.fillRect(x, swatchY, swatchWidth, swatchHeight);
 
-      // Label background
-      ctx.fillStyle = '#ffffff';
+      ctx.fillStyle = isDarkCanvas ? '#161619' : '#ffffff';
       ctx.fillRect(x, swatchY + swatchHeight - 80, swatchWidth, 80);
 
-      // Border between labels
-      ctx.strokeStyle = '#e6e2da';
+      ctx.strokeStyle = isDarkCanvas ? '#29292e' : '#e6e2da';
       ctx.lineWidth = 1;
       ctx.strokeRect(x, swatchY + swatchHeight - 80, swatchWidth, 80);
 
-      // Text labels
-      ctx.fillStyle = '#18181b';
+      ctx.fillStyle = isDarkCanvas ? '#f5f4f2' : '#18181b';
       ctx.font = 'bold 18px sans-serif';
       ctx.fillText(col.name, x + 20, swatchY + swatchHeight - 48);
 
-      ctx.fillStyle = '#71717a';
+      ctx.fillStyle = isDarkCanvas ? '#a3a19b' : '#71717a';
       ctx.font = '14px monospace';
       ctx.fillText(col.hex.toUpperCase(), x + 20, swatchY + swatchHeight - 24);
     });
 
-    // Footer
-    ctx.fillStyle = '#a1a1aa';
+    ctx.fillStyle = isDarkCanvas ? '#706e68' : '#a1a1aa';
     ctx.font = '14px monospace';
     ctx.fillText('Sanzo Wada Color Studio • kaushalboii.github.io/color-combinations', 80, 680);
 
-    // Download PNG
     const link = document.createElement('a');
     link.download = `sanzo-wada-palette-${combo.id}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
-    showToast(`Exported Palette #${combo.id} PNG Card!`, '🖼️');
+    showToast(`Exported Palette #${combo.id} PNG Card!`, ICONS.download);
   }
 
   // Switch Studio Tab
@@ -957,14 +1002,15 @@
   window.switchStudioTab = switchStudioTab;
   window.selectStudioPalette = selectPalette;
   window.downloadPaletteCardPng = downloadPaletteCardPng;
+  window.toggleStudioTheme = toggleTheme;
 
   window.togglePaletteBookmark = function (id) {
     if (bookmarks.has(id)) {
       bookmarks.delete(id);
-      showToast(`Removed Palette #${id} from bookmarks`, '💔');
+      showToast(`Removed Palette #${id} from bookmarks`, ICONS.heart(false));
     } else {
       bookmarks.add(id);
-      showToast(`Saved Palette #${id} to bookmarks!`, '❤️');
+      showToast(`Saved Palette #${id} to bookmarks!`, ICONS.heart(true));
     }
     localStorage.setItem('wada_bookmarks', JSON.stringify([...bookmarks]));
     renderHeroStage();
@@ -1008,14 +1054,20 @@
       });
     });
 
+    // Theme toggle button
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', toggleTheme);
+    }
+
     // Sound toggle
     const soundBtn = document.getElementById('btn-sound-toggle');
     if (soundBtn) {
       soundBtn.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         localStorage.setItem('wada_sound', soundEnabled);
-        soundBtn.textContent = soundEnabled ? '🔊 Sound On' : '🔇 Muted';
-        showToast(soundEnabled ? 'Audio feedback enabled' : 'Audio muted', '🎵');
+        soundBtn.innerHTML = soundEnabled ? `${ICONS.soundOn}<span>Sound On</span>` : `${ICONS.soundOff}<span>Muted</span>`;
+        showToast(soundEnabled ? 'Audio feedback enabled' : 'Audio muted', soundEnabled ? ICONS.soundOn : ICONS.soundOff);
       });
     }
 
@@ -1026,7 +1078,7 @@
         playSound('chime');
         const randomId = Math.floor(Math.random() * window.COMBINATIONS.length) + 1;
         selectPalette(randomId);
-        showToast(`Rolled Palette #${randomId}!`, '🎲');
+        showToast(`Rolled Palette #${randomId}!`, ICONS.dice);
       });
     }
 
@@ -1040,7 +1092,7 @@
             selectPalette(num);
             jumpInput.value = '';
           } else {
-            showToast('Please enter an ID between 1 and 348', '⚠️');
+            showToast('Please enter an ID between 1 and 348', ICONS.check);
           }
         }
       });
@@ -1113,27 +1165,27 @@
     if (viewGrid) {
       viewGrid.addEventListener('click', () => {
         activeViewMode = 'grid';
-        viewGrid.classList.add('bg-white', 'shadow-sm');
-        viewPoster.classList.remove('bg-white', 'shadow-sm');
-        viewTable.classList.remove('bg-white', 'shadow-sm');
+        viewGrid.classList.add('btn-wada-primary');
+        viewPoster.classList.remove('btn-wada-primary');
+        viewTable.classList.remove('btn-wada-primary');
         renderGallery();
       });
     }
     if (viewPoster) {
       viewPoster.addEventListener('click', () => {
         activeViewMode = 'poster';
-        viewPoster.classList.add('bg-white', 'shadow-sm');
-        viewGrid.classList.remove('bg-white', 'shadow-sm');
-        viewTable.classList.remove('bg-white', 'shadow-sm');
+        viewPoster.classList.add('btn-wada-primary');
+        viewGrid.classList.remove('btn-wada-primary');
+        viewTable.classList.remove('btn-wada-primary');
         renderGallery();
       });
     }
     if (viewTable) {
       viewTable.addEventListener('click', () => {
         activeViewMode = 'table';
-        viewTable.classList.add('bg-white', 'shadow-sm');
-        viewGrid.classList.remove('bg-white', 'shadow-sm');
-        viewPoster.classList.remove('bg-white', 'shadow-sm');
+        viewTable.classList.add('btn-wada-primary');
+        viewGrid.classList.remove('btn-wada-primary');
+        viewPoster.classList.remove('btn-wada-primary');
         renderGallery();
       });
     }
@@ -1160,6 +1212,8 @@
         e.preventDefault();
         const s = document.getElementById('search-input');
         if (s) s.focus();
+      } else if (e.key === 't' || e.key === 'T') {
+        toggleTheme();
       } else if (e.key === '1') {
         switchStudioTab('gallery');
       } else if (e.key === '2') {
@@ -1199,6 +1253,7 @@
 
   // Init
   function init() {
+    applyTheme(activeTheme);
     checkUrlHash();
     selectPalette(currentPaletteId, false);
     renderGallery();

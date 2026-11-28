@@ -1,19 +1,32 @@
 /* ==========================================================================
-   SANZO WADA COLOR STUDIO — PREMIUM DESIGN SYSTEM (和田 三造 色彩研究所)
+   SANZO WADA COLOR STUDIO — REFINED DESIGN SYSTEM & THEME ENGINE
+   (和田 三造 色彩研究所)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Shippori+Mincho:wght@500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Shippori+Mincho:wght@500;700;800&display=swap');
 
+/* --- LIGHT THEME (Default / Washi Warmth) --- */
 :root {
   --wada-bg: #fbf9f5;
+  --wada-header-bg: rgba(251, 249, 245, 0.88);
   --wada-surface: #ffffff;
-  --wada-dark: #121214;
-  --wada-border: #e6e2da;
-  --wada-border-strong: #121214;
+  --wada-surface-hover: #f7f5f0;
+  --wada-surface-subtle: #f3efe6;
+  --wada-border: #e6e0d4;
+  --wada-border-hover: #a8a29e;
+  --wada-text: #141416;
+  --wada-text-muted: #6b6964;
+  --wada-text-subtle: #9c978f;
+  --wada-btn-primary-bg: #141416;
+  --wada-btn-primary-text: #ffffff;
   --wada-vermilion: #c83b2b;
-  --wada-indigo: #1a365d;
-  --wada-gold: #c59b27;
-  --wada-muted: #6b6964;
+  --wada-hanko-bg: rgba(200, 59, 43, 0.05);
+  --wada-hanko-border: #c83b2b;
+  --wada-shadow-card: 0 4px 16px -2px rgba(20, 20, 22, 0.05);
+  --wada-shadow-card-hover: 0 18px 36px -8px rgba(20, 20, 22, 0.12);
+  --wada-pattern-dot: rgba(20, 20, 22, 0.04);
+  --wada-code-bg: #18181b;
+  --wada-code-text: #e4e4e7;
 
   --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Shippori Mincho', 'Songti SC', 'Cinzel', serif;
@@ -21,7 +34,31 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
-/* Base setup */
+/* --- DARK THEME (Sumi Ink & Obsidian Glow) --- */
+html.dark {
+  --wada-bg: #0d0d0f;
+  --wada-header-bg: rgba(13, 13, 15, 0.85);
+  --wada-surface: #161619;
+  --wada-surface-hover: #1f1f23;
+  --wada-surface-subtle: #242429;
+  --wada-border: #29292e;
+  --wada-border-hover: #484852;
+  --wada-text: #f5f4f2;
+  --wada-text-muted: #a3a19b;
+  --wada-text-subtle: #706e68;
+  --wada-btn-primary-bg: #f5f4f2;
+  --wada-btn-primary-text: #0d0d0f;
+  --wada-vermilion: #e64535;
+  --wada-hanko-bg: rgba(230, 69, 53, 0.12);
+  --wada-hanko-border: #e64535;
+  --wada-shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+  --wada-shadow-card-hover: 0 20px 40px -8px rgba(0, 0, 0, 0.6);
+  --wada-pattern-dot: rgba(255, 255, 255, 0.04);
+  --wada-code-bg: #101013;
+  --wada-code-text: #f4f4f6;
+}
+
+/* Base Body */
 html {
   scroll-behavior: smooth;
   font-size: 16px;
@@ -30,12 +67,20 @@ html {
 body {
   font-family: var(--font-main);
   background-color: var(--wada-bg);
-  color: var(--wada-dark);
+  color: var(--wada-text);
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: hidden;
+}
+
+/* Texture Pattern */
+.washi-pattern {
+  background-color: var(--wada-bg);
+  background-image: radial-gradient(var(--wada-pattern-dot) 1px, transparent 0);
+  background-size: 24px 24px;
 }
 
 /* Japanese Typography Utilities */
@@ -51,63 +96,229 @@ body {
   font-family: var(--font-mono);
 }
 
-/* Washi Paper Subtle Texture */
-.washi-pattern {
-  background-color: var(--wada-bg);
-  background-image: radial-gradient(rgba(18, 18, 20, 0.04) 1px, transparent 0);
-  background-size: 24px 24px;
-}
-
 /* Traditional Red Seal Stamp (Hanko / 印鑑) */
 .hanko-seal {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid var(--wada-vermilion);
+  border: 1.5px solid var(--wada-hanko-border);
   color: var(--wada-vermilion);
   padding: 3px 9px;
-  border-radius: 4px;
+  border-radius: 5px;
   font-family: var(--font-serif);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   letter-spacing: 0.15em;
   line-height: 1;
-  background: rgba(200, 59, 43, 0.05);
-  box-shadow: 0 0 0 1px rgba(200, 59, 43, 0.15);
+  background: var(--wada-hanko-bg);
   transform: rotate(-1.5deg);
+  user-select: none;
+  box-shadow: 0 0 0 1px rgba(200, 59, 43, 0.1);
+  transition: all 0.2s ease;
+}
+
+.hanko-seal:hover {
+  transform: rotate(0deg) scale(1.02);
+}
+
+/* ==========================================================================
+   BESPOKE TACTILE BUTTONS
+   ========================================================================== */
+
+/* Primary Button (Inverted High-Contrast Accent) */
+.btn-wada-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  background-color: var(--wada-btn-primary-bg);
+  color: var(--wada-btn-primary-text);
+  border: 1px solid var(--wada-btn-primary-bg);
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.15s ease, opacity 0.15s ease;
   user-select: none;
 }
 
-/* Studio Nav Tabs */
+.btn-wada-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.btn-wada-primary:active {
+  transform: scale(0.97);
+}
+
+/* Secondary Button (Tactile Outlined) */
+.btn-wada-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background-color: var(--wada-surface);
+  color: var(--wada-text);
+  border: 1px solid var(--wada-border);
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.btn-wada-secondary:hover {
+  background-color: var(--wada-surface-hover);
+  border-color: var(--wada-border-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
+}
+
+.btn-wada-secondary:active {
+  transform: scale(0.97);
+}
+
+/* Ghost / Icon Button */
+.btn-wada-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background-color: var(--wada-surface);
+  color: var(--wada-text-muted);
+  border: 1px solid var(--wada-border);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-wada-icon:hover {
+  color: var(--wada-text);
+  border-color: var(--wada-border-hover);
+  background-color: var(--wada-surface-hover);
+  transform: translateY(-1px);
+}
+
+.btn-wada-icon:active {
+  transform: scale(0.94);
+}
+
+/* Studio Nav Mode Tabs (Pill Switcher) */
 .studio-nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1rem;
+  gap: 0.45rem;
+  padding: 0.45rem 0.85rem;
   border-radius: 9999px;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--wada-muted);
+  color: var(--wada-text-muted);
   background: transparent;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
 }
 
 .studio-nav-tab:hover {
-  color: var(--wada-dark);
-  background: rgba(0, 0, 0, 0.04);
+  color: var(--wada-text);
+  background: var(--wada-surface-hover);
 }
 
 .studio-nav-tab.active {
-  background: var(--wada-dark);
-  color: #ffffff;
-  border-color: var(--wada-dark);
-  box-shadow: 0 4px 12px rgba(18, 18, 20, 0.12);
+  background: var(--wada-text);
+  color: var(--wada-bg);
+  border-color: var(--wada-text);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
 }
 
-/* Interactive Hero Palette Stage */
+.studio-nav-tab.active svg {
+  stroke: var(--wada-bg);
+}
+
+/* Filter Chip Pills */
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--wada-surface);
+  border: 1px solid var(--wada-border);
+  color: var(--wada-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.filter-chip:hover {
+  border-color: var(--wada-border-hover);
+  color: var(--wada-text);
+  background: var(--wada-surface-hover);
+}
+
+.filter-chip.active {
+  background: var(--wada-text);
+  color: var(--wada-bg);
+  border-color: var(--wada-text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.filter-chip.active svg {
+  stroke: var(--wada-bg);
+}
+
+/* Hue Circle Dots */
+.hue-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid var(--wada-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s ease;
+}
+
+.hue-dot:hover {
+  transform: scale(1.28);
+}
+
+.hue-dot.active {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 2px var(--wada-surface), 0 0 0 4px var(--wada-text);
+}
+
+/* ==========================================================================
+   CARDS & SURFACES
+   ========================================================================== */
+
+/* Studio Card */
+.studio-card {
+  background: var(--wada-surface);
+  border: 1px solid var(--wada-border);
+  border-radius: 14px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+  box-shadow: var(--wada-shadow-card);
+}
+
+.studio-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--wada-border-hover);
+  box-shadow: var(--wada-shadow-card-hover);
+}
+
+/* Hero Palette Stage */
 .hero-palette-bar {
   transition: flex-grow 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.2s ease;
   position: relative;
@@ -116,25 +327,10 @@ body {
 
 .hero-palette-bar:hover {
   flex-grow: 2.2 !important;
-  filter: brightness(1.03);
+  filter: brightness(1.05);
 }
 
-/* Studio Card */
-.studio-card {
-  background: #ffffff;
-  border: 1px solid var(--wada-border);
-  border-radius: 14px;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-}
-
-.studio-card:hover {
-  transform: translateY(-4px);
-  border-color: #a8a29e;
-  box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.08);
-}
-
-/* Interactive Swatch Block in Cards */
+/* Swatch Interactive inside Card */
 .swatch-interactive {
   position: relative;
   overflow: hidden;
@@ -143,7 +339,7 @@ body {
 
 .swatch-interactive:hover {
   flex-grow: 1.8 !important;
-  filter: brightness(1.05);
+  filter: brightness(1.06);
 }
 
 .swatch-interactive .swatch-quick-bar {
@@ -157,52 +353,13 @@ body {
   transform: translateY(0);
 }
 
-/* Filter Pill Tags */
-.filter-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 13px;
-  border-radius: 9999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  background: #ffffff;
+/* Poster Artwork Style */
+.poster-art-frame {
+  background: var(--wada-surface);
   border: 1px solid var(--wada-border);
-  color: var(--wada-muted);
-  cursor: pointer;
-  transition: all 0.15s ease;
-  user-select: none;
-}
-
-.filter-chip:hover {
-  border-color: #a8a29e;
-  color: var(--wada-dark);
-}
-
-.filter-chip.active {
-  background: var(--wada-dark);
-  color: #ffffff;
-  border-color: var(--wada-dark);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-}
-
-/* Hue Circle Dots */
-.hue-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  cursor: pointer;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.hue-dot:hover {
-  transform: scale(1.25);
-}
-
-.hue-dot.active {
-  transform: scale(1.3);
-  box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px var(--wada-dark);
+  box-shadow: var(--wada-shadow-card);
+  position: relative;
+  overflow: hidden;
 }
 
 /* Toast System */
@@ -221,35 +378,27 @@ body {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   padding: 10px 16px;
   border-radius: 10px;
-  background: #18181b;
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 500;
-  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.2);
-  animation: toastSlide 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  background: var(--wada-surface);
+  color: var(--wada-text);
+  border: 1px solid var(--wada-border);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  animation: toastSlide 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes toastSlide {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* Poster Artwork Style */
-.poster-art-frame {
-  background: #fbf9f5;
-  border: 1px solid var(--wada-dark);
-  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
-  position: relative;
-  overflow: hidden;
 }
 
 /* Custom Scrollbars */
@@ -261,9 +410,9 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d4d4d8;
+  background: var(--wada-border);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #a1a1aa;
+  background: var(--wada-border-hover);
 }
