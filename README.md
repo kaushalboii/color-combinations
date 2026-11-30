@@ -137,10 +137,16 @@ To guarantee long-term stability and private local execution:
 ```
 color-combinations/
 ├── index.html                           # Modern interactive studio application
+├── favicon.ico                          # Multi-resolution root favicon (16/32/48)
+├── site.webmanifest                     # PWA web app manifest
 ├── assets/
 │   ├── app.js                           # 3D WebGL visualizer, Quick Inspector, Real-World Lab
 │   ├── data.js                          # Client-side 348 palette bundle
 │   ├── style.css                        # Design system, themes & typography
+│   ├── favicon.svg                      # Scalable vector favicon with dark mode support
+│   ├── favicon-32x32.png                # Standard 32x32 PNG favicon
+│   ├── favicon-16x16.png                # Compact 16x16 PNG favicon
+│   ├── apple-touch-icon.png             # 180x180 iOS home screen touch icon
 │   ├── three.min.js                     # Three.js r128 (Local bundle)
 │   └── OrbitControls.js                 # Three.js OrbitControls (Local bundle)
 ├── docs/

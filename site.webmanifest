@@ -1,0 +1,31 @@
+{
+  "name": "Wada Color Studio (和田 三造)",
+  "short_name": "Wada Colors",
+  "description": "Sanzo Wada's 1930s classic A Dictionary of Color Combinations (配色総鑑) interactive design studio and 3D laboratory.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#fbf9f5",
+  "theme_color": "#141416",
+  "icons": [
+    {
+      "src": "assets/favicon-16x16.png",
+      "sizes": "16x16",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/favicon-32x32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
