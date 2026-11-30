@@ -426,6 +426,15 @@ body {
   background: var(--wada-border-hover);
 }
 
+/* Hide scrollbar for horizontally scrollable tabs and chip bars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* In-Place Quick Inspector Modal Animations */
 #quick-inspector-modal:not(.hidden) {
   animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
