@@ -52,6 +52,6 @@ jobs:
           scope: '@kaushalboii'
 
       - name: Publish to GitHub Packages
-        run: npm publish || echo "Package already published for this version"
+        run: npm publish --access public || npm publish || echo "Package already published for this version"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -234,6 +234,7 @@
       if (userPreferredModel === 'procedural') return;
       customFashionModel = gltf.scene;
       customFashionModelName = 'human.glb';
+      isCheckingDefaultModel = false;
       if (isQuickInspectorOpen && quickInspectorActiveTab === 'fashion') {
         renderQuickInspectorContent(false);
       }
@@ -1786,33 +1787,44 @@
             return;
           }
 
-          // Garment & accessories color mapping:
+          // Garment & accessories color mapping (strip pre-baked textures so Wada colors match 100%):
           if (/top|shirt|jacket|outer|coat|hoodie|sweater/i.test(combined)) {
             // 70% Outerwear / Top
             const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.map = null;
             m.color = new THREE.Color(c0.hex);
             m.roughness = 0.7;
+            m.metalness = 0.05;
+            m.needsUpdate = true;
             child.material = m;
             child.userData = coatData;
           } else if (/bottom|pant|trouser|jean|skirt|leg/i.test(combined)) {
             // 20% Trousers / Bottom
             const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.map = null;
             m.color = new THREE.Color(c1.hex);
-            m.roughness = 0.75;
+            m.roughness = 0.65;
+            m.metalness = 0.05;
+            m.needsUpdate = true;
             child.material = m;
             child.userData = { colorRole: '👖 20% Tailored Trousers', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
           } else if (/foot|shoe|boot|sneaker|sole|heel/i.test(combined)) {
             // 10% Footwear / Sneakers
             const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.map = null;
             m.color = new THREE.Color(c2.hex);
-            m.roughness = 0.5;
+            m.roughness = 0.45;
+            m.metalness = 0.15;
+            m.needsUpdate = true;
             child.material = m;
             child.userData = { colorRole: '👟 10% Footwear & Accents', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
           } else if (/glasses/i.test(combined)) {
             const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.map = null;
             m.color = new THREE.Color(c2.hex);
             m.metalness = 0.8;
             m.roughness = 0.2;
+            m.needsUpdate = true;
             child.material = m;
             child.userData = { colorRole: '👓 Accessories', colorName: c2.name, hexCode: c2.hex, percent: 'Accent' };
           } else if (name.includes('joint')) {
@@ -2631,7 +2643,7 @@
               </svg>`;
   }
 
-  function renderFashionSvgOnly(c0, c1, c2, c3, fashionSilhouette) {
+  function renderFashionSvgOnly(c0, c1, c2, c3) {
     return `<svg viewBox="0 0 600 600" class="w-full h-full max-h-[560px]" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                   <!-- Studio Pedestal Gradient -->
@@ -2652,150 +2664,55 @@
                 <ellipse cx="300" cy="545" rx="190" ry="24" fill="url(#mannequinPedestal)" />
                 <ellipse cx="300" cy="545" rx="140" ry="16" fill="#0d0d0f" opacity="0.6" />
 
-                <!-- MANNEQUIN HEAD & NECK (Minimalist Silhouette) -->
+                <!-- MANNEQUIN HEAD & NECK -->
                 <ellipse cx="300" cy="85" rx="32" ry="42" fill="#d9d2c5" />
                 <path d="M288,122 L312,122 L316,150 L284,150 Z" fill="#c4bcad" />
 
-                ${fashionSilhouette === 'smart' ? `
-                  <!-- ============================================== -->
-                  <!-- 1. TAILORED SMART CASUAL SILHOUETTE            -->
-                  <!-- ============================================== -->
-                  
-                  <!-- INNER SHIRT & TIE (20% LAYER - Color c1) -->
-                  <g>
-                    <!-- Shirt Collar & Chest -->
-                    <polygon points="275,150 325,150 335,270 265,270" fill="${c1.hex}" />
-                    <polygon points="275,150 300,180 280,180" fill="#ffffff" />
-                    <polygon points="325,150 300,180 320,180" fill="#ffffff" />
-                    <!-- Woven Silk Tie (Color c2 - 10% Accent) -->
-                    <polygon points="296,178 304,178 308,275 300,295 292,275" fill="${c2.hex}" />
-                  </g>
+                <!-- 1. TAILORED TROUSERS (20% LAYER - Color c1) -->
+                <g>
+                  <polygon points="245,310 355,310 365,490 325,490 300,360 275,490 235,490" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
+                  <!-- Center Crease Lines -->
+                  <line x1="255" y1="330" x2="255" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
+                  <line x1="345" y1="330" x2="345" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
+                </g>
 
-                  <!-- TAILORED TROUSERS (Color c2 or c0) -->
-                  <g>
-                    <polygon points="245,310 355,310 365,490 325,490 300,360 275,490 235,490" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Center Crease Lines -->
-                    <line x1="255" y1="330" x2="255" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
-                    <line x1="345" y1="330" x2="345" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
-                  </g>
+                <!-- 2. INNER LAYER / MERINO SHIRT (Color c1 / c2) -->
+                <g>
+                  <polygon points="275,150 325,150 335,270 265,270" fill="${c1.hex}" />
+                  <polygon points="275,150 300,180 280,180" fill="#ffffff" />
+                  <polygon points="325,150 300,180 320,180" fill="#ffffff" />
+                  <!-- Woven Accent Tie (Color c2 - 10% Accent) -->
+                  <polygon points="296,178 304,178 308,275 300,295 292,275" fill="${c2.hex}" />
+                </g>
 
-                  <!-- TAILORED OVERCOAT / BLAZER (70% FOUNDATION - Color c0) -->
-                  <g>
-                    <!-- Left Shoulder & Coat Panel -->
-                    <path d="M285,150 L210,180 L195,360 L260,370 L275,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Right Shoulder & Coat Panel -->
-                    <path d="M315,150 L390,180 L405,360 L340,370 L325,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Left Lapel -->
-                    <polygon points="280,150 250,225 285,250 270,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <!-- Right Lapel -->
-                    <polygon points="320,150 350,225 315,250 330,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <!-- Silk Pocket Square (Color c3 or c1) -->
-                    <polygon points="345,230 360,220 365,232" fill="${c3.hex}" />
-                    <!-- Coat Sleeves & Hands -->
-                    <path d="M210,180 L175,320 L205,330 L230,220 Z" fill="${c0.hex}" />
-                    <ellipse cx="178" cy="335" rx="10" ry="14" fill="#d9d2c5" />
-                    <path d="M390,180 L425,320 L395,330 L370,220 Z" fill="${c0.hex}" />
-                    <ellipse cx="422" cy="335" rx="10" ry="14" fill="#d9d2c5" />
-                  </g>
+                <!-- 3. TAILORED OVERCOAT / BLAZER (70% FOUNDATION - Color c0) -->
+                <g>
+                  <!-- Left Shoulder & Coat Panel -->
+                  <path d="M285,150 L210,180 L195,360 L260,370 L275,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                  <!-- Right Shoulder & Coat Panel -->
+                  <path d="M315,150 L390,180 L405,360 L340,370 L325,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
+                  <!-- Left Lapel -->
+                  <polygon points="280,150 250,225 285,250 270,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
+                  <!-- Right Lapel -->
+                  <polygon points="320,150 350,225 315,250 330,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
+                  <!-- Silk Pocket Square (Color c2) -->
+                  <polygon points="345,230 360,220 365,232" fill="${c2.hex}" />
+                  <!-- Coat Sleeves & Hands -->
+                  <path d="M210,180 L175,320 L205,330 L230,220 Z" fill="${c0.hex}" />
+                  <ellipse cx="178" cy="335" rx="10" ry="14" fill="#d9d2c5" />
+                  <path d="M390,180 L425,320 L395,330 L370,220 Z" fill="${c0.hex}" />
+                  <ellipse cx="422" cy="335" rx="10" ry="14" fill="#d9d2c5" />
+                </g>
 
-                  <!-- LEATHER TOTE BAG (Color c1 or c2) -->
-                  <g transform="translate(145, 330)">
-                    <rect x="0" y="20" width="45" height="55" rx="5" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.3" stroke-width="2" />
-                    <path d="M12,20 C12,0 33,0 33,20" fill="none" stroke="#221e1a" stroke-width="3" />
-                  </g>
-
-                  <!-- DRESS SHOES / LOAFERS -->
-                  <g>
-                    <!-- Left Loafer -->
-                    <path d="M232,490 L260,490 C265,510 240,520 220,520 L220,505 Z" fill="#1f1a16" />
-                    <ellipse cx="235" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.2" />
-                    <!-- Right Loafer -->
-                    <path d="M368,490 L340,490 C335,510 360,520 380,520 L380,505 Z" fill="#1f1a16" />
-                    <ellipse cx="365" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.2" />
-                  </g>
-                ` : fashionSilhouette === 'streetwear' ? `
-                  <!-- ============================================== -->
-                  <!-- 2. JAPANESE WORKWEAR & STREETWEAR SILHOUETTE   -->
-                  <!-- ============================================== -->
-                  
-                  <!-- OVERSIZED HEAVYWEIGHT TEE (Color c1 - 20% Layer) -->
-                  <path d="M250,155 L350,155 L365,300 L235,300 Z" fill="${c1.hex}" />
-                  <polygon points="275,155 325,155 300,175" fill="#ffffff" opacity="0.25" />
-
-                  <!-- RELAXED WIDE-LEG CARGO PANTS (Color c2) -->
-                  <g>
-                    <polygon points="230,290 370,290 380,495 330,495 300,340 270,495 220,495" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
-                    <!-- Cargo Pocket Flaps -->
-                    <rect x="215" y="360" width="28" height="38" rx="4" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" />
-                    <rect x="357" y="360" width="28" height="38" rx="4" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" />
-                  </g>
-
-                  <!-- BOXY UTILITY CHORE JACKET (Color c0 - 70% Foundation) -->
-                  <g>
-                    <path d="M270,150 L190,185 L180,335 L245,340 L260,200 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <path d="M330,150 L410,185 L420,335 L355,340 L340,200 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Workwear Pockets -->
-                    <rect x="195" y="270" width="38" height="42" rx="4" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <rect x="367" y="270" width="38" height="42" rx="4" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <!-- Sleeves -->
-                    <path d="M190,185 L155,310 L185,320 L210,210 Z" fill="${c0.hex}" />
-                    <path d="M410,185 L445,310 L415,320 L390,210 Z" fill="${c0.hex}" />
-                  </g>
-
-                  <!-- KNIT BEANIE (Color c3 or c0) -->
-                  <path d="M265,75 C265,45 335,45 335,75 Z" fill="${c3.hex}" />
-                  <rect x="260" y="70" width="80" height="14" rx="4" fill="${c3.hex}" stroke="#000000" stroke-opacity="0.2" />
-
-                  <!-- RETRO MULTI-PANEL SNEAKERS -->
-                  <g>
-                    <!-- Left Sneaker -->
-                    <path d="M215,495 L265,495 C270,515 235,525 210,525 Z" fill="#ffffff" stroke="#121215" stroke-width="2" />
-                    <rect x="220" y="500" width="30" height="8" rx="2" fill="${c0.hex}" />
-                    <!-- Right Sneaker -->
-                    <path d="M385,495 L335,495 C330,515 365,525 390,525 Z" fill="#ffffff" stroke="#121215" stroke-width="2" />
-                    <rect x="350" y="500" width="30" height="8" rx="2" fill="${c0.hex}" />
-                  </g>
-                ` : `
-                  <!-- ============================================== -->
-                  <!-- 3. MODERN HAORI & KIMONO DRAPED SILHOUETTE     -->
-                  <!-- ============================================== -->
-                  
-                  <!-- INNER KIMONO TUNIC (Color c1) -->
-                  <g>
-                    <polygon points="260,150 340,150 360,340 240,340" fill="${c1.hex}" />
-                    <polygon points="260,150 320,240 280,240" fill="#fdfbf7" />
-                    <!-- WOVEN OBI SASH WRAP (Color c3 or c2) -->
-                    <rect x="245" y="275" width="110" height="35" rx="3" fill="${c3.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="1.5" />
-                  </g>
-
-                  <!-- WIDE HAKAMA PLEATED TROUSERS (Color c2) -->
-                  <g>
-                    <polygon points="245,310 355,310 395,505 325,505 300,360 275,505 205,505" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <line x1="250" y1="320" x2="235" y2="500" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
-                    <line x1="350" y1="320" x2="365" y2="500" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
-                  </g>
-
-                  <!-- FLOWING MODERNIST HAORI JACKET (Color c0 - 70% Foundation) -->
-                  <g>
-                    <path d="M260,150 L160,195 L145,390 L235,395 L255,240 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
-                    <path d="M340,150 L440,195 L455,390 L365,395 L345,240 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
-                    <!-- Wide Draped Kimono Sleeves -->
-                    <path d="M160,195 L105,340 L165,360 L190,230 Z" fill="${c0.hex}" />
-                    <path d="M440,195 L495,340 L435,360 L410,230 Z" fill="${c0.hex}" />
-                    <!-- Haori Collar Lapel Trim -->
-                    <polygon points="260,150 245,395 258,395 272,150" fill="${c2.hex}" />
-                    <polygon points="340,150 355,395 342,395 328,150" fill="${c2.hex}" />
-                  </g>
-
-                  <!-- LEATHER TABI BOOTS -->
-                  <g>
-                    <!-- Left Tabi Boot -->
-                    <path d="M205,505 L235,505 C238,525 210,530 195,530 Z" fill="#1c1c1f" />
-                    <!-- Right Tabi Boot -->
-                    <path d="M395,505 L365,505 C362,525 390,530 405,530 Z" fill="#1c1c1f" />
-                  </g>
-                `}
-
+                <!-- 4. FOOTWEAR / LEATHER SNEAKERS & LOAFERS (Color c2) -->
+                <g>
+                  <!-- Left Shoe -->
+                  <path d="M232,490 L260,490 C265,510 240,520 220,520 L220,505 Z" fill="${c2.hex}" stroke="#1f1a16" stroke-width="2" />
+                  <ellipse cx="235" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.25" />
+                  <!-- Right Shoe -->
+                  <path d="M368,490 L340,490 C335,510 360,520 380,520 L380,505 Z" fill="${c2.hex}" stroke="#1f1a16" stroke-width="2" />
+                  <ellipse cx="365" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.25" />
+                </g>
               </svg>`;
   }
 
@@ -3329,16 +3246,6 @@
                 </div>
 
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 text-xs">
-                  ${[
-          ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
-          ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
-          ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Kimono</span>`]
-        ].map(([key, label]) => `
-                    <button class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)] hover:bg-[var(--wada-surface-hover)]'}" onclick="window.setFashionSilhouette('${key}')">
-                      ${label}
-                    </button>
-                  `).join('')}
-
                   <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 shadow-xs" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human person (.glb / .gltf)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                     <span>${customFashionModel ? 'Change 3D Person' : 'Load 3D Person (.glb)'}</span>
@@ -3396,173 +3303,7 @@
             ` : `
             <!-- THE VECTOR FASHION MANNEQUIN SVG -->
             <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#17171a] shadow-inner select-none flex items-center justify-center p-4" style="aspect-ratio: 600 / 600;">
-              
-              <svg viewBox="0 0 600 600" class="w-full h-full max-h-[560px]" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <!-- Studio Pedestal Gradient -->
-                  <radialGradient id="mannequinPedestal" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#323238" />
-                    <stop offset="100%" stop-color="#17171a" />
-                  </radialGradient>
-
-                  <!-- Fabric Texture Overlay -->
-                  <linearGradient id="fabricShading" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12" />
-                    <stop offset="50%" stop-color="#000000" stop-opacity="0" />
-                    <stop offset="100%" stop-color="#000000" stop-opacity="0.25" />
-                  </linearGradient>
-                </defs>
-
-                <!-- Studio Backdrop & Pedestal -->
-                <ellipse cx="300" cy="545" rx="190" ry="24" fill="url(#mannequinPedestal)" />
-                <ellipse cx="300" cy="545" rx="140" ry="16" fill="#0d0d0f" opacity="0.6" />
-
-                <!-- MANNEQUIN HEAD & NECK (Minimalist Silhouette) -->
-                <ellipse cx="300" cy="85" rx="32" ry="42" fill="#d9d2c5" />
-                <path d="M288,122 L312,122 L316,150 L284,150 Z" fill="#c4bcad" />
-
-                ${fashionSilhouette === 'smart' ? `
-                  <!-- ============================================== -->
-                  <!-- 1. TAILORED SMART CASUAL SILHOUETTE            -->
-                  <!-- ============================================== -->
-                  
-                  <!-- INNER SHIRT & TIE (20% LAYER - Color c1) -->
-                  <g>
-                    <!-- Shirt Collar & Chest -->
-                    <polygon points="275,150 325,150 335,270 265,270" fill="${c1.hex}" />
-                    <polygon points="275,150 300,180 280,180" fill="#ffffff" />
-                    <polygon points="325,150 300,180 320,180" fill="#ffffff" />
-                    <!-- Woven Silk Tie (Color c2 - 10% Accent) -->
-                    <polygon points="296,178 304,178 308,275 300,295 292,275" fill="${c2.hex}" />
-                  </g>
-
-                  <!-- TAILORED TROUSERS (Color c2 or c0) -->
-                  <g>
-                    <polygon points="245,310 355,310 365,490 325,490 300,360 275,490 235,490" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Center Crease Lines -->
-                    <line x1="255" y1="330" x2="255" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
-                    <line x1="345" y1="330" x2="345" y2="485" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1.5" />
-                  </g>
-
-                  <!-- TAILORED OVERCOAT / BLAZER (70% FOUNDATION - Color c0) -->
-                  <g>
-                    <!-- Left Shoulder & Coat Panel -->
-                    <path d="M285,150 L210,180 L195,360 L260,370 L275,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Right Shoulder & Coat Panel -->
-                    <path d="M315,150 L390,180 L405,360 L340,370 L325,220 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Left Lapel -->
-                    <polygon points="280,150 250,225 285,250 270,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <!-- Right Lapel -->
-                    <polygon points="320,150 350,225 315,250 330,195" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <!-- Silk Pocket Square (Color c3 or c1) -->
-                    <polygon points="345,230 360,220 365,232" fill="${c3.hex}" />
-                    <!-- Coat Sleeves & Hands -->
-                    <path d="M210,180 L175,320 L205,330 L230,220 Z" fill="${c0.hex}" />
-                    <ellipse cx="178" cy="335" rx="10" ry="14" fill="#d9d2c5" />
-                    <path d="M390,180 L425,320 L395,330 L370,220 Z" fill="${c0.hex}" />
-                    <ellipse cx="422" cy="335" rx="10" ry="14" fill="#d9d2c5" />
-                  </g>
-
-                  <!-- LEATHER TOTE BAG (Color c1 or c2) -->
-                  <g transform="translate(145, 330)">
-                    <rect x="0" y="20" width="45" height="55" rx="5" fill="${c1.hex}" stroke="#000000" stroke-opacity="0.3" stroke-width="2" />
-                    <path d="M12,20 C12,0 33,0 33,20" fill="none" stroke="#221e1a" stroke-width="3" />
-                  </g>
-
-                  <!-- DRESS SHOES / LOAFERS -->
-                  <g>
-                    <!-- Left Loafer -->
-                    <path d="M232,490 L260,490 C265,510 240,520 220,520 L220,505 Z" fill="#1f1a16" />
-                    <ellipse cx="235" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.2" />
-                    <!-- Right Loafer -->
-                    <path d="M368,490 L340,490 C335,510 360,520 380,520 L380,505 Z" fill="#1f1a16" />
-                    <ellipse cx="365" cy="505" rx="12" ry="4" fill="#ffffff" opacity="0.2" />
-                  </g>
-                ` : fashionSilhouette === 'streetwear' ? `
-                  <!-- ============================================== -->
-                  <!-- 2. JAPANESE WORKWEAR & STREETWEAR SILHOUETTE   -->
-                  <!-- ============================================== -->
-                  
-                  <!-- OVERSIZED HEAVYWEIGHT TEE (Color c1 - 20% Layer) -->
-                  <path d="M250,155 L350,155 L365,300 L235,300 Z" fill="${c1.hex}" />
-                  <polygon points="275,155 325,155 300,175" fill="#ffffff" opacity="0.25" />
-
-                  <!-- RELAXED WIDE-LEG CARGO PANTS (Color c2) -->
-                  <g>
-                    <polygon points="230,290 370,290 380,495 330,495 300,340 270,495 220,495" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
-                    <!-- Cargo Pocket Flaps -->
-                    <rect x="215" y="360" width="28" height="38" rx="4" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" />
-                    <rect x="357" y="360" width="28" height="38" rx="4" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" />
-                  </g>
-
-                  <!-- BOXY UTILITY CHORE JACKET (Color c0 - 70% Foundation) -->
-                  <g>
-                    <path d="M270,150 L190,185 L180,335 L245,340 L260,200 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <path d="M330,150 L410,185 L420,335 L355,340 L340,200 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <!-- Workwear Pockets -->
-                    <rect x="195" y="270" width="38" height="42" rx="4" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <rect x="367" y="270" width="38" height="42" rx="4" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" />
-                    <!-- Sleeves -->
-                    <path d="M190,185 L155,310 L185,320 L210,210 Z" fill="${c0.hex}" />
-                    <path d="M410,185 L445,310 L415,320 L390,210 Z" fill="${c0.hex}" />
-                  </g>
-
-                  <!-- KNIT BEANIE (Color c3 or c0) -->
-                  <path d="M265,75 C265,45 335,45 335,75 Z" fill="${c3.hex}" />
-                  <rect x="260" y="70" width="80" height="14" rx="4" fill="${c3.hex}" stroke="#000000" stroke-opacity="0.2" />
-
-                  <!-- RETRO MULTI-PANEL SNEAKERS -->
-                  <g>
-                    <!-- Left Sneaker -->
-                    <path d="M215,495 L265,495 C270,515 235,525 210,525 Z" fill="#ffffff" stroke="#121215" stroke-width="2" />
-                    <rect x="220" y="500" width="30" height="8" rx="2" fill="${c0.hex}" />
-                    <!-- Right Sneaker -->
-                    <path d="M385,495 L335,495 C330,515 365,525 390,525 Z" fill="#ffffff" stroke="#121215" stroke-width="2" />
-                    <rect x="350" y="500" width="30" height="8" rx="2" fill="${c0.hex}" />
-                  </g>
-                ` : `
-                  <!-- ============================================== -->
-                  <!-- 3. MODERN HAORI & KIMONO DRAPED SILHOUETTE     -->
-                  <!-- ============================================== -->
-                  
-                  <!-- INNER KIMONO TUNIC (Color c1) -->
-                  <g>
-                    <polygon points="260,150 340,150 360,340 240,340" fill="${c1.hex}" />
-                    <polygon points="260,150 320,240 280,240" fill="#fdfbf7" />
-                    <!-- WOVEN OBI SASH WRAP (Color c3 or c2) -->
-                    <rect x="245" y="275" width="110" height="35" rx="3" fill="${c3.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="1.5" />
-                  </g>
-
-                  <!-- WIDE HAKAMA PLEATED TROUSERS (Color c2) -->
-                  <g>
-                    <polygon points="245,310 355,310 395,505 325,505 300,360 275,505 205,505" fill="${c2.hex}" stroke="#000000" stroke-opacity="0.2" stroke-width="2" />
-                    <line x1="250" y1="320" x2="235" y2="500" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
-                    <line x1="350" y1="320" x2="365" y2="500" stroke="#000000" stroke-opacity="0.15" stroke-width="2" />
-                  </g>
-
-                  <!-- FLOWING MODERNIST HAORI JACKET (Color c0 - 70% Foundation) -->
-                  <g>
-                    <path d="M260,150 L160,195 L145,390 L235,395 L255,240 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
-                    <path d="M340,150 L440,195 L455,390 L365,395 L345,240 Z" fill="${c0.hex}" stroke="#000000" stroke-opacity="0.25" stroke-width="2" />
-                    <!-- Wide Draped Kimono Sleeves -->
-                    <path d="M160,195 L105,340 L165,360 L190,230 Z" fill="${c0.hex}" />
-                    <path d="M440,195 L495,340 L435,360 L410,230 Z" fill="${c0.hex}" />
-                    <!-- Haori Collar Lapel Trim -->
-                    <polygon points="260,150 245,395 258,395 272,150" fill="${c2.hex}" />
-                    <polygon points="340,150 355,395 342,395 328,150" fill="${c2.hex}" />
-                  </g>
-
-                  <!-- LEATHER TABI BOOTS -->
-                  <g>
-                    <!-- Left Tabi Boot -->
-                    <path d="M205,505 L235,505 C238,525 210,530 195,530 Z" fill="#1c1c1f" />
-                    <!-- Right Tabi Boot -->
-                    <path d="M395,505 L365,505 C362,525 390,530 405,530 Z" fill="#1c1c1f" />
-                  </g>
-                `}
-
-              </svg>
-
+              ${renderFashionSvgOnly(c0, c1, c2, c3)}
             </div>
             `}
 
@@ -3615,9 +3356,7 @@
               <div>
                 <span class="text-[var(--wada-text-subtle)] font-bold uppercase text-[10px] block">Style Archetype</span>
                 <span class="text-[var(--wada-text)] font-semibold text-sm">
-                  ${fashionSilhouette === 'smart' ? 'Tokyo Creative Director & Tailored Sartorialism' :
-        fashionSilhouette === 'streetwear' ? 'Japanese Modern Utilitarian & Workwear' :
-          'Avant-Garde Draped Haori & Minimalist Kimono'}
+                  Tokyo Tailored Sartorialism &amp; Modern Japanese Runway
                 </span>
               </div>
 
@@ -4653,17 +4392,7 @@
               </button>
             </div>
 
-            <!-- Middle: Silhouette Selector Strip -->
-            <div class="grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 text-xs py-0.5 w-full md:w-auto">
-              <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden lg:inline">Cut:</span>
-              ${[
-                ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
-                ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
-                ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Kimono</span>`]
-              ].map(([k, lbl]) => `
-                <button class="px-2 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
-              `).join('')}
-            </div>
+
 
             <!-- Right: Actions (Swap Slots & Load Custom 3D Person Model) -->
             <div class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 w-full md:w-auto">
@@ -4729,7 +4458,7 @@
             </div>
           ` : `
             <div class="relative w-full rounded-2xl overflow-hidden border border-[var(--wada-border)] bg-[#17171a] shadow-inner select-none flex items-center justify-center p-4" style="aspect-ratio: 600 / 600; max-height: 520px;">
-              ${renderFashionSvgOnly(c0, c1, c2, c3, fashionSilhouette)}
+              ${renderFashionSvgOnly(c0, c1, c2, c3)}
             </div>
           `}
 
@@ -4985,9 +4714,9 @@
       tabBtns.forEach(btn => {
         const t = btn.getAttribute('data-inspector-tab');
         if (t === quickInspectorActiveTab) {
-          btn.className = 'px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]';
+          btn.className = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]';
         } else {
-          btn.className = 'px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]';
+          btn.className = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]';
         }
       });
     } else {
@@ -5053,31 +4782,31 @@
         </div>
       </div>
 
-      <!-- In-Place View Tabs (Prominent, High-Contrast, Responsive Grid on mobile) -->
-      <div id="quick-inspector-tab-bar" class="p-2 sm:px-6 sm:py-2.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] grid grid-cols-3 sm:flex sm:items-center gap-1 sm:gap-2">
-        <button data-inspector-tab="interior" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
+      <!-- In-Place View Tabs (Prominent, High-Contrast, Horizontal Scrollable, Never Shrinks) -->
+      <div id="quick-inspector-tab-bar" class="px-3 sm:px-6 py-2 sm:py-2.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+        <button data-inspector-tab="interior" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
           ${ICONS.interiorRoom}
-          <span class="hidden md:inline">Interior Room</span><span class="md:hidden">Interior</span>
+          <span>Interior Room</span>
         </button>
-        <button data-inspector-tab="fashion" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
+        <button data-inspector-tab="fashion" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
           ${ICONS.fashionOutfit}
-          <span class="hidden md:inline">Fashion Outfit</span><span class="md:hidden">Fashion</span>
+          <span>Fashion Outfit</span>
         </button>
-        <button data-inspector-tab="swatches" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
+        <button data-inspector-tab="swatches" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
           ${ICONS.swatches}
-          <span class="hidden md:inline">Swatches &amp; Values</span><span class="md:hidden">Swatches</span>
+          <span>Swatches &amp; Values</span>
         </button>
-        <button data-inspector-tab="simulator" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
+        <button data-inspector-tab="simulator" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
           ${ICONS.uiMockup}
           <span>UI Mockup</span>
         </button>
-        <button data-inspector-tab="contrast" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
+        <button data-inspector-tab="contrast" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
           ${ICONS.wcagContrast}
-          <span class="hidden md:inline">WCAG Contrast</span><span class="md:hidden">Contrast</span>
+          <span>WCAG Contrast</span>
         </button>
-        <button data-inspector-tab="guides" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
+        <button data-inspector-tab="guides" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-          <span class="hidden md:inline">Design Guides (.md)</span><span class="md:hidden">Guides (.md)</span>
+          <span>Design Guides (.md)</span>
         </button>
       </div>
 
