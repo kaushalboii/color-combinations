@@ -83,6 +83,90 @@
   let current3DCamera = null;
   let current3DAutoRotate = true;
   let current3DMode = 'interior';
+  let customFashionModel = null; // Loaded THREE.Group from .glb / .gltf
+  let customFashionModelName = '';
+
+  function loadFashionModelFile(file) {
+    if (!file) return;
+    const name = (file.name || '').toLowerCase();
+    if (!name.endsWith('.glb') && !name.endsWith('.gltf')) {
+      showToast('Please select a 3D model in .glb or .gltf format', ICONS.close);
+      return;
+    }
+    showToast(`Loading 3D Model: ${file.name}...`, ICONS.cube3d);
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      if (!window.THREE || !window.THREE.GLTFLoader) {
+        showToast('GLTF Loader not available', ICONS.close);
+        return;
+      }
+      const loader = new THREE.GLTFLoader();
+      loader.parse(e.target.result, '', function(gltf) {
+        customFashionModel = gltf.scene;
+        customFashionModelName = file.name;
+        showToast(`Loaded 3D Person: ${file.name}`, ICONS.check);
+        renderQuickInspectorContent(false);
+        if (activeTab === 'realworld') renderRealWorldLab();
+      }, function(err) {
+        console.error('Error parsing GLTF file:', err);
+        showToast('Failed to parse 3D model file', ICONS.close);
+      });
+    };
+    reader.onerror = function() {
+      showToast('Failed to read file', ICONS.close);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function triggerFashionModelUpload() {
+    let input = document.getElementById('fashion-model-file-input');
+    if (!input) {
+      input = document.createElement('input');
+      input.id = 'fashion-model-file-input';
+      input.type = 'file';
+      input.accept = '.glb,.gltf';
+      input.style.display = 'none';
+      input.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+          loadFashionModelFile(e.target.files[0]);
+        }
+        e.target.value = '';
+      });
+      document.body.appendChild(input);
+    }
+    input.click();
+  }
+
+  function resetFashionModel() {
+    customFashionModel = null;
+    customFashionModelName = '';
+    showToast('Switched to built-in runway silhouette', ICONS.check);
+    renderQuickInspectorContent(false);
+    if (activeTab === 'realworld') renderRealWorldLab();
+  }
+
+  function attachFashionDropZone(element) {
+    if (!element || element._hasDropZone) return;
+    element._hasDropZone = true;
+    element.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      element.classList.add('ring-2', 'ring-[var(--wada-vermilion)]');
+    });
+    element.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      element.classList.remove('ring-2', 'ring-[var(--wada-vermilion)]');
+    });
+    element.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      element.classList.remove('ring-2', 'ring-[var(--wada-vermilion)]');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        loadFashionModelFile(e.dataTransfer.files[0]);
+      }
+    });
+  }
 
   // Theme State
   const storedTheme = localStorage.getItem('wada_theme');
@@ -938,6 +1022,7 @@
       buildInterior3DScene(scene, camera, controls, c0, c1, c2, c3);
     } else {
       buildFashion3DScene(scene, camera, controls, c0, c1, c2, c3);
+      attachFashionDropZone(container);
     }
 
     // Direct Raycaster Click Interaction on 3D Space (Click to inspect & copy color)
@@ -1579,6 +1664,87 @@
     pod.userData = daisData;
     podTop.userData = daisData;
 
+    // Check if user has uploaded a custom realistic 3D human model (.glb / .gltf)
+    if (customFashionModel) {
+      const model = customFashionModel.clone(true);
+      const box = new THREE.Box3().setFromObject(model);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+
+      // Target human runway figure height (~3.2 units)
+      const targetHeight = 3.2;
+      const scale = targetHeight / (size.y || 1);
+      model.scale.set(scale, scale, scale);
+
+      // Place firmly on dais top at y = 0.125
+      const scaledMinY = box.min.y * scale;
+      model.position.x = -center.x * scale;
+      model.position.z = -center.z * scale;
+      model.position.y = 0.125 - scaledMinY;
+
+      let garmentIndex = 0;
+      model.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          const name = (child.name || '').toLowerCase();
+          const matName = (child.material && child.material.name ? child.material.name : '').toLowerCase();
+          const combined = name + ' ' + matName;
+
+          const isHumanAnatomy = /skin|face|head|eye|cornea|mouth|teeth|tongue|lip|body|hand|arm|hair/i.test(combined);
+
+          if (!isHumanAnatomy) {
+            let targetMat = coatMat;
+            let targetData = coatData;
+            if (/pant|trouser|bottom|skirt|leg|jean|shoe|boot|sneaker|foot|heel|sole/i.test(combined)) {
+              targetMat = pantMat;
+              targetData = { colorRole: '👖 10% Tailored Trousers', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
+            } else if (/shirt|inner|top|tshirt|vest|knit|sweater|tie|collar|under/i.test(combined)) {
+              targetMat = innerMat;
+              targetData = { colorRole: '👕 20% Inner Layer', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
+            } else if (/coat|jacket|outer|blazer|robe|suit|cloak|hood|cape/i.test(combined)) {
+              targetMat = coatMat;
+              targetData = coatData;
+            } else {
+              if (garmentIndex % 3 === 0) {
+                targetMat = coatMat;
+                targetData = coatData;
+              } else if (garmentIndex % 3 === 1) {
+                targetMat = innerMat;
+                targetData = { colorRole: '👕 20% Inner Layer', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
+              } else {
+                targetMat = pantMat;
+                targetData = { colorRole: '👖 10% Tailored Trousers', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
+              }
+              garmentIndex++;
+            }
+
+            if (child.material) {
+              const m = child.material.clone();
+              m.color = targetMat.color.clone();
+              m.roughness = targetMat.roughness;
+              child.material = m;
+            } else {
+              child.material = targetMat;
+            }
+            child.userData = targetData;
+          } else {
+            child.userData = skinData;
+          }
+        }
+      });
+
+      scene.add(model);
+      camera.position.set(1.2, 2.0, 4.6);
+      if (controls) {
+        controls.target.set(0, 1.7, 0);
+        controls.update();
+      }
+      return;
+    }
+
     // Sculpted Human Head Group
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 3.42, 0);
@@ -1834,65 +2000,48 @@
 
     if (sil === 'smart') {
       // -----------------------------------------------------------------------
-      // BESPOKE SINGLE-BREASTED TAILORED OVERCOAT
+      // BESPOKE SINGLE-BREASTED TAILORED OVERCOAT (CLEAN COUTURE DRAPE)
       // -----------------------------------------------------------------------
       // Sculpted deltoid shoulder heads
-      const deltoidL = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), coatMat);
-      deltoidL.position.set(-0.52, 2.92, 0);
+      const deltoidL = new THREE.Mesh(new THREE.SphereGeometry(0.125, 24, 24), coatMat);
+      deltoidL.position.set(-0.50, 2.90, 0);
       deltoidL.scale.set(1.0, 0.85, 0.95);
       deltoidL.castShadow = true;
       deltoidL.userData = coatData;
       mannequin.add(deltoidL);
 
-      const deltoidR = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), coatMat);
-      deltoidR.position.set(0.52, 2.92, 0);
+      const deltoidR = new THREE.Mesh(new THREE.SphereGeometry(0.125, 24, 24), coatMat);
+      deltoidR.position.set(0.50, 2.90, 0);
       deltoidR.scale.set(1.0, 0.85, 0.95);
       deltoidR.castShadow = true;
       deltoidR.userData = coatData;
       mannequin.add(deltoidR);
 
-      // Natural sloped shoulder yoke (11° relaxed anatomical drape)
-      const shoulderYokeL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.36), coatMat);
-      shoulderYokeL.position.set(-0.28, 2.94, 0);
-      shoulderYokeL.rotation.z = -0.19;
-      shoulderYokeL.castShadow = true;
-      shoulderYokeL.userData = coatData;
-      mannequin.add(shoulderYokeL);
+      // Natural sloped shoulder slope caps
+      const shoulderL = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.32, 20), coatMat);
+      shoulderL.position.set(-0.28, 2.94, 0);
+      shoulderL.rotation.z = -0.22;
+      shoulderL.castShadow = true;
+      shoulderL.userData = coatData;
+      mannequin.add(shoulderL);
 
-      const shoulderYokeR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.36), coatMat);
-      shoulderYokeR.position.set(0.28, 2.94, 0);
-      shoulderYokeR.rotation.z = 0.19;
-      shoulderYokeR.castShadow = true;
-      shoulderYokeR.userData = coatData;
-      mannequin.add(shoulderYokeR);
+      const shoulderR = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.32, 20), coatMat);
+      shoulderR.position.set(0.28, 2.94, 0);
+      shoulderR.rotation.z = 0.22;
+      shoulderR.castShadow = true;
+      shoulderR.userData = coatData;
+      mannequin.add(shoulderR);
 
-      // Structured back coat drape with center vent seam
-      const coatBack = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.46, 0.62, 1.62, 32, 1, false, Math.PI * 0.45, Math.PI * 1.1),
+      // Contoured tailored coat body wrapping around the torso with natural front reveal
+      const coatBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.44, 0.58, 1.62, 32, 1, false, Math.PI * 0.32, Math.PI * 1.36),
         coatMat
       );
-      coatBack.position.set(0, 1.95, -0.02);
-      coatBack.castShadow = true;
-      coatBack.receiveShadow = true;
-      coatBack.userData = coatData;
-      mannequin.add(coatBack);
-
-      // Sculpted front coat panels with tailoring depth
-      const frontPanelL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.06), coatMat);
-      frontPanelL.position.set(-0.28, 1.95, 0.18);
-      frontPanelL.rotation.y = 0.18;
-      frontPanelL.castShadow = true;
-      frontPanelL.receiveShadow = true;
-      frontPanelL.userData = coatData;
-      mannequin.add(frontPanelL);
-
-      const frontPanelR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.06), coatMat);
-      frontPanelR.position.set(0.28, 1.95, 0.18);
-      frontPanelR.rotation.y = -0.18;
-      frontPanelR.castShadow = true;
-      frontPanelR.receiveShadow = true;
-      frontPanelR.userData = coatData;
-      mannequin.add(frontPanelR);
+      coatBody.position.set(0, 1.95, -0.01);
+      coatBody.castShadow = true;
+      coatBody.receiveShadow = true;
+      coatBody.userData = coatData;
+      mannequin.add(coatBody);
 
       // Tailored collar stand wrapping around nape
       const collarStand = new THREE.Mesh(
@@ -1905,103 +2054,103 @@
       mannequin.add(collarStand);
 
       // Sculpted notched lapels with realistic V-neck roll & bevel
-      const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.78, 0.05), coatMat);
-      lapelL.position.set(-0.24, 2.66, 0.22);
-      lapelL.rotation.set(0.08, 0.22, -0.18);
+      const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.04), coatMat);
+      lapelL.position.set(-0.20, 2.66, 0.21);
+      lapelL.rotation.set(0.06, 0.18, -0.16);
       lapelL.castShadow = true;
       lapelL.userData = coatData;
       mannequin.add(lapelL);
 
-      const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.78, 0.05), coatMat);
-      lapelR.position.set(0.24, 2.66, 0.22);
-      lapelR.rotation.set(0.08, -0.22, 0.18);
+      const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, 0.04), coatMat);
+      lapelR.position.set(0.20, 2.66, 0.21);
+      lapelR.rotation.set(0.06, -0.18, 0.16);
       lapelR.castShadow = true;
       lapelR.userData = coatData;
       mannequin.add(lapelR);
 
       // Natural relaxed sleeves (anatomical 11° outward drop with 8° forward elbow flexion)
       // Left arm
-      const upperSleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.128, 0.62, 20), coatMat);
-      upperSleeveL.position.set(-0.56, 2.62, 0.02);
-      upperSleeveL.rotation.set(0.06, 0, 0.18);
+      const upperSleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.122, 0.62, 20), coatMat);
+      upperSleeveL.position.set(-0.54, 2.62, 0.02);
+      upperSleeveL.rotation.set(0.06, 0, 0.16);
       upperSleeveL.castShadow = true;
       upperSleeveL.userData = coatData;
       mannequin.add(upperSleeveL);
 
-      const forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.126, 0.112, 0.58, 20), coatMat);
-      forearmL.position.set(-0.64, 2.06, 0.08);
-      forearmL.rotation.set(0.16, 0, 0.08);
+      const forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.120, 0.108, 0.58, 20), coatMat);
+      forearmL.position.set(-0.62, 2.06, 0.08);
+      forearmL.rotation.set(0.14, 0, 0.08);
       forearmL.castShadow = true;
       forearmL.userData = coatData;
       mannequin.add(forearmL);
 
-      const sleeveCuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 20), coatMat);
-      sleeveCuffL.position.set(-0.67, 1.76, 0.12);
-      sleeveCuffL.rotation.set(0.16, 0, 0.08);
+      const sleeveCuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.116, 0.116, 0.04, 20), coatMat);
+      sleeveCuffL.position.set(-0.65, 1.76, 0.12);
+      sleeveCuffL.rotation.set(0.14, 0, 0.08);
       sleeveCuffL.userData = coatData;
       mannequin.add(sleeveCuffL);
 
-      const knitCuffRevealL = new THREE.Mesh(new THREE.CylinderGeometry(0.110, 0.110, 0.03, 20), innerMat);
-      knitCuffRevealL.position.set(-0.68, 1.73, 0.13);
-      knitCuffRevealL.rotation.set(0.16, 0, 0.08);
+      const knitCuffRevealL = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.106, 0.03, 20), innerMat);
+      knitCuffRevealL.position.set(-0.66, 1.73, 0.13);
+      knitCuffRevealL.rotation.set(0.14, 0, 0.08);
       knitCuffRevealL.userData = knitData;
       mannequin.add(knitCuffRevealL);
 
       const handL = createHand(true);
-      handL.position.set(-0.70, 1.68, 0.14);
-      handL.rotation.set(0.16, 0, 0.08);
+      handL.position.set(-0.68, 1.68, 0.14);
+      handL.rotation.set(0.14, 0, 0.08);
       mannequin.add(handL);
 
       // Right arm
-      const upperSleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.128, 0.62, 20), coatMat);
-      upperSleeveR.position.set(0.56, 2.62, 0.02);
-      upperSleeveR.rotation.set(0.06, 0, -0.18);
+      const upperSleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.138, 0.122, 0.62, 20), coatMat);
+      upperSleeveR.position.set(0.54, 2.62, 0.02);
+      upperSleeveR.rotation.set(0.06, 0, -0.16);
       upperSleeveR.castShadow = true;
       upperSleeveR.userData = { colorRole: '🧥 70% Outerwear (Right Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(upperSleeveR);
 
-      const forearmR = new THREE.Mesh(new THREE.CylinderGeometry(0.126, 0.112, 0.58, 20), coatMat);
-      forearmR.position.set(0.64, 2.06, 0.08);
-      forearmR.rotation.set(0.16, 0, -0.08);
+      const forearmR = new THREE.Mesh(new THREE.CylinderGeometry(0.120, 0.108, 0.58, 20), coatMat);
+      forearmR.position.set(0.62, 2.06, 0.08);
+      forearmR.rotation.set(0.14, 0, -0.08);
       forearmR.castShadow = true;
       forearmR.userData = { colorRole: '🧥 70% Outerwear (Right Forearm)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(forearmR);
 
-      const sleeveCuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 20), coatMat);
-      sleeveCuffR.position.set(0.67, 1.76, 0.12);
-      sleeveCuffR.rotation.set(0.16, 0, -0.08);
+      const sleeveCuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.116, 0.116, 0.04, 20), coatMat);
+      sleeveCuffR.position.set(0.65, 1.76, 0.12);
+      sleeveCuffR.rotation.set(0.14, 0, -0.08);
       mannequin.add(sleeveCuffR);
 
-      const knitCuffRevealR = new THREE.Mesh(new THREE.CylinderGeometry(0.110, 0.110, 0.03, 20), innerMat);
-      knitCuffRevealR.position.set(0.68, 1.73, 0.13);
-      knitCuffRevealR.rotation.set(0.16, 0, -0.08);
+      const knitCuffRevealR = new THREE.Mesh(new THREE.CylinderGeometry(0.106, 0.106, 0.03, 20), innerMat);
+      knitCuffRevealR.position.set(0.66, 1.73, 0.13);
+      knitCuffRevealR.rotation.set(0.14, 0, -0.08);
       mannequin.add(knitCuffRevealR);
 
       const handR = createHand(false);
-      handR.position.set(0.70, 1.68, 0.14);
-      handR.rotation.set(0.16, 0, -0.08);
+      handR.position.set(0.68, 1.68, 0.14);
+      handR.rotation.set(0.14, 0, -0.08);
       mannequin.add(handR);
 
       // Tailoring accents: breast welt pocket, flap pockets, horn buttons
-      const weltPocket = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.035), coatMat);
-      weltPocket.position.set(-0.21, 2.68, 0.23);
-      weltPocket.rotation.set(0, 0.22, 0);
+      const weltPocket = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.028, 0.03), coatMat);
+      weltPocket.position.set(-0.19, 2.68, 0.22);
+      weltPocket.rotation.set(0, 0.20, 0);
       mannequin.add(weltPocket);
 
-      const flapPocketL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.04, 0.04), coatMat);
-      flapPocketL.position.set(-0.32, 2.08, 0.21);
-      flapPocketL.rotation.set(0, 0.18, 0);
+      const flapPocketL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.035), coatMat);
+      flapPocketL.position.set(-0.30, 2.08, 0.20);
+      flapPocketL.rotation.set(0, 0.16, 0);
       mannequin.add(flapPocketL);
 
-      const flapPocketR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.04, 0.04), coatMat);
-      flapPocketR.position.set(0.32, 2.08, 0.21);
-      flapPocketR.rotation.set(0, -0.18, 0);
+      const flapPocketR = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.035), coatMat);
+      flapPocketR.position.set(0.30, 2.08, 0.20);
+      flapPocketR.rotation.set(0, -0.16, 0);
       mannequin.add(flapPocketR);
 
       [2.45, 2.25, 2.05].forEach((btnY) => {
-        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16), hornButtonMat);
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 16), hornButtonMat);
         btn.rotation.x = Math.PI / 2;
-        btn.position.set(-0.02, btnY, 0.235);
+        btn.position.set(-0.02, btnY, 0.23);
         mannequin.add(btn);
       });
 
@@ -2009,14 +2158,15 @@
       // -----------------------------------------------------------------------
       // BOXY WORKWEAR CHORE JACKET
       // -----------------------------------------------------------------------
-      const jacketBody = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.15, 0.58), coatMat);
+      const jacketBody = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.54, 1.15, 28), coatMat);
       jacketBody.position.set(0, 2.48, 0);
+      jacketBody.scale.set(1.04, 1.0, 0.72);
       jacketBody.castShadow = true;
       jacketBody.receiveShadow = true;
       jacketBody.userData = coatData;
       mannequin.add(jacketBody);
 
-      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.12, 0.48), coatMat);
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.10, 0.44), coatMat);
       collar.position.set(0, 3.02, 0.02);
       collar.rotation.x = -0.12;
       collar.castShadow = true;
@@ -2024,38 +2174,38 @@
       mannequin.add(collar);
 
       // Dual chest patch pockets with flaps
-      const pocketL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.045), coatMat);
-      pocketL.position.set(-0.25, 2.55, 0.30);
+      const pocketL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.04), coatMat);
+      pocketL.position.set(-0.24, 2.55, 0.29);
       pocketL.userData = coatData;
       mannequin.add(pocketL);
 
-      const pocketR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.045), coatMat);
-      pocketR.position.set(0.25, 2.55, 0.30);
+      const pocketR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.04), coatMat);
+      pocketR.position.set(0.24, 2.55, 0.29);
       pocketR.userData = coatData;
       mannequin.add(pocketR);
 
       // Relaxed drop-shoulder sleeves
-      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.150, 1.14, 20), coatMat);
-      sleeveL.position.set(-0.64, 2.35, 0);
+      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.142, 1.14, 20), coatMat);
+      sleeveL.position.set(-0.62, 2.35, 0);
       sleeveL.rotation.z = 0.15;
       sleeveL.castShadow = true;
       sleeveL.userData = { colorRole: '🧥 70% Outerwear (Workwear Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(sleeveL);
 
       const handL_sw = createHand(true);
-      handL_sw.position.set(-0.73, 1.74, 0.02);
+      handL_sw.position.set(-0.71, 1.74, 0.02);
       handL_sw.rotation.z = 0.15;
       mannequin.add(handL_sw);
 
-      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.150, 1.14, 20), coatMat);
-      sleeveR.position.set(0.64, 2.35, 0);
+      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.142, 1.14, 20), coatMat);
+      sleeveR.position.set(0.62, 2.35, 0);
       sleeveR.rotation.z = -0.15;
       sleeveR.castShadow = true;
       sleeveR.userData = { colorRole: '🧥 70% Outerwear (Workwear Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(sleeveR);
 
       const handR_sw = createHand(false);
-      handR_sw.position.set(0.73, 1.74, 0.02);
+      handR_sw.position.set(0.71, 1.74, 0.02);
       handR_sw.rotation.z = -0.15;
       mannequin.add(handR_sw);
 
@@ -2064,7 +2214,7 @@
       // MODERN JAPANESE HAORI / KIMONO DRAPE
       // -----------------------------------------------------------------------
       const robeBody = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.50, 0.72, 1.70, 32, 1, false, Math.PI * 0.40, Math.PI * 1.2),
+        new THREE.CylinderGeometry(0.50, 0.70, 1.70, 32, 1, false, Math.PI * 0.40, Math.PI * 1.2),
         coatMat
       );
       robeBody.position.set(0, 1.86, 0);
@@ -2074,64 +2224,38 @@
       mannequin.add(robeBody);
 
       // Continuous front crossover collar band (eri)
-      const eriBandL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.06), coatMat);
-      eriBandL.position.set(-0.22, 2.15, 0.22);
+      const eriBandL = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.65, 0.05), coatMat);
+      eriBandL.position.set(-0.21, 2.15, 0.22);
       eriBandL.rotation.z = 0.06;
       mannequin.add(eriBandL);
 
-      const eriBandR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.06), coatMat);
-      eriBandR.position.set(0.22, 2.15, 0.22);
+      const eriBandR = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.65, 0.05), coatMat);
+      eriBandR.position.set(0.21, 2.15, 0.22);
       eriBandR.rotation.z = -0.06;
       mannequin.add(eriBandR);
 
       // Authentic draped rectangular kimono sleeves (tamoto)
-      const haoriSleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.95, 0.70), coatMat);
-      haoriSleeveL.position.set(-0.68, 2.32, 0);
+      const haoriSleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.95, 0.68), coatMat);
+      haoriSleeveL.position.set(-0.66, 2.32, 0);
       haoriSleeveL.castShadow = true;
       haoriSleeveL.userData = { colorRole: '🧥 70% Outerwear (Kimono Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(haoriSleeveL);
 
       const handL_h = createHand(true);
-      handL_h.position.set(-0.68, 1.80, 0.06);
+      handL_h.position.set(-0.66, 1.80, 0.06);
       mannequin.add(handL_h);
 
-      const haoriSleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.95, 0.70), coatMat);
-      haoriSleeveR.position.set(0.68, 2.32, 0);
+      const haoriSleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.95, 0.68), coatMat);
+      haoriSleeveR.position.set(0.66, 2.32, 0);
       haoriSleeveR.castShadow = true;
       haoriSleeveR.userData = { colorRole: '🧥 70% Outerwear (Kimono Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(haoriSleeveR);
 
       const handR_h = createHand(false);
-      handR_h.position.set(0.68, 1.80, 0.06);
+      handR_h.position.set(0.66, 1.80, 0.06);
       mannequin.add(handR_h);
     }
 
-    // =========================================================================
-    // STRUCTURED LEATHER TOTE / BRIEFCASE
-    // =========================================================================
-    const bagGroup = new THREE.Group();
-    bagGroup.position.set(0.72, 1.54, 0.06);
-
-    const bagData = { colorRole: '👜 10% Structured Leather Tote', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
-    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.48), pantMat);
-    bagBody.castShadow = true;
-    bagBody.receiveShadow = true;
-    bagBody.userData = bagData;
-    bagGroup.add(bagBody);
-
-    const bagTrim = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.035, 0.49), darkBronzeMat);
-    bagTrim.position.set(0, 0.29, 0);
-    bagTrim.userData = bagData;
-    bagGroup.add(bagTrim);
-
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 16, 28, Math.PI), pantMat);
-    handle.userData = bagData;
-    handle.rotation.y = Math.PI / 2;
-    handle.position.set(0, 0.29, 0);
-    handle.castShadow = true;
-    bagGroup.add(handle);
-
-    mannequin.add(bagGroup);
     scene.add(mannequin);
 
     // Initial 3/4 Perspective Runway Camera Placement
@@ -2198,7 +2322,7 @@
 
   function setQuickInspector3DMode(mode) {
     quickInspector3DMode = mode;
-    renderQuickInspectorContent();
+    renderQuickInspectorContent(false);
     playSound('tick');
   }
 
@@ -3089,12 +3213,23 @@
                   ${[
           ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
           ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
-          ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Haori / Kimono</span>`]
+          ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Kimono</span>`]
         ].map(([key, label]) => `
-                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)] hover:bg-[var(--wada-surface-hover)]'}" onclick="window.setFashionSilhouette('${key}')">
+                    <button class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)] hover:bg-[var(--wada-surface-hover)]'}" onclick="window.setFashionSilhouette('${key}')">
                       ${label}
                     </button>
                   `).join('')}
+
+                  <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 shadow-xs" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human person (.glb / .gltf)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>${customFashionModel ? 'Change 3D Person' : 'Load 3D Person (.glb)'}</span>
+                  </button>
+
+                  ${customFashionModel ? `
+                    <button class="btn-wada-secondary text-xs py-1.5 px-2 rounded-xl text-rose-500 hover:text-rose-600 shadow-xs flex-shrink-0" onclick="window.resetFashionModel()" title="Reset to procedural silhouette">
+                      ${ICONS.close}
+                    </button>
+                  ` : ''}
                 </div>
               </div>
             </div>
@@ -4130,7 +4265,7 @@
       quickInspectorActiveTab = tab;
     }
 
-    renderQuickInspectorContent();
+    renderQuickInspectorContent(true);
 
     const modal = document.getElementById('quick-inspector-modal');
     if (modal) {
@@ -4153,8 +4288,9 @@
   }
 
   function setQuickInspectorTab(tab) {
+    if (quickInspectorActiveTab === tab) return;
     quickInspectorActiveTab = tab;
-    renderQuickInspectorContent();
+    renderQuickInspectorContent(false);
     playSound('tick');
   }
 
@@ -4164,7 +4300,7 @@
     if (nextId > 348) nextId = 1;
     quickInspectorPaletteId = nextId;
     selectPalette(nextId, false);
-    renderQuickInspectorContent();
+    renderQuickInspectorContent(true);
     playSound('tick');
   }
 
@@ -4251,47 +4387,37 @@
       tabBodyHtml = `
         <div class="flex flex-col gap-4">
           <!-- Controls Toolbar: 3D/2D Mode, Lighting & Actions -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
-            <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-              <!-- 3D vs 2D Mode Switcher -->
-              <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]">
-                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
-                  ${ICONS.cube3d}
-                  <span>3D Model</span>
-                </button>
-                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
-                  ${ICONS.blueprint2d}
-                  <span>2D Blueprint</span>
-                </button>
-              </div>
-
-              <!-- Color Slot Swap (Visible on mobile right next to 3D switcher) -->
-              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 sm:hidden shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                <span>Swap Slots</span>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
+            <!-- Left: 3D vs 2D Mode Switcher -->
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] flex-shrink-0">
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+                ${ICONS.cube3d}
+                <span>3D Room</span>
+              </button>
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+                ${ICONS.blueprint2d}
+                <span>2D Vector</span>
               </button>
             </div>
 
-            <!-- Lighting Selector Strip + Desktop Slot Swap -->
-            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-              <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
-                <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden md:inline">Lighting:</span>
-                ${[
-                  ['warm', `${ICONS.sunWarm} <span>Warm 2700K</span>`],
-                  ['daylight', `${ICONS.sunDay} <span>Daylight 5000K</span>`],
-                  ['golden', `${ICONS.sunsetGolden} <span>Golden 3200K</span>`],
-                  ['sumi', `${ICONS.moonSumi} <span>Sumi 2200K</span>`]
-                ].map(([k, lbl]) => `
-                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
-                `).join('')}
-              </div>
-
-              <!-- Desktop Color Slot Swap -->
-              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold items-center gap-1.5 flex-shrink-0 hidden sm:flex shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                <span>Swap Slots</span>
-              </button>
+            <!-- Middle: Lighting Selector Strip -->
+            <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar flex-shrink-0">
+              <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden lg:inline">Lighting:</span>
+              ${[
+                ['warm', `${ICONS.sunWarm} <span>Warm 2700K</span>`],
+                ['daylight', `${ICONS.sunDay} <span>Daylight 5000K</span>`],
+                ['golden', `${ICONS.sunsetGolden} <span>Golden 3200K</span>`],
+                ['sumi', `${ICONS.moonSumi} <span>Sumi 2200K</span>`]
+              ].map(([k, lbl]) => `
+                <button class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+              `).join('')}
             </div>
+
+            <!-- Right: Color Slot Swap -->
+            <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3.5 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+              <span>Swap Slots</span>
+            </button>
           </div>
 
           <!-- Stage: 3D Viewport or 2D Vector SVG -->
@@ -4394,46 +4520,51 @@
     } else if (quickInspectorActiveTab === 'fashion') {
       tabBodyHtml = `
         <div class="flex flex-col gap-4">
-          <!-- Unified Single Fashion Stage Toolbar -->
-          <div class="flex items-center justify-between flex-wrap gap-2.5 pb-2.5 border-b border-[var(--wada-border)]">
-            <!-- 3D vs 2D Mode Switcher -->
           <!-- Controls Toolbar: 3D/2D Mode, Silhouette & Actions -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
-            <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
-              <!-- 3D vs 2D Mode Switcher -->
-              <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]">
-                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
-                  ${ICONS.cube3d}
-                  <span>3D Runway</span>
-                </button>
-                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
-                  ${ICONS.blueprint2d}
-                  <span>2D Vector</span>
-                </button>
-              </div>
-
-              <!-- Color Slot Swap (Visible on mobile right next to 3D switcher) -->
-              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 sm:hidden shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                <span>Swap Slots</span>
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
+            <!-- Left: 3D vs 2D Mode Switcher -->
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] flex-shrink-0">
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+                ${ICONS.cube3d}
+                <span>3D Runway</span>
+              </button>
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+                ${ICONS.blueprint2d}
+                <span>2D Vector</span>
               </button>
             </div>
 
-            <!-- Silhouette Selector Strip + Desktop Slot Swap -->
-            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-              <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
-                <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden md:inline">Cut:</span>
-                ${[
-                  ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
-                  ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
-                  ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Haori / Kimono</span>`]
-                ].map(([k, lbl]) => `
-                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
-                `).join('')}
-              </div>
+            <!-- Middle: Silhouette Selector Strip -->
+            <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar flex-shrink-0">
+              <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden lg:inline">Cut:</span>
+              ${[
+                ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
+                ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
+                ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Kimono</span>`]
+              ].map(([k, lbl]) => `
+                <button class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+              `).join('')}
+            </div>
 
-              <!-- Desktop Color Slot Swap -->
-              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold items-center gap-1.5 flex-shrink-0 hidden sm:flex shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
+            <!-- Right: Actions (Swap Slots & Load Custom 3D Person Model) -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Swap Slots</span>
+              </button>
+
+              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-xs" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human person (.glb / .gltf)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>${customFashionModel ? 'Change 3D Person' : 'Load 3D Person (.glb)'}</span>
+              </button>
+
+              ${customFashionModel ? `
+                <button class="btn-wada-secondary text-xs py-1.5 px-2 rounded-xl text-rose-500 hover:text-rose-600 shadow-xs" onclick="window.resetFashionModel()" title="Reset to procedural silhouette">
+                  ${ICONS.close}
+                </button>
+              ` : ''}
+            </div>
+          </div>
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                 <span>Swap Slots</span>
               </button>
@@ -4730,7 +4861,24 @@
       `;
     }
 
-    card.innerHTML = `
+    const tabBody = document.getElementById('quick-inspector-tab-body');
+    const isMounted = !forceFull && tabBody && card.dataset.paletteId === String(combo.id);
+
+    if (isMounted) {
+      tabBody.innerHTML = tabBodyHtml;
+
+      const tabBtns = card.querySelectorAll('[data-inspector-tab]');
+      tabBtns.forEach(btn => {
+        const t = btn.getAttribute('data-inspector-tab');
+        if (t === quickInspectorActiveTab) {
+          btn.className = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]';
+        } else {
+          btn.className = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]';
+        }
+      });
+    } else {
+      card.dataset.paletteId = String(combo.id);
+      card.innerHTML = `
       <!-- Sticky Modal Top Header (Clean, Aligned, Responsive) -->
       <div class="sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)]/95 backdrop-blur-md flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -4792,35 +4940,35 @@
       </div>
 
       <!-- In-Place View Tabs (Prominent, High-Contrast, Thumb-Friendly) -->
-      <div class="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth">
-        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
+      <div id="quick-inspector-tab-bar" class="px-4 sm:px-6 py-2 sm:py-2.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth flex-nowrap">
+        <button data-inspector-tab="interior" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
           ${ICONS.interiorRoom}
-          <span>Interior Room</span>
+          <span class="hidden md:inline">Interior Room</span><span class="md:hidden">Interior</span>
         </button>
-        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
+        <button data-inspector-tab="fashion" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
           ${ICONS.fashionOutfit}
-          <span>Fashion Outfit</span>
+          <span class="hidden md:inline">Fashion Outfit</span><span class="md:hidden">Fashion</span>
         </button>
-        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
+        <button data-inspector-tab="swatches" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
           ${ICONS.swatches}
-          <span>Swatches &amp; Values</span>
+          <span class="hidden md:inline">Swatches &amp; Values</span><span class="md:hidden">Swatches</span>
         </button>
-        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
+        <button data-inspector-tab="simulator" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
           ${ICONS.uiMockup}
           <span>UI Mockup</span>
         </button>
-        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
+        <button data-inspector-tab="contrast" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
           ${ICONS.wcagContrast}
-          <span>WCAG Contrast</span>
+          <span class="hidden md:inline">WCAG Contrast</span><span class="md:hidden">Contrast</span>
         </button>
-        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
+        <button data-inspector-tab="guides" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-          <span>Design Guides (.md)</span>
+          <span class="hidden md:inline">Design Guides (.md)</span><span class="md:hidden">Guides (.md)</span>
         </button>
       </div>
 
       <!-- Tab Body -->
-      <div class="p-5 sm:p-6 flex-1 bg-[var(--wada-surface-subtle)]">
+      <div id="quick-inspector-tab-body" class="p-4 sm:p-6 flex-1 bg-[var(--wada-surface-subtle)]">
         ${tabBodyHtml}
       </div>
 
@@ -4849,6 +4997,7 @@
         </div>
       </div>
     `;
+    }
 
     setTimeout(() => {
       if (isQuickInspectorOpen) {
@@ -4863,8 +5012,10 @@
     }, 40);
   }
 
-
   // Public Exports for In-Place Quick Inspector
+  window.triggerFashionModelUpload = triggerFashionModelUpload;
+  window.resetFashionModel = resetFashionModel;
+  window.loadFashionModelFile = loadFashionModelFile;
   window.openQuickInspector = openQuickInspector;
   window.closeQuickInspector = closeQuickInspector;
   window.setQuickInspectorTab = setQuickInspectorTab;
