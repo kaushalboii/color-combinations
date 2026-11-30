@@ -1576,7 +1576,7 @@
     const knitData = { colorRole: '👕 20% Inner Layer (Merino Knitwear)', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
     const daisData = { colorRole: '🏛️ Architectural Showroom Podium', colorName: 'Smoked Terrazzo', hexCode: '#202024', percent: 'Dais' };
 
-    pedestal.userData = daisData;
+    pod.userData = daisData;
     podTop.userData = daisData;
 
     // Sculpted Human Head Group
@@ -2697,23 +2697,23 @@
                   </button>
                 </div>
 
-                <button class="btn-wada-secondary text-xs flex items-center gap-1.5" onclick="window.cycleRealWorldSlots()" title="Rotate color assignments across wall, sofa, and accent furniture">
+                <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold flex items-center gap-1.5 shadow-xs flex-shrink-0" onclick="window.cycleRealWorldSlots()" title="Rotate color assignments across wall, sofa, and accent furniture">
                   <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                   <span>Swap Color Slots</span>
                 </button>
               </div>
             </div>
 
-            <!-- Lighting Selector Strip -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-              <span class="text-[var(--wada-text-subtle)] uppercase font-semibold text-[10px] whitespace-nowrap">Lighting:</span>
+            <!-- Lighting Selector Strip (Touch-Friendly & Full Width) -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 text-xs">
+              <span class="text-[var(--wada-text-subtle)] uppercase font-bold text-[11px] tracking-wider whitespace-nowrap flex-shrink-0">Lighting:</span>
               ${[
         ['warm', `${ICONS.sunWarm} <span>Warm Evening 2700K</span>`],
         ['daylight', `${ICONS.sunDay} <span>Studio Daylight 5000K</span>`],
         ['golden', `${ICONS.sunsetGolden} <span>Golden Hour 3200K</span>`],
         ['sumi', `${ICONS.moonSumi} <span>Sumi Midnight 2200K</span>`]
       ].map(([key, label]) => `
-                <button class="px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${roomLighting === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${key}')">
+                <button class="px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${roomLighting === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)] hover:bg-[var(--wada-surface-hover)]'}" onclick="window.setRoomLighting('${key}')">
                   ${label}
                 </button>
               `).join('')}
@@ -2721,7 +2721,7 @@
 
             <!-- Stage: 3D or 2D -->
             ${realWorld3DMode === '3d' ? `
-              <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
+              <div class="relative w-full rounded-2xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
                 <div id="interior-3d-lab-stage" class="w-full h-full flex-1"></div>
                 <!-- Top-Left Interaction Status Badge -->
                 <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
@@ -2731,29 +2731,29 @@
                     <span class="sm:hidden">Tap surface to inspect</span>
                   </span>
                 </div>
-                <!-- Centered Responsive Floating Dock -->
+                <!-- Centered Responsive Floating Dock (Prominent & Thumb-Friendly) -->
                 <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
-                  <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
-                    <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                  <div class="flex items-center gap-1.5 bg-black/90 backdrop-blur-md p-1.5 sm:p-2 rounded-2xl border border-white/20 shadow-2xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                    <span class="text-xs font-mono-code text-white/70 px-2.5 py-1 flex items-center gap-1.5 whitespace-nowrap hidden sm:flex flex-shrink-0">
                       ${ICONS.orbit}
                       <span>Orbit</span>
                     </span>
-                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
-                    <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                    <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0 hidden sm:block"></div>
+                    <button class="btn-3d-autorotate px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-md' : 'text-white/90 hover:text-white bg-white/10 hover:bg-white/20'} transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
                       ${ICONS.turntable}
                       <span>Rotate</span>
                     </button>
-                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('perspective')">
+                    <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0"></div>
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('perspective')">
                       <span class="sm:hidden">45°</span><span class="hidden sm:inline">Perspective</span>
                     </button>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('front')">
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('front')">
                       <span class="sm:hidden">Front</span><span class="hidden sm:inline">Front View</span>
                     </button>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('top')">
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('top')">
                       <span class="sm:hidden">Top</span><span class="hidden sm:inline">Top-Down</span>
                     </button>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('lounge')">
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('lounge')">
                       <span class="sm:hidden">Lounge</span><span class="hidden sm:inline">Lounge Focus</span>
                     </button>
                   </div>
@@ -3085,13 +3085,13 @@
                   </button>
                 </div>
 
-                <div class="flex items-center gap-1.5 p-1 bg-[var(--wada-surface-subtle)] rounded-lg border border-[var(--wada-border)] text-xs">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 text-xs">
                   ${[
           ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
-          ['streetwear', `${ICONS.silhouette} <span>Workwear</span>`],
-          ['robe', `${ICONS.silhouette} <span>Haori / Kimono</span>`]
+          ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
+          ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Haori / Kimono</span>`]
         ].map(([key, label]) => `
-                    <button class="px-2.5 py-1 rounded-md font-semibold transition-all flex items-center gap-1 ${fashionSilhouette === key ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${key}')">
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)] hover:bg-[var(--wada-surface-hover)]'}" onclick="window.setFashionSilhouette('${key}')">
                       ${label}
                     </button>
                   `).join('')}
@@ -3101,7 +3101,7 @@
 
             <!-- Stage: 3D or 2D -->
             ${realWorld3DMode === '3d' ? `
-              <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
+              <div class="relative w-full rounded-2xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
                 <div id="fashion-3d-lab-stage" class="w-full h-full flex-1"></div>
                 <!-- Top-Left Interaction Status Badge -->
                 <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
@@ -3111,29 +3111,29 @@
                     <span class="sm:hidden">Tap garments to inspect</span>
                   </span>
                 </div>
-                <!-- Centered Responsive Floating Dock -->
+                <!-- Centered Responsive Floating Dock (Prominent & Thumb-Friendly) -->
                 <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
-                  <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
-                    <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                  <div class="flex items-center gap-1.5 bg-black/90 backdrop-blur-md p-1.5 sm:p-2 rounded-2xl border border-white/20 shadow-2xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                    <span class="text-xs font-mono-code text-white/70 px-2.5 py-1 flex items-center gap-1.5 whitespace-nowrap hidden sm:flex flex-shrink-0">
                       ${ICONS.orbit}
                       <span>Orbit</span>
                     </span>
-                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
-                    <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                    <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0 hidden sm:block"></div>
+                    <button class="btn-3d-autorotate px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-md' : 'text-white/90 hover:text-white bg-white/10 hover:bg-white/20'} transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
                       ${ICONS.turntable}
                       <span>Rotate</span>
                     </button>
-                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('full')">
+                    <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0"></div>
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('full')">
                       <span class="sm:hidden">Full</span><span class="hidden sm:inline">Full Body</span>
                     </button>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('angle')">
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('angle')">
                       <span class="sm:hidden">Runway</span><span class="hidden sm:inline">Front Runway</span>
                     </button>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('side')">
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('side')">
                       <span class="sm:hidden">Profile</span><span class="hidden sm:inline">Profile</span>
                     </button>
-                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('torso')">
+                    <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('torso')">
                       <span class="sm:hidden">Torso</span><span class="hidden sm:inline">Torso</span>
                     </button>
                   </div>
@@ -4250,38 +4250,48 @@
     if (quickInspectorActiveTab === 'interior') {
       tabBodyHtml = `
         <div class="flex flex-col gap-4">
-          <!-- Unified Single Stage Toolbar -->
-          <div class="flex items-center justify-between flex-wrap gap-2.5 pb-2.5 border-b border-[var(--wada-border)]">
-            <!-- 3D vs 2D Mode Switcher -->
-            <div class="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--wada-surface)] border border-[var(--wada-border)] text-xs">
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
-                ${ICONS.cube3d}
-                <span>3D Spatial Model</span>
-              </button>
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
-                ${ICONS.blueprint2d}
-                <span>2D Blueprint</span>
+          <!-- Controls Toolbar: 3D/2D Mode, Lighting & Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
+            <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+              <!-- 3D vs 2D Mode Switcher -->
+              <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]">
+                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+                  ${ICONS.cube3d}
+                  <span>3D Model</span>
+                </button>
+                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+                  ${ICONS.blueprint2d}
+                  <span>2D Blueprint</span>
+                </button>
+              </div>
+
+              <!-- Color Slot Swap (Visible on mobile right next to 3D switcher) -->
+              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 sm:hidden shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Swap Slots</span>
               </button>
             </div>
 
-            <!-- Lighting Selector Strip -->
-            <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
-              <span class="text-[10px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden sm:inline">Lighting:</span>
-              ${[
-                ['warm', `${ICONS.sunWarm} <span>Warm 2700K</span>`],
-                ['daylight', `${ICONS.sunDay} <span>Daylight 5000K</span>`],
-                ['golden', `${ICONS.sunsetGolden} <span>Golden 3200K</span>`],
-                ['sumi', `${ICONS.moonSumi} <span>Sumi 2200K</span>`]
-              ].map(([k, lbl]) => `
-                <button class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all whitespace-nowrap flex items-center gap-1.5 ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
-              `).join('')}
-            </div>
+            <!-- Lighting Selector Strip + Desktop Slot Swap -->
+            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+              <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
+                <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden md:inline">Lighting:</span>
+                ${[
+                  ['warm', `${ICONS.sunWarm} <span>Warm 2700K</span>`],
+                  ['daylight', `${ICONS.sunDay} <span>Daylight 5000K</span>`],
+                  ['golden', `${ICONS.sunsetGolden} <span>Golden 3200K</span>`],
+                  ['sumi', `${ICONS.moonSumi} <span>Sumi 2200K</span>`]
+                ].map(([k, lbl]) => `
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                `).join('')}
+              </div>
 
-            <!-- Color Slot Swap -->
-            <button class="btn-wada-secondary text-xs py-1.5 px-3 flex items-center gap-1.5" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-              <span>Swap Color Slots</span>
-            </button>
+              <!-- Desktop Color Slot Swap -->
+              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold items-center gap-1.5 flex-shrink-0 hidden sm:flex shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Swap Slots</span>
+              </button>
+            </div>
           </div>
 
           <!-- Stage: 3D Viewport or 2D Vector SVG -->
@@ -4298,29 +4308,29 @@
                 </span>
               </div>
 
-              <!-- Centered Responsive Floating Dock -->
+              <!-- Centered Responsive Floating Dock (Prominent & Thumb-Friendly) -->
               <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
-                <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
-                  <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                <div class="flex items-center gap-1.5 bg-black/90 backdrop-blur-md p-1.5 sm:p-2 rounded-2xl border border-white/20 shadow-2xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                  <span class="text-xs font-mono-code text-white/70 px-2.5 py-1 flex items-center gap-1.5 whitespace-nowrap hidden sm:flex flex-shrink-0">
                     ${ICONS.orbit}
                     <span>Orbit</span>
                   </span>
-                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
-                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                  <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0 hidden sm:block"></div>
+                  <button class="btn-3d-autorotate px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-md' : 'text-white/90 hover:text-white bg-white/10 hover:bg-white/20'} transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
                     ${ICONS.turntable}
                     <span>Rotate</span>
                   </button>
-                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('perspective')">
+                  <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0"></div>
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('perspective')">
                     <span class="sm:hidden">45°</span><span class="hidden sm:inline">Perspective</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('front')">
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('front')">
                     <span class="sm:hidden">Front</span><span class="hidden sm:inline">Front View</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('top')">
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('top')">
                     <span class="sm:hidden">Top</span><span class="hidden sm:inline">Top-Down</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('lounge')">
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('lounge')">
                     <span class="sm:hidden">Lounge</span><span class="hidden sm:inline">Lounge Focus</span>
                   </button>
                 </div>
@@ -4387,34 +4397,47 @@
           <!-- Unified Single Fashion Stage Toolbar -->
           <div class="flex items-center justify-between flex-wrap gap-2.5 pb-2.5 border-b border-[var(--wada-border)]">
             <!-- 3D vs 2D Mode Switcher -->
-            <div class="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--wada-surface)] border border-[var(--wada-border)] text-xs">
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
-                ${ICONS.cube3d}
-                <span>3D Mannequin</span>
-              </button>
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
-                ${ICONS.blueprint2d}
-                <span>2D Runway</span>
+          <!-- Controls Toolbar: 3D/2D Mode, Silhouette & Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
+            <div class="flex items-center justify-between sm:justify-start gap-2 w-full sm:w-auto">
+              <!-- 3D vs 2D Mode Switcher -->
+              <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]">
+                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+                  ${ICONS.cube3d}
+                  <span>3D Runway</span>
+                </button>
+                <button class="px-3.5 py-2 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+                  ${ICONS.blueprint2d}
+                  <span>2D Vector</span>
+                </button>
+              </div>
+
+              <!-- Color Slot Swap (Visible on mobile right next to 3D switcher) -->
+              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 sm:hidden shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Swap Slots</span>
               </button>
             </div>
 
-            <!-- Silhouette Selector -->
-            <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
-              <span class="text-[10px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden sm:inline">Silhouette:</span>
-              ${[
-                ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
-                ['streetwear', `${ICONS.silhouette} <span>Workwear</span>`],
-                ['robe', `${ICONS.silhouette} <span>Haori / Kimono</span>`]
-              ].map(([k, lbl]) => `
-                <button class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all whitespace-nowrap flex items-center gap-1.5 ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
-              `).join('')}
-            </div>
+            <!-- Silhouette Selector Strip + Desktop Slot Swap -->
+            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+              <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
+                <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden md:inline">Cut:</span>
+                ${[
+                  ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
+                  ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
+                  ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Haori / Kimono</span>`]
+                ].map(([k, lbl]) => `
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                `).join('')}
+              </div>
 
-            <!-- Color Slot Swap -->
-            <button class="btn-wada-secondary text-xs py-1.5 px-3 flex items-center gap-1.5" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
-              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-              <span>Swap Color Slots</span>
-            </button>
+              <!-- Desktop Color Slot Swap -->
+              <button class="btn-wada-secondary text-xs sm:text-sm py-2 px-3.5 rounded-xl font-bold items-center gap-1.5 flex-shrink-0 hidden sm:flex shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
+                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                <span>Swap Slots</span>
+              </button>
+            </div>
           </div>
 
           <!-- Stage: 3D Viewport or 2D Vector SVG -->
@@ -4431,29 +4454,29 @@
                 </span>
               </div>
 
-              <!-- Centered Responsive Floating Dock -->
+              <!-- Centered Responsive Floating Dock (Prominent & Thumb-Friendly) -->
               <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
-                <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
-                  <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                <div class="flex items-center gap-1.5 bg-black/90 backdrop-blur-md p-1.5 sm:p-2 rounded-2xl border border-white/20 shadow-2xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                  <span class="text-xs font-mono-code text-white/70 px-2.5 py-1 flex items-center gap-1.5 whitespace-nowrap hidden sm:flex flex-shrink-0">
                     ${ICONS.orbit}
                     <span>Orbit</span>
                   </span>
-                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
-                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                  <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0 hidden sm:block"></div>
+                  <button class="btn-3d-autorotate px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-md' : 'text-white/90 hover:text-white bg-white/10 hover:bg-white/20'} transition-all flex items-center gap-1.5 whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
                     ${ICONS.turntable}
                     <span>Rotate</span>
                   </button>
-                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('full')">
+                  <div class="w-px h-4 bg-white/25 my-auto flex-shrink-0"></div>
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('full')">
                     <span class="sm:hidden">Full</span><span class="hidden sm:inline">Full Body</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('angle')">
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('angle')">
                     <span class="sm:hidden">Runway</span><span class="hidden sm:inline">Front Runway</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('side')">
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('side')">
                     <span class="sm:hidden">Profile</span><span class="hidden sm:inline">Profile</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('torso')">
+                  <button class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-white/90 hover:text-white bg-white/10 hover:bg-white/20 active:bg-white/30 transition-all whitespace-nowrap flex-shrink-0 cursor-pointer" onclick="window.set3DCameraAngle('torso')">
                     <span class="sm:hidden">Torso</span><span class="hidden sm:inline">Torso</span>
                   </button>
                 </div>
@@ -4768,30 +4791,30 @@
         </div>
       </div>
 
-      <!-- In-Place View Tabs -->
-      <div class="px-5 sm:px-6 py-2 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
-        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
+      <!-- In-Place View Tabs (Prominent, High-Contrast, Thumb-Friendly) -->
+      <div class="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-2 sm:gap-2.5 overflow-x-auto no-scrollbar scroll-smooth">
+        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
           ${ICONS.interiorRoom}
           <span>Interior Room</span>
         </button>
-        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
+        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
           ${ICONS.fashionOutfit}
           <span>Fashion Outfit</span>
         </button>
-        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
+        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
           ${ICONS.swatches}
           <span>Swatches &amp; Values</span>
         </button>
-        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
+        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
           ${ICONS.uiMockup}
           <span>UI Mockup</span>
         </button>
-        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
+        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
           ${ICONS.wcagContrast}
           <span>WCAG Contrast</span>
         </button>
-        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
-          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+        <button class="px-4 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-sm border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
           <span>Design Guides (.md)</span>
         </button>
       </div>
