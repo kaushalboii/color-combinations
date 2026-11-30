@@ -29,7 +29,28 @@
     arrowUp: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`,
     close: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
     eye: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`,
-    search: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`
+    search: `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+    // --- Bespoke Architectural & Sartorial SVG Icons (Zero Emojis) ---
+    cube3d: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.12 6.4-9-5a2 2 0 0 0-2 0l-9 5A2 2 0 0 0 0.12 8.13v7.74a2 2 0 0 0 1 1.73l9 5a2 2 0 0 0 2 0l9-5a2 2 0 0 0 1-1.73V8.13a2 2 0 0 0-1-1.73Z"/><path d="M12 22V12"/><path d="m21.12 6.4-9.12 5.6-9.12-5.6"/></svg>`,
+    blueprint2d: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/><path d="M15 9v12"/></svg>`,
+    sunWarm: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2"/><path d="M12 19v2"/><path d="M5 5l1.5 1.5"/><path d="M17.5 17.5l1.5 1.5"/><path d="M3 12h2"/><path d="M19 12h2"/><path d="M5 19l1.5-1.5"/><path d="M17.5 6.5l1.5-1.5"/></svg>`,
+    sunDay: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v3"/><path d="M12 20v3"/><path d="M4.22 4.22l2.12 2.12"/><path d="M17.66 17.66l2.12 2.12"/><path d="M1 12h3"/><path d="M20 12h3"/><path d="M4.22 19.78l2.12-2.12"/><path d="M17.66 6.34l2.12-2.12"/></svg>`,
+    sunsetGolden: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10V2"/><path d="m4.93 10.93 1.41-1.41"/><path d="M2 18h20"/><path d="M20 14h-2"/><path d="M6 14H4"/><path d="m17.66 9.52 1.41 1.41"/><path d="M16 18a4 4 0 0 0-8 0"/></svg>`,
+    moonSumi: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
+    interiorRoom: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+    fashionOutfit: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>`,
+    swatches: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+    uiMockup: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>`,
+    wcagContrast: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 0 1 0 20Z" fill="currentColor"/></svg>`,
+    orbit: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/><path d="m19 12 3-3-3-3"/><path d="m5 12-3 3 3 3"/></svg>`,
+    zoom: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></svg>`,
+    swap: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>`,
+    turntable: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>`,
+    camera: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
+    silhouette: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>`,
+    mediaPrev: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5" stroke="currentColor" stroke-width="2"/></svg>`,
+    mediaPlay: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>`,
+    mediaNext: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19" stroke="currentColor" stroke-width="2"/></svg>`
   };
 
   // State
@@ -60,6 +81,7 @@
   let current3DAnimId = null;
   let current3DControls = null;
   let current3DCamera = null;
+  let current3DAutoRotate = true;
   let current3DMode = 'interior';
 
   // Theme State
@@ -620,6 +642,169 @@
     current3DCamera = null;
   }
 
+  // --- PROCEDURAL ARCHITECTURAL CANVAS TEXTURES ---
+  let cachedWoodTexture = null;
+  let cachedPlasterTexture = null;
+  let cachedFabricTexture = null;
+  let cachedShadowTexture = null;
+  let cachedPedestalTexture = null;
+
+  function getWoodPlankTexture() {
+    if (cachedWoodTexture) return cachedWoodTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 1024;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    // Japanese White Oak / Hinoki base
+    ctx.fillStyle = '#c5b6a3';
+    ctx.fillRect(0, 0, 1024, 1024);
+
+    const planks = 8;
+    const ph = 1024 / planks;
+    const shades = ['#c8baa8', '#c0b19d', '#baa993', '#c6b8a5', '#beb09b', '#c3b4a0', '#b8a791', '#c7b9a6'];
+
+    for (let i = 0; i < planks; i++) {
+      const y = i * ph;
+      ctx.fillStyle = shades[i % shades.length];
+      ctx.fillRect(0, y, 1024, ph);
+
+      // Natural wood grain filaments
+      ctx.fillStyle = 'rgba(60, 45, 30, 0.035)';
+      for (let g = 0; g < 35; g++) {
+        const gy = y + Math.random() * ph;
+        ctx.fillRect(0, gy, 1024, 0.75 + Math.random() * 1.5);
+      }
+
+      // Plank bevel seam: dark groove + top highlight
+      ctx.fillStyle = 'rgba(35, 25, 18, 0.5)';
+      ctx.fillRect(0, y, 1024, 2.5);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(0, y + 2.5, 1024, 1);
+    }
+
+    // Staggered vertical plank ends
+    ctx.fillStyle = 'rgba(35, 25, 18, 0.5)';
+    const staggers = [320, 780, 210, 640, 480, 890, 160, 570];
+    for (let i = 0; i < planks; i++) {
+      ctx.fillRect(staggers[i], i * ph, 2, ph);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    cachedWoodTexture = tex;
+    return tex;
+  }
+
+  function getPlasterTexture() {
+    if (cachedPlasterTexture) return cachedPlasterTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 512, 512);
+
+    const imgData = ctx.getImageData(0, 0, 512, 512);
+    const d = imgData.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const noise = (Math.random() - 0.5) * 40;
+      const v = Math.min(255, Math.max(0, 128 + noise));
+      d[i] = v;
+      d[i + 1] = v;
+      d[i + 2] = v;
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 4);
+    cachedPlasterTexture = tex;
+    return tex;
+  }
+
+  function getFabricTexture() {
+    if (cachedFabricTexture) return cachedFabricTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    for (let x = 0; x < 256; x += 4) {
+      ctx.fillRect(x, 0, 2, 256);
+    }
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
+    for (let y = 0; y < 256; y += 4) {
+      ctx.fillRect(0, y, 256, 2);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(16, 16);
+    cachedFabricTexture = tex;
+    return tex;
+  }
+
+  function getContactShadowTexture() {
+    if (cachedShadowTexture) return cachedShadowTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const grad = ctx.createRadialGradient(256, 256, 0, 256, 256, 250);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+    grad.addColorStop(0.3, 'rgba(0, 0, 0, 0.45)');
+    grad.addColorStop(0.65, 'rgba(0, 0, 0, 0.14)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 512, 512);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    cachedShadowTexture = tex;
+    return tex;
+  }
+
+  function getPedestalMarbleTexture() {
+    if (cachedPedestalTexture) return cachedPedestalTexture;
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#17181c';
+    ctx.fillRect(0, 0, 512, 512);
+
+    for (let i = 0; i < 280; i++) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      const r = 0.5 + Math.random() * 1.8;
+      ctx.fillStyle = Math.random() > 0.4 ? 'rgba(255, 255, 255, 0.08)' : 'rgba(212, 175, 55, 0.09)';
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    cachedPedestalTexture = tex;
+    return tex;
+  }
+
   function init3DScene(container, combo, mode) {
     if (!container) return;
     if (typeof THREE === 'undefined') {
@@ -649,7 +834,7 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.1;
 
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
@@ -660,6 +845,8 @@
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.05;
+      controls.autoRotate = current3DAutoRotate;
+      controls.autoRotateSpeed = 1.0;
       controls.maxPolarAngle = Math.PI / 2 - 0.02;
       controls.minDistance = 1.8;
       controls.maxDistance = 16.0;
@@ -707,211 +894,364 @@
   }
 
   function buildInterior3DScene(scene, camera, controls, c0, c1, c2, c3) {
+    scene.background = new THREE.Color(0x131316);
+
     const lightKey = roomLighting || 'warm';
-    let ambientCol = 0xfff0de, ambientInt = 0.7;
-    let sunCol = 0xffe6c2, sunInt = 0.9;
-    let lampCol = 0xffdf9e, lampInt = 2.4;
+    let skyCol = 0xfff3e2, gndCol = 0x3d332a, ambInt = 0.65;
+    let sunCol = 0xffe9cc, sunInt = 1.0;
+    let lampCol = 0xffdfa0, lampInt = 2.4;
 
     if (lightKey === 'daylight') {
-      ambientCol = 0xf0f6ff; ambientInt = 0.85;
-      sunCol = 0xffffff; sunInt = 1.1;
-      lampCol = 0xffffff; lampInt = 1.4;
+      skyCol = 0xf2f7ff; gndCol = 0x30353c; ambInt = 0.85;
+      sunCol = 0xffffff; sunInt = 1.15;
+      lampCol = 0xffffff; lampInt = 1.3;
     } else if (lightKey === 'golden') {
-      ambientCol = 0xffe2c4; ambientInt = 0.65;
-      sunCol = 0xffaa5e; sunInt = 1.4;
-      lampCol = 0xffc278; lampInt = 2.6;
+      skyCol = 0xffe2c4; gndCol = 0x402b1c; ambInt = 0.65;
+      sunCol = 0xffaa5e; sunInt = 1.45;
+      lampCol = 0xffc278; lampInt = 2.8;
     } else if (lightKey === 'sumi') {
-      ambientCol = 0x222634; ambientInt = 0.35;
-      sunCol = 0x3e4a60; sunInt = 0.3;
-      lampCol = 0xff9933; lampInt = 3.4;
+      skyCol = 0x222634; gndCol = 0x14161f; ambInt = 0.35;
+      sunCol = 0x3e4a60; sunInt = 0.28;
+      lampCol = 0xff9933; lampInt = 3.6;
     }
 
-    const ambient = new THREE.AmbientLight(ambientCol, ambientInt);
-    scene.add(ambient);
+    const hemiLight = new THREE.HemisphereLight(skyCol, gndCol, ambInt);
+    scene.add(hemiLight);
 
     const sun = new THREE.DirectionalLight(sunCol, sunInt);
-    sun.position.set(6, 9, 7);
+    sun.position.set(7, 9, 6);
     sun.castShadow = true;
-    sun.shadow.mapSize.width = 1024;
-    sun.shadow.mapSize.height = 1024;
-    sun.shadow.bias = -0.001;
+    sun.shadow.mapSize.width = 2048;
+    sun.shadow.mapSize.height = 2048;
+    sun.shadow.camera.near = 0.5;
+    sun.shadow.camera.far = 28;
+    sun.shadow.camera.left = -8;
+    sun.shadow.camera.right = 8;
+    sun.shadow.camera.top = 8;
+    sun.shadow.camera.bottom = -8;
+    sun.shadow.bias = -0.0008;
     scene.add(sun);
 
-    // Floor
-    const floorGeo = new THREE.PlaneGeometry(14, 14);
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0xd2c7b8, roughness: 0.7, metalness: 0.05 });
+    // Floor with procedural wood grain planks
+    const woodTex = getWoodPlankTexture();
+    const floorGeo = new THREE.PlaneGeometry(16, 16);
+    const floorMat = new THREE.MeshStandardMaterial({
+      map: woodTex,
+      roughness: 0.52,
+      metalness: 0.03
+    });
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     scene.add(floor);
 
-    // Rug
-    const rugGeo = new THREE.PlaneGeometry(6.4, 4.4);
-    const rugMat = new THREE.MeshStandardMaterial({ color: 0xebe6dd, roughness: 0.92 });
+    // Ground Contact Shadows
+    const shadowTex = getContactShadowTexture();
+    const shadowMat = new THREE.MeshBasicMaterial({
+      map: shadowTex,
+      transparent: true,
+      opacity: 0.6,
+      depthWrite: false
+    });
+
+    const sofaShadow = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.8), shadowMat);
+    sofaShadow.rotation.x = -Math.PI / 2;
+    sofaShadow.position.set(0, 0.008, 0.05);
+    scene.add(sofaShadow);
+
+    const tableShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), shadowMat);
+    tableShadow.rotation.x = -Math.PI / 2;
+    tableShadow.position.set(0, 0.008, 1.45);
+    scene.add(tableShadow);
+
+    const chairShadow = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.0), shadowMat);
+    chairShadow.rotation.x = -Math.PI / 2;
+    chairShadow.position.set(2.9, 0.008, 1.4);
+    scene.add(chairShadow);
+
+    // Woven Wool Area Rug
+    const fabricTex = getFabricTexture();
+    const rugGeo = new THREE.PlaneGeometry(6.6, 4.5);
+    const rugMat = new THREE.MeshStandardMaterial({
+      color: 0xeee9df,
+      bumpMap: fabricTex,
+      bumpScale: 0.015,
+      roughness: 0.94
+    });
     const rug = new THREE.Mesh(rugGeo, rugMat);
     rug.rotation.x = -Math.PI / 2;
-    rug.position.set(0, 0.015, 0.6);
+    rug.position.set(0, 0.018, 0.6);
     rug.receiveShadow = true;
     scene.add(rug);
 
-    // 60% Wall
-    const wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c0.hex), roughness: 0.88, metalness: 0.02 });
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(11, 5.4, 0.2), wallMat);
-    backWall.position.set(0, 2.7, -2.4);
+    // 60% Wall Envelope with Limewash / Washi Paper Bump
+    const plasterTex = getPlasterTexture();
+    const wallMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c0.hex),
+      bumpMap: plasterTex,
+      bumpScale: 0.018,
+      roughness: 0.88,
+      metalness: 0.01
+    });
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(11.2, 5.6, 0.2), wallMat);
+    backWall.position.set(0, 2.8, -2.4);
     backWall.receiveShadow = true;
     scene.add(backWall);
 
-    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.4, 7.6), wallMat);
-    leftWall.position.set(-5.5, 2.7, 1.3);
+    const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.6, 7.8), wallMat);
+    leftWall.position.set(-5.6, 2.8, 1.4);
     leftWall.receiveShadow = true;
     scene.add(leftWall);
 
-    // Art Frame
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x1f1d1a, roughness: 0.5 });
-    const artFrame = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 0.06), frameMat);
-    artFrame.position.set(0, 3.4, -2.28);
+    // Architectural Skirting Trim (Baseboard)
+    const baseboardMat = new THREE.MeshStandardMaterial({ color: 0x1e1d1b, roughness: 0.45 });
+    const backTrim = new THREE.Mesh(new THREE.BoxGeometry(11.2, 0.16, 0.05), baseboardMat);
+    backTrim.position.set(0, 0.08, -2.28);
+    scene.add(backTrim);
+
+    const leftTrim = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 7.8), baseboardMat);
+    leftTrim.position.set(-5.48, 0.08, 1.4);
+    scene.add(leftTrim);
+
+    // Floor-to-Ceiling Architectural Corner Window Frame on Left Wall
+    const windowFrameMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.4 });
+    const winGroup = new THREE.Group();
+    winGroup.position.set(-5.45, 2.7, 1.5);
+
+    const winBorder = new THREE.Mesh(new THREE.BoxGeometry(0.06, 4.4, 3.8), windowFrameMat);
+    winGroup.add(winBorder);
+    const winVert = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.36, 0.08), windowFrameMat);
+    winGroup.add(winVert);
+    const winHoriz = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 3.76), windowFrameMat);
+    winGroup.add(winHoriz);
+
+    // Glass pane with soft reflection
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0x9cb5c5,
+      roughness: 0.08,
+      metalness: 0.8,
+      transparent: true,
+      opacity: 0.28
+    });
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(0.02, 4.3, 3.7), glassMat);
+    winGroup.add(glass);
+    scene.add(winGroup);
+
+    // Serene Outside Mist Backdrop Plane
+    const backdropGeo = new THREE.PlaneGeometry(8, 6);
+    const backdropMat = new THREE.MeshBasicMaterial({ color: 0xc8d5db });
+    const backdrop = new THREE.Mesh(backdropGeo, backdropMat);
+    backdrop.rotation.y = Math.PI / 2;
+    backdrop.position.set(-6.2, 2.7, 1.5);
+    scene.add(backdrop);
+
+    // Framed Museum Art Triptych
+    const artFrameMat = new THREE.MeshStandardMaterial({ color: 0x1c1a17, roughness: 0.4 });
+    const artFrame = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.0, 0.08), artFrameMat);
+    artFrame.position.set(0, 3.3, -2.26);
     scene.add(artFrame);
 
+    const matting = new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.8, 0.04), new THREE.MeshBasicMaterial({ color: 0xf8f7f4 }));
+    matting.position.set(0, 3.3, -2.22);
+    scene.add(matting);
+
     const artGroup = new THREE.Group();
-    artGroup.position.set(0, 3.4, -2.24);
-    const artP1 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(c0.hex) }));
-    artP1.position.set(-0.85, 0, 0);
-    artGroup.add(artP1);
-    const artP2 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(c1.hex) }));
-    artP2.position.set(0, 0, 0);
-    artGroup.add(artP2);
-    const artP3 = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.6), new THREE.MeshBasicMaterial({ color: new THREE.Color(c2.hex) }));
-    artP3.position.set(0.85, 0, 0);
-    artGroup.add(artP3);
+    artGroup.position.set(0, 3.3, -2.18);
+    const pW = 0.75, pH = 1.4;
+    const art1 = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH), new THREE.MeshBasicMaterial({ color: new THREE.Color(c0.hex) }));
+    art1.position.set(-0.85, 0, 0);
+    artGroup.add(art1);
+
+    const art2 = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH), new THREE.MeshBasicMaterial({ color: new THREE.Color(c1.hex) }));
+    art2.position.set(0, 0, 0);
+    artGroup.add(art2);
+
+    const art3 = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH), new THREE.MeshBasicMaterial({ color: new THREE.Color(c2.hex) }));
+    art3.position.set(0.85, 0, 0);
+    artGroup.add(art3);
     scene.add(artGroup);
 
-    // 30% Sofa
+    // 30% Japandi Modular Low-Profile Sofa
     const sofaGroup = new THREE.Group();
-    const sofaMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c1.hex), roughness: 0.72 });
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0x2b231d, roughness: 0.6 });
+    const sofaMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c1.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.015,
+      roughness: 0.72
+    });
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x241d18, roughness: 0.55 });
 
-    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.38, 1.9), sofaMat);
-    sofaBase.position.set(0, 0.32, 0);
+    const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.22, 1.95), woodMat);
+    sofaBase.position.set(0, 0.16, 0);
     sofaBase.castShadow = true;
     sofaBase.receiveShadow = true;
     sofaGroup.add(sofaBase);
 
     for (let i = -1; i <= 1; i++) {
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.32, 1.68), sofaMat);
-      seat.position.set(i * 1.4, 0.62, 0.08);
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.36, 1.76), sofaMat);
+      seat.position.set(i * 1.42, 0.44, 0.06);
       seat.castShadow = true;
       seat.receiveShadow = true;
       sofaGroup.add(seat);
     }
 
-    const backrest = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.1, 0.45), sofaMat);
-    backrest.position.set(0, 1.18, -0.68);
+    const backrest = new THREE.Mesh(new THREE.BoxGeometry(4.46, 0.88, 0.44), sofaMat);
+    backrest.position.set(0, 0.94, -0.68);
     backrest.castShadow = true;
     backrest.receiveShadow = true;
     sofaGroup.add(backrest);
 
-    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.8, 1.9), sofaMat);
-    armL.position.set(-2.19, 0.82, 0);
+    const armL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.64, 1.95), sofaMat);
+    armL.position.set(-2.24, 0.58, 0);
     armL.castShadow = true;
     armL.receiveShadow = true;
     sofaGroup.add(armL);
 
-    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.8, 1.9), sofaMat);
-    armR.position.set(2.19, 0.82, 0);
+    const armR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.64, 1.95), sofaMat);
+    armR.position.set(2.24, 0.58, 0);
     armR.castShadow = true;
     armR.receiveShadow = true;
     sofaGroup.add(armR);
 
-    [[-2.0, -0.8], [2.0, -0.8], [-2.0, 0.8], [2.0, 0.8]].forEach(([x, z]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.28, 16), woodMat);
-      leg.position.set(x, 0.14, z);
+    [[-2.05, -0.85], [2.05, -0.85], [-2.05, 0.85], [2.05, 0.85]].forEach(([x, z]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.03, 0.12, 16), woodMat);
+      leg.position.set(x, 0.06, z);
       leg.castShadow = true;
       sofaGroup.add(leg);
     });
 
-    // 10% Throw Pillows
-    const pillowMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c2.hex), roughness: 0.62 });
-    const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.22), pillowMat);
-    p1.position.set(-1.42, 0.9, -0.32);
+    // 10% Accent Throw Pillows
+    const pillowMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c2.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.016,
+      roughness: 0.64
+    });
+    const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.24), pillowMat);
+    p1.position.set(-1.48, 0.76, -0.32);
     p1.rotation.y = 0.28;
+    p1.rotation.z = 0.05;
     p1.castShadow = true;
     sofaGroup.add(p1);
 
-    const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.22), pillowMat);
-    p2.position.set(1.42, 0.9, -0.32);
-    p2.rotation.y = -0.28;
+    const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.24), pillowMat);
+    p2.position.set(1.48, 0.76, -0.32);
+    p2.rotation.y = -0.32;
+    p2.rotation.z = -0.05;
     p2.castShadow = true;
     sofaGroup.add(p2);
 
     scene.add(sofaGroup);
 
-    // 10% Armchair
+    // 10% Sculptural Accent Lounge Armchair
     const chairGroup = new THREE.Group();
     chairGroup.position.set(2.9, 0, 1.4);
     chairGroup.rotation.y = -0.65;
 
-    const chairMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c2.hex), roughness: 0.68 });
-    const seatCh = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.32, 1.35), chairMat);
-    seatCh.position.set(0, 0.4, 0);
+    const chairMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c2.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.015,
+      roughness: 0.68
+    });
+    const seatCh = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.32, 1.36), chairMat);
+    seatCh.position.set(0, 0.38, 0);
     seatCh.castShadow = true;
     seatCh.receiveShadow = true;
     chairGroup.add(seatCh);
 
-    const backCh = new THREE.Mesh(new THREE.BoxGeometry(1.35, 1.05, 0.28), chairMat);
-    backCh.position.set(0, 1.02, -0.52);
+    const backCh = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.98, 0.26), chairMat);
+    backCh.position.set(0, 0.94, -0.54);
     backCh.castShadow = true;
     chairGroup.add(backCh);
 
-    [[-0.55, -0.5], [0.55, -0.5], [-0.55, 0.5], [0.55, 0.5]].forEach(([x, z]) => {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.025, 0.32, 16), woodMat);
-      leg.position.set(x, 0.16, z);
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.85 });
+    [[-0.56, -0.52], [0.56, -0.52], [-0.56, 0.52], [0.56, 0.52]].forEach(([x, z]) => {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.024, 0.3, 16), woodMat);
+      leg.position.set(x, 0.15, z);
       leg.castShadow = true;
       chairGroup.add(leg);
+
+      const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.024, 0.06, 16), brassMat);
+      cap.position.set(x, 0.03, z);
+      chairGroup.add(cap);
     });
     scene.add(chairGroup);
 
-    // Coffee Table
+    // Honed Dark Stone Coffee Table with Ikebana Vase
     const tableGroup = new THREE.Group();
     tableGroup.position.set(0, 0, 1.45);
-    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 0.08, 32), frameMat);
-    tableTop.position.set(0, 0.46, 0);
+
+    const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x1f2024, roughness: 0.4, metalness: 0.1 });
+    const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.07, 40), darkStoneMat);
+    tableTop.position.set(0, 0.44, 0);
     tableTop.castShadow = true;
     tableTop.receiveShadow = true;
     tableGroup.add(tableTop);
 
-    const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.56, 0.42, 24), frameMat);
-    tableBase.position.set(0, 0.21, 0);
+    const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.58, 0.4, 32), darkStoneMat);
+    tableBase.position.set(0, 0.2, 0);
     tableBase.castShadow = true;
     tableGroup.add(tableBase);
 
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.12, 0.14, 20), wallMat);
-    bowl.position.set(0.18, 0.57, -0.05);
-    bowl.castShadow = true;
-    tableGroup.add(bowl);
+    const vaseMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c0.hex), roughness: 0.45, metalness: 0.1 });
+    const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.36, 24), vaseMat);
+    vase.position.set(0.24, 0.65, -0.1);
+    vase.castShadow = true;
+    tableGroup.add(vase);
+
+    const stemMat = new THREE.MeshStandardMaterial({ color: 0x2b3824, roughness: 0.7 });
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.45, 12), stemMat);
+    stem.position.set(0.24, 0.95, -0.1);
+    stem.rotation.z = 0.2;
+    stem.castShadow = true;
+    tableGroup.add(stem);
+
+    const leafMat = new THREE.MeshStandardMaterial({ color: 0x3d5432, roughness: 0.6 });
+    const leaf1 = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 12), leafMat);
+    leaf1.scale.set(1.4, 0.5, 0.8);
+    leaf1.position.set(0.32, 1.12, -0.1);
+    tableGroup.add(leaf1);
+
+    const bookMat = new THREE.MeshStandardMaterial({ color: 0xf5f3ee, roughness: 0.8 });
+    const book = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.02, 0.48), bookMat);
+    book.position.set(-0.28, 0.48, 0.05);
+    book.rotation.y = 0.35;
+    book.castShadow = true;
+    tableGroup.add(book);
+
     scene.add(tableGroup);
 
-    // Arc Floor Lamp
+    // Designer Curved Arc Floor Lamp
     const lampGroup = new THREE.Group();
-    lampGroup.position.set(-3.3, 0, -0.9);
+    lampGroup.position.set(-3.4, 0, -0.85);
 
-    const baseLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.08, 24), frameMat);
+    const lampBaseMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.35 });
+    const baseLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 32), lampBaseMat);
     baseLamp.position.set(0, 0.04, 0);
     baseLamp.castShadow = true;
     lampGroup.add(baseLamp);
 
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.8 });
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 3.4, 16), brassMat);
-    stem.position.set(0, 1.7, 0);
-    stem.castShadow = true;
-    lampGroup.add(stem);
+    const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.2, 16), brassMat);
+    lampStem.position.set(0, 1.6, 0);
+    lampStem.castShadow = true;
+    lampGroup.add(lampStem);
 
-    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.46, 0.38, 24), brassMat);
-    shade.position.set(1.4, 3.1, 0.6);
+    const lampCurve = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.6, 16), brassMat);
+    lampCurve.position.set(0.65, 3.25, 0.28);
+    lampCurve.rotation.z = -Math.PI / 4;
+    lampCurve.rotation.y = Math.PI / 8;
+    lampCurve.castShadow = true;
+    lampGroup.add(lampCurve);
+
+    const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.48, 0.38, 32), brassMat);
+    shade.position.set(1.4, 3.1, 0.58);
     shade.castShadow = true;
     lampGroup.add(shade);
 
     const lampLight = new THREE.PointLight(lampCol, lampInt, 11, 1.5);
-    lampLight.position.set(-1.9, 2.95, -0.3);
+    lampLight.position.set(-2.0, 2.95, -0.27);
     lampLight.castShadow = true;
     lampLight.shadow.bias = -0.001;
     scene.add(lampLight);
@@ -925,132 +1265,240 @@
   }
 
   function buildFashion3DScene(scene, camera, controls, c0, c1, c2, c3) {
-    const ambient = new THREE.AmbientLight(0xffffff, 0.5);
-    scene.add(ambient);
+    scene.background = new THREE.Color(0x131316);
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    keyLight.position.set(3.5, 5.5, 4.5);
+    const ambLight = new THREE.AmbientLight(0xffffff, 0.38);
+    scene.add(ambLight);
+
+    // Studio 3-Point Showroom Lighting
+    const keyLight = new THREE.DirectionalLight(0xfffdfa, 1.25);
+    keyLight.position.set(3.8, 5.8, 4.5);
     keyLight.castShadow = true;
-    keyLight.shadow.mapSize.width = 1024;
-    keyLight.shadow.mapSize.height = 1024;
-    keyLight.shadow.bias = -0.001;
+    keyLight.shadow.mapSize.width = 2048;
+    keyLight.shadow.mapSize.height = 2048;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 20;
+    keyLight.shadow.camera.left = -4;
+    keyLight.shadow.camera.right = 4;
+    keyLight.shadow.camera.top = 4;
+    keyLight.shadow.camera.bottom = -4;
+    keyLight.shadow.bias = -0.0008;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.55);
-    fillLight.position.set(-4, 3.5, 3);
+    const fillLight = new THREE.DirectionalLight(0xdce7f5, 0.65);
+    fillLight.position.set(-4.2, 3.8, 3.2);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffedd5, 0.95);
-    rimLight.position.set(0, 4.5, -4.5);
+    const rimLight = new THREE.DirectionalLight(0xffeed6, 1.2);
+    rimLight.position.set(0, 4.8, -4.8);
     scene.add(rimLight);
 
-    // Pedestal
-    const slateMat = new THREE.MeshStandardMaterial({ color: 0x1b1c21, roughness: 0.6, metalness: 0.1 });
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.8 });
-    const pod = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.75, 0.16, 36), slateMat);
-    pod.position.set(0, 0.08, 0);
+    // Showroom Runway Dais
+    const pedestalTex = getPedestalMarbleTexture();
+    const shadowTex = getContactShadowTexture();
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.85 });
+
+    const groundShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 4.4),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.65, depthWrite: false })
+    );
+    groundShadow.rotation.x = -Math.PI / 2;
+    groundShadow.position.set(0, 0.005, 0);
+    scene.add(groundShadow);
+
+    const podMat = new THREE.MeshStandardMaterial({
+      map: pedestalTex,
+      roughness: 0.45,
+      metalness: 0.08
+    });
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.9, 0.18, 48), podMat);
+    pod.position.set(0, 0.09, 0);
     pod.receiveShadow = true;
     scene.add(pod);
 
-    const rimRing = new THREE.Mesh(new THREE.CylinderGeometry(1.67, 1.67, 0.04, 36), brassMat);
-    rimRing.position.set(0, 0.16, 0);
+    const rimRing = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.82, 0.04, 48), brassMat);
+    rimRing.position.set(0, 0.18, 0);
     scene.add(rimRing);
 
-    const mannequin = new THREE.Group();
+    const topShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.4, 1.4),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.5, depthWrite: false })
+    );
+    topShadow.rotation.x = -Math.PI / 2;
+    topShadow.position.set(0, 0.201, 0);
+    scene.add(topShadow);
 
-    // Head
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xe6e3dc, roughness: 0.55 });
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 24), headMat);
-    head.scale.set(1, 1.28, 1);
-    head.position.set(0, 3.44, 0);
+    // Sculpted Atelier Mannequin
+    const mannequin = new THREE.Group();
+    const fabricTex = getFabricTexture();
+
+    const headMat = new THREE.MeshStandardMaterial({ color: 0xf0ece6, roughness: 0.45, metalness: 0.05 });
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 32), headMat);
+    head.scale.set(1.0, 1.34, 1.05);
+    head.position.set(0, 3.48, 0);
     head.castShadow = true;
     mannequin.add(head);
 
-    // Neck
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.28, 16), headMat);
-    neck.position.set(0, 3.16, 0);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.32, 24), brassMat);
+    neck.position.set(0, 3.18, 0);
     neck.castShadow = true;
     mannequin.add(neck);
 
-    // 20% Inner Knit
-    const innerMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c1.hex), roughness: 0.82 });
-    const innerTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.33, 1.05, 24), innerMat);
+    // 20% Inner Layer Knitwear
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c1.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.016,
+      roughness: 0.78
+    });
+    const innerTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.31, 1.12, 32), innerMat);
     innerTorso.position.set(0, 2.52, 0);
     innerTorso.castShadow = true;
     innerTorso.receiveShadow = true;
     mannequin.add(innerTorso);
 
     // 10% Trousers
-    const pantMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c2.hex), roughness: 0.66 });
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.22, 16), pantMat);
-    legL.position.set(-0.2, 0.78, 0);
+    const pantMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c2.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.015,
+      roughness: 0.68
+    });
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.25, 20), pantMat);
+    legL.position.set(-0.2, 0.8, 0);
     legL.castShadow = true;
     legL.receiveShadow = true;
     mannequin.add(legL);
 
-    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.22, 16), pantMat);
-    legR.position.set(0.2, 0.78, 0);
+    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.25, 20), pantMat);
+    legR.position.set(0.2, 0.8, 0);
     legR.castShadow = true;
     legR.receiveShadow = true;
     mannequin.add(legR);
 
-    // Shoes
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.28, metalness: 0.15 });
-    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.42), shoeMat);
-    shoeL.position.set(-0.2, 0.13, 0.06);
+    // Leather Derby Shoes
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.25, metalness: 0.15 });
+    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.12, 0.44), shoeMat);
+    shoeL.position.set(-0.2, 0.24, 0.06);
     shoeL.castShadow = true;
     mannequin.add(shoeL);
 
-    const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.12, 0.42), shoeMat);
-    shoeR.position.set(0.2, 0.13, 0.06);
+    const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.12, 0.44), shoeMat);
+    shoeR.position.set(0.2, 0.24, 0.06);
     shoeR.castShadow = true;
     mannequin.add(shoeR);
 
-    // 70% Overcoat
-    const coatMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c0.hex), roughness: 0.74, side: THREE.DoubleSide });
+    // 70% Outerwear Silhouette
+    const coatMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c0.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.016,
+      roughness: 0.74,
+      side: THREE.DoubleSide
+    });
 
-    const shoulders = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.32, 0.44), coatMat);
-    shoulders.position.set(0, 2.92, 0);
-    shoulders.castShadow = true;
-    mannequin.add(shoulders);
+    const sil = fashionSilhouette || 'smart';
 
-    const coatBody = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.62, 1.54, 24, 1, true, 0.45, Math.PI * 2 - 0.9), coatMat);
-    coatBody.position.set(0, 1.88, 0);
-    coatBody.castShadow = true;
-    coatBody.receiveShadow = true;
-    mannequin.add(coatBody);
+    if (sil === 'smart') {
+      // Tailored Single-Breasted Overcoat
+      const shoulders = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.44), coatMat);
+      shoulders.position.set(0, 2.94, 0);
+      shoulders.castShadow = true;
+      mannequin.add(shoulders);
 
-    const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.75, 0.06), coatMat);
-    lapelL.position.set(-0.22, 2.68, 0.2);
-    lapelL.rotation.z = -0.15;
-    lapelL.castShadow = true;
-    mannequin.add(lapelL);
+      const coatBody = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.64, 1.62, 32, 1, true, 0.42, Math.PI * 2 - 0.84), coatMat);
+      coatBody.position.set(0, 1.88, 0);
+      coatBody.castShadow = true;
+      coatBody.receiveShadow = true;
+      mannequin.add(coatBody);
 
-    const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.75, 0.06), coatMat);
-    lapelR.position.set(0.22, 2.68, 0.2);
-    lapelR.rotation.z = 0.15;
-    lapelR.castShadow = true;
-    mannequin.add(lapelR);
+      const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.78, 0.06), coatMat);
+      lapelL.position.set(-0.23, 2.68, 0.22);
+      lapelL.rotation.z = -0.16;
+      lapelL.castShadow = true;
+      mannequin.add(lapelL);
 
-    const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 1.15, 16), coatMat);
-    sleeveL.position.set(-0.55, 2.36, 0);
-    sleeveL.rotation.z = 0.12;
-    sleeveL.castShadow = true;
-    mannequin.add(sleeveL);
+      const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.78, 0.06), coatMat);
+      lapelR.position.set(0.23, 2.68, 0.22);
+      lapelR.rotation.z = 0.16;
+      lapelR.castShadow = true;
+      mannequin.add(lapelR);
 
-    const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 1.15, 16), coatMat);
-    sleeveR.position.set(0.55, 2.36, 0);
-    sleeveR.rotation.z = -0.12;
-    sleeveR.castShadow = true;
-    mannequin.add(sleeveR);
+      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.18, 16), coatMat);
+      sleeveL.position.set(-0.58, 2.36, 0);
+      sleeveL.rotation.z = 0.12;
+      sleeveL.castShadow = true;
+      mannequin.add(sleeveL);
 
+      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.18, 16), coatMat);
+      sleeveR.position.set(0.58, 2.36, 0);
+      sleeveR.rotation.z = -0.12;
+      sleeveR.castShadow = true;
+      mannequin.add(sleeveR);
+
+    } else if (sil === 'streetwear') {
+      // Boxy Chore Jacket
+      const jacketBody = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 0.54), coatMat);
+      jacketBody.position.set(0, 2.45, 0);
+      jacketBody.castShadow = true;
+      jacketBody.receiveShadow = true;
+      mannequin.add(jacketBody);
+
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.48), coatMat);
+      collar.position.set(0, 3.02, 0);
+      collar.castShadow = true;
+      mannequin.add(collar);
+
+      const pL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.04), coatMat);
+      pL.position.set(-0.25, 2.45, 0.29);
+      mannequin.add(pL);
+      const pR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.04), coatMat);
+      pR.position.set(0.25, 2.45, 0.29);
+      mannequin.add(pR);
+
+      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 1.12, 16), coatMat);
+      sleeveL.position.set(-0.62, 2.34, 0);
+      sleeveL.rotation.z = 0.14;
+      sleeveL.castShadow = true;
+      mannequin.add(sleeveL);
+
+      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 1.12, 16), coatMat);
+      sleeveR.position.set(0.62, 2.34, 0);
+      sleeveR.rotation.z = -0.14;
+      sleeveR.castShadow = true;
+      mannequin.add(sleeveR);
+
+    } else {
+      // Modern Japanese Haori / Kimono
+      const robeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 1.7, 32, 1, true, 0.35, Math.PI * 2 - 0.7), coatMat);
+      robeBody.position.set(0, 1.84, 0);
+      robeBody.castShadow = true;
+      robeBody.receiveShadow = true;
+      mannequin.add(robeBody);
+
+      const neckband = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.5, 0.06), coatMat);
+      neckband.position.set(0, 2.3, 0.24);
+      mannequin.add(neckband);
+
+      const haoriSleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.72), coatMat);
+      haoriSleeveL.position.set(-0.68, 2.32, 0);
+      haoriSleeveL.castShadow = true;
+      mannequin.add(haoriSleeveL);
+
+      const haoriSleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.72), coatMat);
+      haoriSleeveR.position.set(0.68, 2.32, 0);
+      haoriSleeveR.castShadow = true;
+      mannequin.add(haoriSleeveR);
+    }
+
+    // Structured Leather Folio / Tote Bag
     const bagGroup = new THREE.Group();
-    bagGroup.position.set(0.72, 1.52, 0.08);
-    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.48), pantMat);
+    bagGroup.position.set(0.74, 1.55, 0.08);
+    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.5), pantMat);
     bagBody.castShadow = true;
     bagGroup.add(bagBody);
     const handle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 12, 24), brassMat);
-    handle.position.set(0, 0.32, 0);
+    handle.position.set(0, 0.33, 0);
     bagGroup.add(handle);
     mannequin.add(bagGroup);
 
@@ -1095,6 +1543,25 @@
       }
     }
     current3DControls.update();
+    playSound('tick');
+  }
+
+  function toggle3DAutoRotate() {
+    current3DAutoRotate = !current3DAutoRotate;
+    if (current3DControls) {
+      current3DControls.autoRotate = current3DAutoRotate;
+      current3DControls.autoRotateSpeed = 1.0;
+    }
+    const btns = document.querySelectorAll('.btn-3d-autorotate');
+    btns.forEach(btn => {
+      if (current3DAutoRotate) {
+        btn.classList.add('bg-[var(--wada-vermilion)]', 'text-white');
+        btn.classList.remove('bg-black/75', 'bg-black/80', 'text-white/90');
+      } else {
+        btn.classList.remove('bg-[var(--wada-vermilion)]', 'text-white');
+        btn.classList.add('bg-black/80', 'text-white/90');
+      }
+    });
     playSound('tick');
   }
 
@@ -1589,11 +2056,13 @@
               <!-- 3D vs 2D Mode Switcher & Controls -->
               <div class="flex items-center gap-2 flex-wrap">
                 <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-xs">
-                  <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('3d')">
-                    🧊 3D WebGL Model
+                  <button class="px-2.5 py-1 rounded font-semibold transition-all flex items-center gap-1.5 ${realWorld3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('3d')">
+                    ${ICONS.cube3d}
+                    <span>3D Model</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('2d')">
-                    📐 2D Blueprint
+                  <button class="px-2.5 py-1 rounded font-semibold transition-all flex items-center gap-1.5 ${realWorld3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('2d')">
+                    ${ICONS.blueprint2d}
+                    <span>2D Blueprint</span>
                   </button>
                 </div>
 
@@ -1608,12 +2077,12 @@
             <div class="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
               <span class="text-[var(--wada-text-subtle)] uppercase font-semibold text-[10px] whitespace-nowrap">Lighting:</span>
               ${[
-        ['warm', '🌅 Warm Evening 2700K'],
-        ['daylight', '☀️ Studio Daylight 5000K'],
-        ['golden', '🌇 Golden Hour 3200K'],
-        ['sumi', '🌙 Sumi Midnight 2200K']
+        ['warm', `${ICONS.sunWarm} <span>Warm Evening 2700K</span>`],
+        ['daylight', `${ICONS.sunDay} <span>Studio Daylight 5000K</span>`],
+        ['golden', `${ICONS.sunsetGolden} <span>Golden Hour 3200K</span>`],
+        ['sumi', `${ICONS.moonSumi} <span>Sumi Midnight 2200K</span>`]
       ].map(([key, label]) => `
-                <button class="px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap transition-all ${roomLighting === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${key}')">
+                <button class="px-2.5 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${roomLighting === key ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${key}')">
                   ${label}
                 </button>
               `).join('')}
@@ -1624,8 +2093,9 @@
               <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
                 <div id="interior-3d-lab-stage" class="w-full h-full flex-1"></div>
                 <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">🖱️ Orbit 360° • Pinch / Zoom</span>
+                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span></span>
                   <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                    <button class="btn-3d-autorotate px-2.5 py-1 rounded text-[10px] font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/75 text-white/90 hover:bg-black/90'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
                     <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('perspective')">Perspective</button>
                     <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('front')">Front</button>
                     <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('top')">Top-Down</button>
@@ -1949,21 +2419,23 @@
               <!-- 3D vs 2D & Silhouette Selector -->
               <div class="flex items-center gap-2 flex-wrap">
                 <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] text-xs">
-                  <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('3d')">
-                    🧊 3D WebGL Mannequin
+                  <button class="px-2.5 py-1 rounded font-semibold transition-all flex items-center gap-1.5 ${realWorld3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('3d')">
+                    ${ICONS.cube3d}
+                    <span>3D Mannequin</span>
                   </button>
-                  <button class="px-2.5 py-1 rounded font-semibold transition-all ${realWorld3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('2d')">
-                    📐 2D Runway
+                  <button class="px-2.5 py-1 rounded font-semibold transition-all flex items-center gap-1.5 ${realWorld3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setRealWorld3DMode('2d')">
+                    ${ICONS.blueprint2d}
+                    <span>2D Runway</span>
                   </button>
                 </div>
 
                 <div class="flex items-center gap-1.5 p-1 bg-[var(--wada-surface-subtle)] rounded-lg border border-[var(--wada-border)] text-xs">
                   ${[
-          ['smart', 'Tailored Smart Casual'],
-          ['streetwear', 'Workwear / Street'],
-          ['robe', 'Modern Haori / Kimono']
+          ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
+          ['streetwear', `${ICONS.silhouette} <span>Workwear</span>`],
+          ['robe', `${ICONS.silhouette} <span>Haori / Kimono</span>`]
         ].map(([key, label]) => `
-                    <button class="px-2.5 py-1 rounded-md font-semibold transition-all ${fashionSilhouette === key ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${key}')">
+                    <button class="px-2.5 py-1 rounded-md font-semibold transition-all flex items-center gap-1 ${fashionSilhouette === key ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${key}')">
                       ${label}
                     </button>
                   `).join('')}
@@ -1976,8 +2448,9 @@
               <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
                 <div id="fashion-3d-lab-stage" class="w-full h-full flex-1"></div>
                 <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">🖱️ Orbit 360° • Pinch / Zoom</span>
+                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span></span>
                   <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                    <button class="btn-3d-autorotate px-2.5 py-1 rounded text-[10px] font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/75 text-white/90 hover:bg-black/90'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
                     <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('full')">Full Body</button>
                     <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('angle')">Front Runway</button>
                     <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('side')">Profile</button>
@@ -2413,7 +2886,7 @@
               </div>
               <div class="flex justify-between items-center mb-1">
                 <h4 class="font-bold text-sm truncate">Showa Harmonization Audio</h4>
-                <button class="text-xs" style="color: ${primary.hex};">❤️</button>
+                <button class="text-xs flex items-center" style="color: ${primary.hex};">${ICONS.heart(true)}</button>
               </div>
               <p class="text-xs mb-4" style="color: ${surfaceMuted};">Sanzo Wada Collection (1930s)</p>
               <div class="w-full h-1.5 rounded-full mb-4 overflow-hidden" style="background: rgba(0,0,0,0.08);">
@@ -2422,9 +2895,9 @@
               <div class="flex justify-between items-center text-xs font-mono-code" style="color: ${surfaceMuted};">
                 <span>02:18</span>
                 <div class="flex gap-4 items-center">
-                  <button class="hover:opacity-80">⏮</button>
-                  <button class="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md" style="background-color: ${primary.hex};">▶</button>
-                  <button class="hover:opacity-80">⏭</button>
+                  <button class="hover:opacity-80 flex items-center" title="Previous">${ICONS.mediaPrev}</button>
+                  <button class="w-8 h-8 rounded-full flex items-center justify-center text-white shadow-md" style="background-color: ${primary.hex};" title="Play">${ICONS.mediaPlay}</button>
+                  <button class="hover:opacity-80 flex items-center" title="Next">${ICONS.mediaNext}</button>
                 </div>
                 <span>03:45</span>
               </div>
@@ -2659,12 +3132,12 @@
                       <td class="p-3.5 font-mono-code font-bold text-[var(--wada-text)] text-sm">${ct.ratio}:1</td>
                       <td class="p-3.5">
                         <span class="px-2 py-0.5 rounded text-[11px] font-bold ${ct.wcag_aa ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'}">
-                          ${ct.wcag_aa ? '✓ PASS' : '✕ FAIL'}
+                          ${ct.wcag_aa ? `<span class="inline-flex items-center gap-1">${ICONS.check} PASS</span>` : `<span class="inline-flex items-center gap-1">${ICONS.close} FAIL</span>`}
                         </span>
                       </td>
                       <td class="p-3.5">
                         <span class="px-2 py-0.5 rounded text-[11px] font-bold ${ct.wcag_aaa ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'}">
-                          ${ct.wcag_aaa ? '✓ PASS' : '✕ FAIL'}
+                          ${ct.wcag_aaa ? `<span class="inline-flex items-center gap-1">${ICONS.check} PASS</span>` : `<span class="inline-flex items-center gap-1">${ICONS.close} FAIL</span>`}
                         </span>
                       </td>
                       <td class="p-3.5">
@@ -2997,11 +3470,13 @@
       </button>
 
       <button class="btn-wada-secondary text-xs py-1 px-2.5 hidden sm:inline-flex items-center gap-1" onclick="window.openQuickInspector(${combo.id}, 'interior')">
-        <span>🏡 Room</span>
+        ${ICONS.interiorRoom}
+        <span>Room</span>
       </button>
 
       <button class="btn-wada-secondary text-xs py-1 px-2.5 hidden sm:inline-flex items-center gap-1" onclick="window.openQuickInspector(${combo.id}, 'fashion')">
-        <span>👗 Outfit</span>
+        ${ICONS.fashionOutfit}
+        <span>Outfit</span>
       </button>
 
       <button class="btn-wada-icon w-7 h-7" onclick="window.navQuickInspectorPalette(1)" title="Next Palette (Right Arrow)">
@@ -3040,10 +3515,12 @@
             <!-- 3D vs 2D Mode Switcher -->
             <div class="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--wada-surface)] border border-[var(--wada-border)] text-xs">
               <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
-                <span>🧊 3D WebGL Model</span>
+                ${ICONS.cube3d}
+                <span>3D Spatial Model</span>
               </button>
               <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
-                <span>📐 2D Blueprint</span>
+                ${ICONS.blueprint2d}
+                <span>2D Blueprint</span>
               </button>
             </div>
 
@@ -3051,12 +3528,12 @@
             <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
               <span class="text-[10px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden sm:inline">Lighting:</span>
               ${[
-                ['warm', '🌅 Warm 2700K'],
-                ['daylight', '☀️ Daylight 5000K'],
-                ['golden', '🌇 Golden 3200K'],
-                ['sumi', '🌙 Sumi 2200K']
+                ['warm', `${ICONS.sunWarm} <span>Warm 2700K</span>`],
+                ['daylight', `${ICONS.sunDay} <span>Daylight 5000K</span>`],
+                ['golden', `${ICONS.sunsetGolden} <span>Golden 3200K</span>`],
+                ['sumi', `${ICONS.moonSumi} <span>Sumi 2200K</span>`]
               ].map(([k, lbl]) => `
-                <button class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all whitespace-nowrap ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                <button class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all whitespace-nowrap flex items-center gap-1.5 ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
               `).join('')}
             </div>
 
@@ -3073,10 +3550,11 @@
               <div id="quick-inspector-3d-stage" class="w-full h-full flex-1"></div>
               
               <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                <span class="text-[11px] font-mono-code px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">
-                  🖱️ Orbit 360° • Pinch / Zoom
+                <span class="text-[11px] font-mono-code px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">
+                  ${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span>
                 </span>
                 <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-md text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/80 text-white/90 hover:bg-black/95'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
                   <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('perspective')">Perspective 45°</button>
                   <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('front')">Front View</button>
                   <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('top')">Top-Down</button>
@@ -3147,10 +3625,12 @@
             <!-- 3D vs 2D Mode Switcher -->
             <div class="flex items-center gap-1 p-0.5 rounded-xl bg-[var(--wada-surface)] border border-[var(--wada-border)] text-xs">
               <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
-                <span>🧊 3D WebGL Mannequin</span>
+                ${ICONS.cube3d}
+                <span>3D Mannequin</span>
               </button>
               <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
-                <span>📐 2D Runway</span>
+                ${ICONS.blueprint2d}
+                <span>2D Runway</span>
               </button>
             </div>
 
@@ -3158,11 +3638,11 @@
             <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar">
               <span class="text-[10px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden sm:inline">Silhouette:</span>
               ${[
-                ['smart', 'Tailored Smart Casual'],
-                ['streetwear', 'Workwear / Street'],
-                ['robe', 'Modern Haori / Kimono']
+                ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
+                ['streetwear', `${ICONS.silhouette} <span>Workwear</span>`],
+                ['robe', `${ICONS.silhouette} <span>Haori / Kimono</span>`]
               ].map(([k, lbl]) => `
-                <button class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all whitespace-nowrap ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                <button class="px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all whitespace-nowrap flex items-center gap-1.5 ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)]' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
               `).join('')}
             </div>
 
@@ -3179,10 +3659,11 @@
               <div id="quick-inspector-3d-stage-fashion" class="w-full h-full flex-1"></div>
               
               <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                <span class="text-[11px] font-mono-code px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto">
-                  🖱️ Orbit 360° • Pinch / Zoom
+                <span class="text-[11px] font-mono-code px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">
+                  ${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span>
                 </span>
                 <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
+                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-md text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/80 text-white/90 hover:bg-black/95'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
                   <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('full')">Full Body 45°</button>
                   <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('angle')">Front Runway</button>
                   <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('side')">Profile Side</button>
@@ -3263,19 +3744,19 @@
                 <div class="p-3.5 space-y-2 text-xs">
                   <div class="flex justify-between items-center py-1 border-b border-[var(--wada-border)]">
                     <span class="text-[var(--wada-text-muted)]">HEX:</span>
-                    <button class="font-mono-code font-bold text-[var(--wada-text)] hover:underline" onclick="window.copyText('${c.hex}', 'Copied ${c.hex}!')">${c.hex} 📋</button>
+                    <button class="font-mono-code font-bold text-[var(--wada-text)] hover:underline inline-flex items-center gap-1" onclick="window.copyText('${c.hex}', 'Copied ${c.hex}!')"><span>${c.hex}</span> <span class="opacity-60 hover:opacity-100">${ICONS.copy}</span></button>
                   </div>
                   <div class="flex justify-between items-center py-1 border-b border-[var(--wada-border)]">
                     <span class="text-[var(--wada-text-muted)]">RGB:</span>
-                    <button class="font-mono-code text-[var(--wada-text)] hover:underline" onclick="window.copyText('rgb(${c.rgb.join(', ')})', 'Copied RGB!')">rgb(${c.rgb.join(', ')}) 📋</button>
+                    <button class="font-mono-code text-[var(--wada-text)] hover:underline inline-flex items-center gap-1" onclick="window.copyText('rgb(${c.rgb.join(', ')})', 'Copied RGB!')"><span>rgb(${c.rgb.join(', ')})</span> <span class="opacity-60 hover:opacity-100">${ICONS.copy}</span></button>
                   </div>
                   <div class="flex justify-between items-center py-1 border-b border-[var(--wada-border)]">
                     <span class="text-[var(--wada-text-muted)]">CMYK:</span>
-                    <button class="font-mono-code text-[var(--wada-text)] hover:underline" onclick="window.copyText('cmyk(${c.cmyk.join(', ')})', 'Copied CMYK!')">cmyk(${c.cmyk.join(', ')}) 📋</button>
+                    <button class="font-mono-code text-[var(--wada-text)] hover:underline inline-flex items-center gap-1" onclick="window.copyText('cmyk(${c.cmyk.join(', ')})', 'Copied CMYK!')"><span>cmyk(${c.cmyk.join(', ')})</span> <span class="opacity-60 hover:opacity-100">${ICONS.copy}</span></button>
                   </div>
                   <div class="flex justify-between items-center py-1">
                     <span class="text-[var(--wada-text-muted)]">HSL:</span>
-                    <button class="font-mono-code text-[var(--wada-text)] hover:underline" onclick="window.copyText('hsl(${c.hsl.join(', ')})', 'Copied HSL!')">hsl(${c.hsl.join(', ')}) 📋</button>
+                    <button class="font-mono-code text-[var(--wada-text)] hover:underline inline-flex items-center gap-1" onclick="window.copyText('hsl(${c.hsl.join(', ')})', 'Copied HSL!')"><span>hsl(${c.hsl.join(', ')})</span> <span class="opacity-60 hover:opacity-100">${ICONS.copy}</span></button>
                   </div>
                 </div>
               </div>
@@ -3412,19 +3893,24 @@
       <!-- In-Place View Tabs -->
       <div class="px-5 sm:px-6 py-2 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-2 overflow-x-auto no-scrollbar text-xs">
         <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
-          🏡 Interior Room
+          ${ICONS.interiorRoom}
+          <span>Interior Room</span>
         </button>
         <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
-          👗 Fashion Outfit
+          ${ICONS.fashionOutfit}
+          <span>Fashion Outfit</span>
         </button>
         <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
-          🎨 Swatches &amp; Values
+          ${ICONS.swatches}
+          <span>Swatches &amp; Values</span>
         </button>
         <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
-          📱 UI Mockup
+          ${ICONS.uiMockup}
+          <span>UI Mockup</span>
         </button>
         <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
-          ⚡ WCAG Contrast
+          ${ICONS.wcagContrast}
+          <span>WCAG Contrast</span>
         </button>
       </div>
 
@@ -3486,6 +3972,7 @@
   window.set3DCameraAngle = set3DCameraAngle;
   window.setQuickInspector3DMode = setQuickInspector3DMode;
   window.setRealWorld3DMode = setRealWorld3DMode;
+  window.toggle3DAutoRotate = toggle3DAutoRotate;
 
   window.togglePaletteBookmark = function (id) {
     if (bookmarks.has(id)) {
