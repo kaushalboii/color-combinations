@@ -399,9 +399,13 @@
     </main>
 
     <!-- In-Place Quick Inspector Modal (Explore Right Where You Are) -->
-    <div id="quick-inspector-modal" class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/75 backdrop-blur-md hidden transition-opacity duration-200" role="dialog" aria-modal="true" aria-labelledby="quick-inspector-title">
-        <div id="quick-inspector-backdrop" class="absolute inset-0 cursor-pointer" onclick="window.closeQuickInspector()"></div>
-        <div id="quick-inspector-card" class="relative z-10 w-full max-w-5xl max-h-[96vh] sm:max-h-[92vh] bg-[var(--wada-surface)] border border-[var(--wada-border)] rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto flex flex-col transition-all">
+    <div id="quick-inspector-modal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-black/75 backdrop-blur-md hidden transition-opacity duration-200"
+        role="dialog" aria-modal="true" aria-labelledby="quick-inspector-title">
+        <div id="quick-inspector-backdrop" class="absolute inset-0 cursor-pointer"
+            onclick="window.closeQuickInspector()"></div>
+        <div id="quick-inspector-card"
+            class="relative z-10 w-full max-w-5xl max-h-[96vh] sm:max-h-[92vh] bg-[var(--wada-surface)] border border-[var(--wada-border)] rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto flex flex-col transition-all">
             <!-- Populated via assets/app.js renderQuickInspector() -->
         </div>
     </div>

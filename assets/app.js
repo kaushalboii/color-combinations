@@ -304,10 +304,15 @@
     const barsHtml = combo.colors.map((c, i) => {
       const val = formatColor(c, activeColorFormat);
       return `
-        <div class="hero-palette-bar flex-1 h-32 sm:h-40 flex flex-col justify-end p-4 cursor-pointer group" style="background-color: ${c.hex};" data-copy-val="${val}" title="Click to copy ${val}">
-          <div class="bg-black/80 backdrop-blur-md text-white p-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity">
-            <div class="font-bold text-xs truncate">${c.name}</div>
-            <div class="font-mono-code text-[11px] text-zinc-300 mt-0.5">${val}</div>
+        <div class="hero-palette-bar flex-1 h-32 sm:h-40 flex flex-col justify-end p-4 cursor-pointer group" style="background-color: ${c.hex};" onclick="window.openQuickInspector(${combo.id})" title="Click to open 3D Spatial Model & Fashion • ${c.name} (${val})">
+          <div class="bg-black/85 backdrop-blur-md text-white p-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-between shadow-lg">
+            <div class="min-w-0 pr-2">
+              <div class="font-bold text-xs truncate">${c.name}</div>
+              <div class="font-mono-code text-[11px] text-zinc-300 mt-0.5">${val}</div>
+            </div>
+            <button class="p-1.5 rounded-md bg-white/10 hover:bg-white/25 text-white flex-shrink-0 transition-colors" onclick="event.stopPropagation(); window.copyText('${val}', 'Copied ${val}!')" title="Copy ${val}">
+              ${ICONS.copy}
+            </button>
           </div>
         </div>
       `;
@@ -324,7 +329,15 @@
           </div>
 
           <!-- Quick Action Buttons -->
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button class="btn-wada-primary text-xs py-1.5 px-3 flex items-center gap-1.5 shadow-sm" onclick="window.switchStudioTab('realworld')" title="Open 3D Interior Architecture & Fashion Lab">
+              ${ICONS.interiorRoom}
+              <span>Interior &amp; Fashion 3D</span>
+            </button>
+            <button class="btn-wada-secondary text-xs py-1.5 px-2.5 flex items-center gap-1" onclick="window.openQuickInspector(${combo.id})" title="Inspect in 3D Modal Right Here">
+              ${ICONS.cube3d}
+              <span>3D Modal</span>
+            </button>
             <button class="btn-wada-secondary text-xs" onclick="window.switchStudioTab('simulator')">
               ${ICONS.simulator}
               <span>Simulator</span>
@@ -441,10 +454,15 @@
         const swatches = combo.colors.map((c) => {
           const val = formatColor(c, activeColorFormat);
           return `
-            <div class="swatch-interactive flex-1 h-32 flex flex-col justify-end p-2 relative cursor-pointer" style="background-color: ${c.hex};" data-copy-val="${val}" title="Click to copy ${val}">
-              <div class="swatch-quick-bar bg-black/80 backdrop-blur-sm text-white p-1 rounded text-center">
-                <div class="text-[10px] font-bold truncate leading-tight">${c.name}</div>
-                <div class="font-mono-code text-[9px] text-zinc-300 mt-0.5">${val}</div>
+            <div class="swatch-interactive flex-1 h-32 flex flex-col justify-end p-2 relative cursor-pointer" style="background-color: ${c.hex};" title="Click to view 3D Spatial Model &amp; Fashion • ${c.name} (${val})">
+              <div class="swatch-quick-bar bg-black/80 backdrop-blur-sm text-white p-1.5 rounded-lg text-center flex items-center justify-between shadow-xs">
+                <div class="min-w-0 pr-1 text-left flex-1">
+                  <div class="text-[10px] font-bold truncate leading-tight">${c.name}</div>
+                  <div class="font-mono-code text-[9px] text-zinc-300 mt-0.5">${val}</div>
+                </div>
+                <button class="p-1 rounded text-zinc-400 hover:text-white hover:bg-white/20 flex-shrink-0 transition-colors" onclick="event.stopPropagation(); window.copyText('${val}', 'Copied ${val}!')" title="Copy ${val}">
+                  ${ICONS.copy}
+                </button>
               </div>
             </div>
           `;
@@ -462,8 +480,9 @@
                 <button class="btn-wada-icon w-7 h-7 ${isBookmarked ? 'text-red-500 border-red-300' : ''}" onclick="event.stopPropagation(); window.togglePaletteBookmark(${combo.id})" title="Bookmark">
                   ${ICONS.heart(isBookmarked)}
                 </button>
-                <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})" title="Inspect Palette in 3D">
-                  Select
+                <button class="btn-wada-primary text-[11px] py-1 px-2.5 flex items-center gap-1 shadow-xs" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})" title="Inspect Palette in 3D">
+                  ${ICONS.cube3d}
+                  <span>3D View</span>
                 </button>
               </div>
             </div>
@@ -477,6 +496,7 @@
             <div class="p-3 bg-[var(--wada-surface-subtle)] border-t border-[var(--wada-border)] flex items-center justify-between text-xs">
               <span class="text-[var(--wada-text-muted)] font-medium">Contrast: <strong class="text-[var(--wada-text)]">${combo.max_contrast}:1</strong></span>
               <div class="flex items-center gap-1.5">
+                <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code hover:text-[var(--wada-vermilion)]" onclick="event.stopPropagation(); window.selectPalette(${combo.id}); window.switchStudioTab('realworld');" title="Open Full 3D Interior &amp; Fashion Lab">Full Lab</button>
                 <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="event.stopPropagation(); window.copyPaletteCss(${combo.id})">CSS</button>
                 <button class="btn-wada-secondary text-[10px] py-0.5 px-2 font-mono-code" onclick="event.stopPropagation(); window.downloadPaletteCardPng(${combo.id})">PNG</button>
               </div>
@@ -497,7 +517,7 @@
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="font-mono-code text-xs px-2 py-0.5 rounded border border-[var(--wada-border)] bg-[var(--wada-surface)] text-[var(--wada-text)]">${combo.color_count}C</span>
-                <button class="btn-wada-secondary text-[10px] py-0.5 px-2" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})">Select</button>
+                <button class="btn-wada-primary text-[10px] py-0.5 px-2 flex items-center gap-1 shadow-xs" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})" title="Inspect in 3D">${ICONS.cube3d}<span>3D View</span></button>
               </div>
             </div>
             <div class="my-auto py-6 relative flex items-center justify-center">
@@ -546,7 +566,7 @@
                 </td>
                 <td class="p-3 font-mono-code font-bold text-[var(--wada-text)]">${combo.max_contrast}:1</td>
                 <td class="p-3 text-right">
-                  <button class="btn-wada-secondary text-[11px] py-1 px-2.5" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})">Select</button>
+                  <button class="btn-wada-primary text-[11px] py-1 px-2.5 inline-flex items-center gap-1 shadow-xs" onclick="event.stopPropagation(); window.openQuickInspector(${combo.id})" title="Inspect in 3D">${ICONS.cube3d}<span>3D View</span></button>
                 </td>
               </tr>
             `).join('')}
@@ -787,17 +807,34 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
-    ctx.fillStyle = '#17181c';
+    ctx.fillStyle = '#161619';
     ctx.fillRect(0, 0, 512, 512);
 
-    for (let i = 0; i < 280; i++) {
+    // Subtle stone flecks & micro-grain (cool slate / basalt mineral specs)
+    for (let i = 0; i < 350; i++) {
       const x = Math.random() * 512;
       const y = Math.random() * 512;
-      const r = 0.5 + Math.random() * 1.8;
-      ctx.fillStyle = Math.random() > 0.4 ? 'rgba(255, 255, 255, 0.08)' : 'rgba(212, 175, 55, 0.09)';
+      const r = 0.5 + Math.random() * 1.5;
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255, 255, 255, 0.05)' : 'rgba(180, 185, 195, 0.04)';
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    // Subtle organic marble veining
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+    ctx.lineWidth = 1.5;
+    for (let v = 0; v < 3; v++) {
+      ctx.beginPath();
+      let sx = Math.random() * 512;
+      let sy = Math.random() * 512;
+      ctx.moveTo(sx, sy);
+      for (let s = 0; s < 5; s++) {
+        sx += (Math.random() - 0.5) * 120;
+        sy += (Math.random() - 0.5) * 120;
+        ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
     }
 
     const tex = new THREE.CanvasTexture(canvas);
@@ -1267,12 +1304,13 @@
   function buildFashion3DScene(scene, camera, controls, c0, c1, c2, c3) {
     scene.background = new THREE.Color(0x131316);
 
-    const ambLight = new THREE.AmbientLight(0xffffff, 0.38);
+    // Warm, museum-grade gallery illumination
+    const ambLight = new THREE.AmbientLight(0xf5f3ee, 0.48);
     scene.add(ambLight);
 
     // Studio 3-Point Showroom Lighting
-    const keyLight = new THREE.DirectionalLight(0xfffdfa, 1.25);
-    keyLight.position.set(3.8, 5.8, 4.5);
+    const keyLight = new THREE.DirectionalLight(0xfff8ee, 1.35);
+    keyLight.position.set(3.6, 5.8, 4.4);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.width = 2048;
     keyLight.shadow.mapSize.height = 2048;
@@ -1282,229 +1320,550 @@
     keyLight.shadow.camera.right = 4;
     keyLight.shadow.camera.top = 4;
     keyLight.shadow.camera.bottom = -4;
-    keyLight.shadow.bias = -0.0008;
+    keyLight.shadow.bias = -0.0006;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xdce7f5, 0.65);
-    fillLight.position.set(-4.2, 3.8, 3.2);
+    const fillLight = new THREE.DirectionalLight(0xd8e4f2, 0.65);
+    fillLight.position.set(-4.0, 3.6, 3.2);
     scene.add(fillLight);
 
-    const rimLight = new THREE.DirectionalLight(0xffeed6, 1.2);
-    rimLight.position.set(0, 4.8, -4.8);
+    const rimLight = new THREE.DirectionalLight(0xffeed6, 1.25);
+    rimLight.position.set(0, 4.8, -4.6);
     scene.add(rimLight);
 
-    // Showroom Runway Dais
+    // Subtle soft ground uplight
+    const floorGlow = new THREE.PointLight(0xfff5ea, 0.45, 8, 2);
+    floorGlow.position.set(0, 0.3, 1.8);
+    scene.add(floorGlow);
+
+    // Textures & Procedural Shaders
     const pedestalTex = getPedestalMarbleTexture();
     const shadowTex = getContactShadowTexture();
-    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.85 });
-
-    const groundShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.4, 4.4),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.65, depthWrite: false })
-    );
-    groundShadow.rotation.x = -Math.PI / 2;
-    groundShadow.position.set(0, 0.005, 0);
-    scene.add(groundShadow);
-
-    const podMat = new THREE.MeshStandardMaterial({
-      map: pedestalTex,
-      roughness: 0.45,
-      metalness: 0.08
-    });
-    const pod = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.9, 0.18, 48), podMat);
-    pod.position.set(0, 0.09, 0);
-    pod.receiveShadow = true;
-    scene.add(pod);
-
-    const rimRing = new THREE.Mesh(new THREE.CylinderGeometry(1.82, 1.82, 0.04, 48), brassMat);
-    rimRing.position.set(0, 0.18, 0);
-    scene.add(rimRing);
-
-    const topShadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.4, 1.4),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.5, depthWrite: false })
-    );
-    topShadow.rotation.x = -Math.PI / 2;
-    topShadow.position.set(0, 0.201, 0);
-    scene.add(topShadow);
-
-    // Sculpted Atelier Mannequin
-    const mannequin = new THREE.Group();
     const fabricTex = getFabricTexture();
 
-    const headMat = new THREE.MeshStandardMaterial({ color: 0xf0ece6, roughness: 0.45, metalness: 0.05 });
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 32), headMat);
-    head.scale.set(1.0, 1.34, 1.05);
-    head.position.set(0, 3.48, 0);
-    head.castShadow = true;
-    mannequin.add(head);
-
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.32, 24), brassMat);
-    neck.position.set(0, 3.18, 0);
-    neck.castShadow = true;
-    mannequin.add(neck);
-
-    // 20% Inner Layer Knitwear
-    const innerMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(c1.hex),
-      bumpMap: fabricTex,
-      bumpScale: 0.016,
-      roughness: 0.78
+    // High-End Luxury Showroom Materials
+    const darkBronzeMat = new THREE.MeshStandardMaterial({
+      color: 0x2e2c28,
+      roughness: 0.36,
+      metalness: 0.82
     });
-    const innerTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.31, 1.12, 32), innerMat);
-    innerTorso.position.set(0, 2.52, 0);
-    innerTorso.castShadow = true;
-    innerTorso.receiveShadow = true;
-    mannequin.add(innerTorso);
 
-    // 10% Trousers
-    const pantMat = new THREE.MeshStandardMaterial({
-      color: new THREE.Color(c2.hex),
-      bumpMap: fabricTex,
-      bumpScale: 0.015,
-      roughness: 0.68
+    const daisMat = new THREE.MeshStandardMaterial({
+      color: 0x18181c,
+      map: pedestalTex,
+      roughness: 0.52,
+      metalness: 0.12
     });
-    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.25, 20), pantMat);
-    legL.position.set(-0.2, 0.8, 0);
-    legL.castShadow = true;
-    legL.receiveShadow = true;
-    mannequin.add(legL);
 
-    const legR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.25, 20), pantMat);
-    legR.position.set(0.2, 0.8, 0);
-    legR.castShadow = true;
-    legR.receiveShadow = true;
-    mannequin.add(legR);
+    const daisTopMat = new THREE.MeshStandardMaterial({
+      color: 0x141416,
+      roughness: 0.65,
+      metalness: 0.08
+    });
 
-    // Leather Derby Shoes
-    const shoeMat = new THREE.MeshStandardMaterial({ color: 0x141416, roughness: 0.25, metalness: 0.15 });
-    const shoeL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.12, 0.44), shoeMat);
-    shoeL.position.set(-0.2, 0.24, 0.06);
-    shoeL.castShadow = true;
-    mannequin.add(shoeL);
+    // Atelier Tailor's Dummy Ecru Linen Fabric
+    const linenMat = new THREE.MeshStandardMaterial({
+      color: 0xede7de,
+      bumpMap: fabricTex,
+      bumpScale: 0.012,
+      roughness: 0.88,
+      metalness: 0.02
+    });
 
-    const shoeR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.12, 0.44), shoeMat);
-    shoeR.position.set(0.2, 0.24, 0.06);
-    shoeR.castShadow = true;
-    mannequin.add(shoeR);
-
-    // 70% Outerwear Silhouette
+    // 70% Outerwear Structured Fabric
     const coatMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(c0.hex),
       bumpMap: fabricTex,
       bumpScale: 0.016,
-      roughness: 0.74,
-      side: THREE.DoubleSide
+      roughness: 0.72
     });
 
+    // 20% Inner Layer Fine Knitwear Fabric
+    const innerMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c1.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.014,
+      roughness: 0.68
+    });
+
+    // 10% Tailored Trousers Fabric
+    const pantMat = new THREE.MeshStandardMaterial({
+      color: new THREE.Color(c2.hex),
+      bumpMap: fabricTex,
+      bumpScale: 0.015,
+      roughness: 0.65
+    });
+
+    // Burnished Leather Derby / Oxford Footwear
+    const shoeMat = new THREE.MeshStandardMaterial({
+      color: 0x151518,
+      roughness: 0.22,
+      metalness: 0.20
+    });
+
+    const hornButtonMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1918,
+      roughness: 0.28,
+      metalness: 0.15
+    });
+
+    // =========================================================================
+    // LUXURY RUNWAY DAIS & GROUNDING
+    // =========================================================================
+    // Soft radial ground shadow
+    const groundShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.8, 4.8),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.72, depthWrite: false })
+    );
+    groundShadow.rotation.x = -Math.PI / 2;
+    groundShadow.position.set(0, 0.003, 0);
+    scene.add(groundShadow);
+
+    // Honed charcoal basalt / slate dais platform
+    const pod = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 1.95, 0.12, 64), daisMat);
+    pod.position.set(0, 0.06, 0);
+    pod.receiveShadow = true;
+    scene.add(pod);
+
+    // Refined antique dark bronze chamfer edge ring (subtle, non-glare)
+    const rimRing = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.018, 16, 64), darkBronzeMat);
+    rimRing.rotation.x = Math.PI / 2;
+    rimRing.position.set(0, 0.12, 0);
+    scene.add(rimRing);
+
+    // Matte dark stone inset floor plate
+    const podTop = new THREE.Mesh(new THREE.CylinderGeometry(1.80, 1.80, 0.005, 64), daisTopMat);
+    podTop.position.set(0, 0.122, 0);
+    podTop.receiveShadow = true;
+    scene.add(podTop);
+
+    // Contact shadow grounding the feet and stand
+    const topShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.6, 1.6),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.55, depthWrite: false })
+    );
+    topShadow.rotation.x = -Math.PI / 2;
+    topShadow.position.set(0, 0.125, 0);
+    scene.add(topShadow);
+
+    // =========================================================================
+    // ATELIER STAND ARMATURE (AUTHENTIC PARIS TAILOR'S DUMMY HARDWARE)
+    // =========================================================================
+    // Cast iron mounting base flange
+    const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.032, 32), darkBronzeMat);
+    standBase.position.set(0, 0.138, -0.16);
+    standBase.castShadow = true;
+    standBase.receiveShadow = true;
+    scene.add(standBase);
+
+    // Vertical spinal rod behind mannequin
+    const standRod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.3, 16), darkBronzeMat);
+    standRod.position.set(0, 1.28, -0.16);
+    standRod.castShadow = true;
+    scene.add(standRod);
+
+    // Knurled tension screw collar
+    const standKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.045, 16), darkBronzeMat);
+    standKnob.position.set(0, 1.85, -0.16);
+    scene.add(standKnob);
+
+    // Support bracket into back of torso
+    const standBracket = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.042, 0.15), darkBronzeMat);
+    standBracket.position.set(0, 1.95, -0.09);
+    scene.add(standBracket);
+
+    // =========================================================================
+    // SCULPTED ATELIER TAILOR'S MANNEQUIN
+    // =========================================================================
+    const mannequin = new THREE.Group();
+
+    // Sculpted Tapered Neck
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.115, 0.32, 32), linenMat);
+    neck.position.set(0, 3.20, 0);
+    neck.castShadow = true;
+    mannequin.add(neck);
+
+    // Paris Atelier Turned Neck Finial Cap (dark bronze, authentic haute couture look)
+    const finialCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.092, 0.04, 32), darkBronzeMat);
+    finialCollar.position.set(0, 3.36, 0);
+    finialCollar.castShadow = true;
+    mannequin.add(finialCollar);
+
+    const finialCrown = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16), darkBronzeMat);
+    finialCrown.position.set(0, 3.42, 0);
+    finialCrown.castShadow = true;
+    mannequin.add(finialCrown);
+
+    // 20% Inner Layer: Fine-gauge merino rollneck / knitwear
+    const knitCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.20, 32), innerMat);
+    knitCollar.position.set(0, 3.12, 0);
+    knitCollar.castShadow = true;
+    mannequin.add(knitCollar);
+
+    // Contoured Inner Torso Form (Anatomical Upper Ribcage)
+    const innerChest = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.36, 0.44, 32), innerMat);
+    innerChest.position.set(0, 2.76, 0);
+    innerChest.scale.set(1.05, 1.0, 0.70);
+    innerChest.castShadow = true;
+    innerChest.receiveShadow = true;
+    mannequin.add(innerChest);
+
+    // Contoured Waist
+    const innerWaist = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.36, 0.40, 32), innerMat);
+    innerWaist.position.set(0, 2.38, 0);
+    innerWaist.scale.set(1.0, 1.0, 0.68);
+    innerWaist.castShadow = true;
+    innerWaist.receiveShadow = true;
+    mannequin.add(innerWaist);
+
+    // Lower Pelvis Yoke
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.33, 0.38, 32), innerMat);
+    pelvis.position.set(0, 2.02, 0);
+    pelvis.scale.set(1.02, 1.0, 0.72);
+    pelvis.castShadow = true;
+    pelvis.receiveShadow = true;
+    mannequin.add(pelvis);
+
+    // =========================================================================
+    // 10% TAILORED TROUSERS & FOOTWEAR
+    // =========================================================================
+    // Pelvis base
+    const pantYoke = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.30, 0.28, 28), pantMat);
+    pantYoke.position.set(0, 1.82, 0);
+    pantYoke.castShadow = true;
+    mannequin.add(pantYoke);
+
+    // Anatomically contoured trousers (Thighs + Calves with sartorial taper)
+    // Left leg
+    const thighL = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.76, 24), pantMat);
+    thighL.position.set(-0.19, 1.40, 0);
+    thighL.castShadow = true;
+    thighL.receiveShadow = true;
+    mannequin.add(thighL);
+
+    const calfL = new THREE.Mesh(new THREE.CylinderGeometry(0.134, 0.116, 0.76, 24), pantMat);
+    calfL.position.set(-0.19, 0.64, 0);
+    calfL.castShadow = true;
+    calfL.receiveShadow = true;
+    mannequin.add(calfL);
+
+    const cuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 24), pantMat);
+    cuffL.position.set(-0.19, 0.28, 0);
+    mannequin.add(cuffL);
+
+    // Right leg
+    const thighR = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.76, 24), pantMat);
+    thighR.position.set(0.19, 1.40, 0);
+    thighR.castShadow = true;
+    thighR.receiveShadow = true;
+    mannequin.add(thighR);
+
+    const calfR = new THREE.Mesh(new THREE.CylinderGeometry(0.134, 0.116, 0.76, 24), pantMat);
+    calfR.position.set(0.19, 0.64, 0);
+    calfR.castShadow = true;
+    calfR.receiveShadow = true;
+    mannequin.add(calfR);
+
+    const cuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 24), pantMat);
+    cuffR.position.set(0.19, 0.28, 0);
+    mannequin.add(cuffR);
+
+    // Sculpted Calfskin Leather Derby Dress Shoes
+    function createShoe(xPos) {
+      const shoeGroup = new THREE.Group();
+      shoeGroup.position.set(xPos, 0, 0);
+
+      // Almond toe cap
+      const toe = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), shoeMat);
+      toe.scale.set(1.0, 0.65, 1.45);
+      toe.position.set(0, 0.185, 0.16);
+      toe.castShadow = true;
+      shoeGroup.add(toe);
+
+      // Vamp & quarter
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.30), shoeMat);
+      body.position.set(0, 0.19, 0.04);
+      body.castShadow = true;
+      shoeGroup.add(body);
+
+      // Raised leather heel block
+      const heel = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.042, 0.12), shoeMat);
+      heel.position.set(0, 0.142, -0.06);
+      heel.castShadow = true;
+      shoeGroup.add(heel);
+
+      // Welt edge sole
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.02, 0.42), shoeMat);
+      sole.position.set(0, 0.132, 0.06);
+      sole.receiveShadow = true;
+      shoeGroup.add(sole);
+
+      // Soft contact shadow under shoe
+      const shoeShadow = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.34, 0.52),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.62, depthWrite: false })
+      );
+      shoeShadow.rotation.x = -Math.PI / 2;
+      shoeShadow.position.set(0, 0.126, 0.06);
+      shoeGroup.add(shoeShadow);
+
+      return shoeGroup;
+    }
+    mannequin.add(createShoe(-0.19));
+    mannequin.add(createShoe(0.19));
+
+    // =========================================================================
+    // 70% DOMINANT ARCHITECTURAL OUTERWEAR SILHOUETTE
+    // =========================================================================
     const sil = fashionSilhouette || 'smart';
 
     if (sil === 'smart') {
-      // Tailored Single-Breasted Overcoat
-      const shoulders = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.28, 0.44), coatMat);
-      shoulders.position.set(0, 2.94, 0);
-      shoulders.castShadow = true;
-      mannequin.add(shoulders);
+      // -----------------------------------------------------------------------
+      // BESPOKE SINGLE-BREASTED TAILORED OVERCOAT
+      // -----------------------------------------------------------------------
+      // Sculpted deltoid shoulder heads
+      const deltoidL = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), coatMat);
+      deltoidL.position.set(-0.52, 2.92, 0);
+      deltoidL.scale.set(1.0, 0.85, 0.95);
+      deltoidL.castShadow = true;
+      mannequin.add(deltoidL);
 
-      const coatBody = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.64, 1.62, 32, 1, true, 0.42, Math.PI * 2 - 0.84), coatMat);
-      coatBody.position.set(0, 1.88, 0);
-      coatBody.castShadow = true;
-      coatBody.receiveShadow = true;
-      mannequin.add(coatBody);
+      const deltoidR = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), coatMat);
+      deltoidR.position.set(0.52, 2.92, 0);
+      deltoidR.scale.set(1.0, 0.85, 0.95);
+      deltoidR.castShadow = true;
+      mannequin.add(deltoidR);
 
-      const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.78, 0.06), coatMat);
-      lapelL.position.set(-0.23, 2.68, 0.22);
-      lapelL.rotation.z = -0.16;
+      // Natural sloped shoulder yoke (11° relaxed anatomical drape)
+      const shoulderYokeL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.36), coatMat);
+      shoulderYokeL.position.set(-0.28, 2.94, 0);
+      shoulderYokeL.rotation.z = -0.19;
+      shoulderYokeL.castShadow = true;
+      mannequin.add(shoulderYokeL);
+
+      const shoulderYokeR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.36), coatMat);
+      shoulderYokeR.position.set(0.28, 2.94, 0);
+      shoulderYokeR.rotation.z = 0.19;
+      shoulderYokeR.castShadow = true;
+      mannequin.add(shoulderYokeR);
+
+      // Structured back coat drape with center vent seam
+      const coatBack = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.46, 0.62, 1.62, 32, 1, false, Math.PI * 0.45, Math.PI * 1.1),
+        coatMat
+      );
+      coatBack.position.set(0, 1.95, -0.02);
+      coatBack.castShadow = true;
+      coatBack.receiveShadow = true;
+      mannequin.add(coatBack);
+
+      // Sculpted front coat panels with tailoring depth
+      const frontPanelL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.06), coatMat);
+      frontPanelL.position.set(-0.28, 1.95, 0.18);
+      frontPanelL.rotation.y = 0.18;
+      frontPanelL.castShadow = true;
+      frontPanelL.receiveShadow = true;
+      mannequin.add(frontPanelL);
+
+      const frontPanelR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.06), coatMat);
+      frontPanelR.position.set(0.28, 1.95, 0.18);
+      frontPanelR.rotation.y = -0.18;
+      frontPanelR.castShadow = true;
+      frontPanelR.receiveShadow = true;
+      mannequin.add(frontPanelR);
+
+      // Tailored collar stand wrapping around nape
+      const collarStand = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.155, 0.165, 0.14, 24, 1, false, Math.PI * 0.7, Math.PI * 0.6),
+        coatMat
+      );
+      collarStand.position.set(0, 3.12, 0);
+      collarStand.castShadow = true;
+      mannequin.add(collarStand);
+
+      // Sculpted notched lapels with realistic V-neck roll & bevel
+      const lapelL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.78, 0.05), coatMat);
+      lapelL.position.set(-0.24, 2.66, 0.22);
+      lapelL.rotation.set(0.08, 0.22, -0.18);
       lapelL.castShadow = true;
       mannequin.add(lapelL);
 
-      const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.78, 0.06), coatMat);
-      lapelR.position.set(0.23, 2.68, 0.22);
-      lapelR.rotation.z = 0.16;
+      const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.78, 0.05), coatMat);
+      lapelR.position.set(0.24, 2.66, 0.22);
+      lapelR.rotation.set(0.08, -0.22, 0.18);
       lapelR.castShadow = true;
       mannequin.add(lapelR);
 
-      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.18, 16), coatMat);
-      sleeveL.position.set(-0.58, 2.36, 0);
-      sleeveL.rotation.z = 0.12;
-      sleeveL.castShadow = true;
-      mannequin.add(sleeveL);
+      // Natural relaxed sleeves (anatomical 11° outward drop with 8° forward elbow flexion)
+      // Left arm
+      const upperSleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.128, 0.62, 20), coatMat);
+      upperSleeveL.position.set(-0.56, 2.62, 0.02);
+      upperSleeveL.rotation.set(0.06, 0, 0.18);
+      upperSleeveL.castShadow = true;
+      mannequin.add(upperSleeveL);
 
-      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.125, 1.18, 16), coatMat);
-      sleeveR.position.set(0.58, 2.36, 0);
-      sleeveR.rotation.z = -0.12;
-      sleeveR.castShadow = true;
-      mannequin.add(sleeveR);
+      const forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.126, 0.112, 0.58, 20), coatMat);
+      forearmL.position.set(-0.64, 2.06, 0.08);
+      forearmL.rotation.set(0.16, 0, 0.08);
+      forearmL.castShadow = true;
+      mannequin.add(forearmL);
+
+      const sleeveCuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 20), coatMat);
+      sleeveCuffL.position.set(-0.67, 1.76, 0.12);
+      sleeveCuffL.rotation.set(0.16, 0, 0.08);
+      mannequin.add(sleeveCuffL);
+
+      const knitCuffRevealL = new THREE.Mesh(new THREE.CylinderGeometry(0.110, 0.110, 0.03, 20), innerMat);
+      knitCuffRevealL.position.set(-0.68, 1.73, 0.13);
+      knitCuffRevealL.rotation.set(0.16, 0, 0.08);
+      mannequin.add(knitCuffRevealL);
+
+      // Right arm
+      const upperSleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.128, 0.62, 20), coatMat);
+      upperSleeveR.position.set(0.56, 2.62, 0.02);
+      upperSleeveR.rotation.set(0.06, 0, -0.18);
+      upperSleeveR.castShadow = true;
+      mannequin.add(upperSleeveR);
+
+      const forearmR = new THREE.Mesh(new THREE.CylinderGeometry(0.126, 0.112, 0.58, 20), coatMat);
+      forearmR.position.set(0.64, 2.06, 0.08);
+      forearmR.rotation.set(0.16, 0, -0.08);
+      forearmR.castShadow = true;
+      mannequin.add(forearmR);
+
+      const sleeveCuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 20), coatMat);
+      sleeveCuffR.position.set(0.67, 1.76, 0.12);
+      sleeveCuffR.rotation.set(0.16, 0, -0.08);
+      mannequin.add(sleeveCuffR);
+
+      const knitCuffRevealR = new THREE.Mesh(new THREE.CylinderGeometry(0.110, 0.110, 0.03, 20), innerMat);
+      knitCuffRevealR.position.set(0.68, 1.73, 0.13);
+      knitCuffRevealR.rotation.set(0.16, 0, -0.08);
+      mannequin.add(knitCuffRevealR);
+
+      // Tailoring accents: breast welt pocket, flap pockets, horn buttons
+      const weltPocket = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.035), coatMat);
+      weltPocket.position.set(-0.21, 2.68, 0.23);
+      weltPocket.rotation.set(0, 0.22, 0);
+      mannequin.add(weltPocket);
+
+      const flapPocketL = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.04, 0.04), coatMat);
+      flapPocketL.position.set(-0.32, 2.08, 0.21);
+      flapPocketL.rotation.set(0, 0.18, 0);
+      mannequin.add(flapPocketL);
+
+      const flapPocketR = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.04, 0.04), coatMat);
+      flapPocketR.position.set(0.32, 2.08, 0.21);
+      flapPocketR.rotation.set(0, -0.18, 0);
+      mannequin.add(flapPocketR);
+
+      [2.45, 2.25, 2.05].forEach((btnY) => {
+        const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 16), hornButtonMat);
+        btn.rotation.x = Math.PI / 2;
+        btn.position.set(-0.02, btnY, 0.235);
+        mannequin.add(btn);
+      });
 
     } else if (sil === 'streetwear') {
-      // Boxy Chore Jacket
-      const jacketBody = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.1, 0.54), coatMat);
-      jacketBody.position.set(0, 2.45, 0);
+      // -----------------------------------------------------------------------
+      // BOXY WORKWEAR CHORE JACKET
+      // -----------------------------------------------------------------------
+      const jacketBody = new THREE.Mesh(new THREE.BoxGeometry(1.08, 1.15, 0.58), coatMat);
+      jacketBody.position.set(0, 2.48, 0);
       jacketBody.castShadow = true;
       jacketBody.receiveShadow = true;
       mannequin.add(jacketBody);
 
-      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.14, 0.48), coatMat);
-      collar.position.set(0, 3.02, 0);
+      const collar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.12, 0.48), coatMat);
+      collar.position.set(0, 3.02, 0.02);
+      collar.rotation.x = -0.12;
       collar.castShadow = true;
       mannequin.add(collar);
 
-      const pL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.04), coatMat);
-      pL.position.set(-0.25, 2.45, 0.29);
-      mannequin.add(pL);
-      const pR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.04), coatMat);
-      pR.position.set(0.25, 2.45, 0.29);
-      mannequin.add(pR);
+      // Dual chest patch pockets with flaps
+      const pocketL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.045), coatMat);
+      pocketL.position.set(-0.25, 2.55, 0.30);
+      mannequin.add(pocketL);
 
-      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 1.12, 16), coatMat);
-      sleeveL.position.set(-0.62, 2.34, 0);
-      sleeveL.rotation.z = 0.14;
+      const pocketR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.045), coatMat);
+      pocketR.position.set(0.25, 2.55, 0.30);
+      mannequin.add(pocketR);
+
+      // Relaxed drop-shoulder sleeves
+      const sleeveL = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.150, 1.14, 20), coatMat);
+      sleeveL.position.set(-0.64, 2.35, 0);
+      sleeveL.rotation.z = 0.15;
       sleeveL.castShadow = true;
       mannequin.add(sleeveL);
 
-      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 1.12, 16), coatMat);
-      sleeveR.position.set(0.62, 2.34, 0);
-      sleeveR.rotation.z = -0.14;
+      const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.150, 1.14, 20), coatMat);
+      sleeveR.position.set(0.64, 2.35, 0);
+      sleeveR.rotation.z = -0.15;
       sleeveR.castShadow = true;
       mannequin.add(sleeveR);
 
     } else {
-      // Modern Japanese Haori / Kimono
-      const robeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.72, 1.7, 32, 1, true, 0.35, Math.PI * 2 - 0.7), coatMat);
-      robeBody.position.set(0, 1.84, 0);
+      // -----------------------------------------------------------------------
+      // MODERN JAPANESE HAORI / KIMONO DRAPE
+      // -----------------------------------------------------------------------
+      const robeBody = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.50, 0.72, 1.70, 32, 1, false, Math.PI * 0.40, Math.PI * 1.2),
+        coatMat
+      );
+      robeBody.position.set(0, 1.86, 0);
       robeBody.castShadow = true;
       robeBody.receiveShadow = true;
       mannequin.add(robeBody);
 
-      const neckband = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.5, 0.06), coatMat);
-      neckband.position.set(0, 2.3, 0.24);
-      mannequin.add(neckband);
+      // Continuous front crossover collar band (eri)
+      const eriBandL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.06), coatMat);
+      eriBandL.position.set(-0.22, 2.15, 0.22);
+      eriBandL.rotation.z = 0.06;
+      mannequin.add(eriBandL);
 
-      const haoriSleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.72), coatMat);
+      const eriBandR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.65, 0.06), coatMat);
+      eriBandR.position.set(0.22, 2.15, 0.22);
+      eriBandR.rotation.z = -0.06;
+      mannequin.add(eriBandR);
+
+      // Authentic draped rectangular kimono sleeves (tamoto)
+      const haoriSleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.95, 0.70), coatMat);
       haoriSleeveL.position.set(-0.68, 2.32, 0);
       haoriSleeveL.castShadow = true;
       mannequin.add(haoriSleeveL);
 
-      const haoriSleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.95, 0.72), coatMat);
+      const haoriSleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.95, 0.70), coatMat);
       haoriSleeveR.position.set(0.68, 2.32, 0);
       haoriSleeveR.castShadow = true;
       mannequin.add(haoriSleeveR);
     }
 
-    // Structured Leather Folio / Tote Bag
+    // =========================================================================
+    // STRUCTURED LEATHER TOTE / BRIEFCASE
+    // =========================================================================
     const bagGroup = new THREE.Group();
-    bagGroup.position.set(0.74, 1.55, 0.08);
-    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.6, 0.5), pantMat);
-    bagBody.castShadow = true;
-    bagGroup.add(bagBody);
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 12, 24), brassMat);
-    handle.position.set(0, 0.33, 0);
-    bagGroup.add(handle);
-    mannequin.add(bagGroup);
+    bagGroup.position.set(0.72, 1.54, 0.06);
 
+    const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.48), pantMat);
+    bagBody.castShadow = true;
+    bagBody.receiveShadow = true;
+    bagGroup.add(bagBody);
+
+    const bagTrim = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.035, 0.49), darkBronzeMat);
+    bagTrim.position.set(0, 0.29, 0);
+    bagGroup.add(bagTrim);
+
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 16, 28, Math.PI), pantMat);
+    handle.rotation.y = Math.PI / 2;
+    handle.position.set(0, 0.29, 0);
+    handle.castShadow = true;
+    bagGroup.add(handle);
+
+    mannequin.add(bagGroup);
     scene.add(mannequin);
 
-    camera.position.set(0, 2.1, 5.2);
+    // Initial 3/4 Perspective Runway Camera Placement
+    camera.position.set(1.2, 2.1, 4.8);
     if (controls) {
       controls.target.set(0, 1.85, 0);
       controls.update();
@@ -3861,10 +4220,10 @@
             </button>
           </div>
 
-          <!-- Jump to Top Studio Button -->
-          <button class="btn-wada-secondary text-xs py-1.5 px-2.5 hidden md:inline-flex items-center gap-1.5" onclick="window.jumpToTopStudio(${combo.id})" title="Jump to Top Studio Stage">
-            ${ICONS.arrowUp}
-            <span>Top Studio</span>
+          <!-- Open Fullscreen Lab Button -->
+          <button class="btn-wada-primary text-xs py-1.5 px-3 flex items-center gap-1.5 shadow-xs" onclick="window.selectPalette(${combo.id}); window.switchStudioTab('realworld'); window.closeQuickInspector();" title="Open in Fullscreen Interior &amp; Fashion Lab">
+            ${ICONS.interiorRoom}
+            <span>Open Full Lab</span>
           </button>
 
           <!-- Close Modal (Esc) -->
@@ -4160,11 +4519,13 @@
       });
     }
 
-    // Swatch click copy delegation
+    // Dedicated copy button click delegation
     document.addEventListener('click', (e) => {
       const copyEl = e.target.closest('[data-copy-val]');
       if (copyEl) {
-        e.stopPropagation();
+        if (copyEl.tagName === 'BUTTON' || copyEl.getAttribute('data-copy-only') === 'true') {
+          e.stopPropagation();
+        }
         const val = copyEl.getAttribute('data-copy-val');
         copyText(val, `Copied ${val}!`);
       }
