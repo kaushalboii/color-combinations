@@ -103,9 +103,9 @@ Extensive standalone documentation guides translating Wada's palettes into pract
 
 | Manual | Format | Focus & Scope |
 |---|---|---|
-| **[Interior Design & Architectural Manual](docs/INTERIOR_DESIGN_GUIDE.md)** | `.md` | Architectural application of the **60-30-10 Rule**. Room blueprints, material translation (White Oak, Honed Travertine, Unlacquered Brass, Glazed Zellige, Washi), Kelvin lighting guide (2200K–5000K), and **Section 9: 3D Spatial Visualization & WebGL Specification**. |
-| **[Fashion Styling & Apparel Guide](docs/FASHION_STYLING_GUIDE.md)** | `.md` | Sartorial manual grounded in Wada's Oscar-winning costume design. The **70-20-10 Wardrobe Rule**, fabric texture & light reflection physics, seasonal color calibration, a 10-piece capsule wardrobe formula, and **Section 8: 3D Mannequin Modeling & Garment Layering Specification**. |
-| **[Design Lookbook: House Interiors & Outfits](docs/COLOR_COMBINATIONS_LOOKBOOK.md)** | `.md` | Curated catalog featuring **25+ iconic Wada combinations** across 2-color, 3-color, and 4-color palettes. Each entry pairs an exact **Interior Architectural Blueprint** (60/30/10) with an **Apparel Outfit Breakdown** (70/20/10), plus **Interactive 3D Spatial Lookbook Presets**. |
+| **[Interior Design & Architectural Manual](INTERIOR_DESIGN_GUIDE.md)** ([docs/](docs/INTERIOR_DESIGN_GUIDE.md)) | `.md` | Architectural application of the **60-30-10 Rule**. Room blueprints, material translation (White Oak, Honed Travertine, Unlacquered Brass, Glazed Zellige, Washi), Kelvin lighting guide (2200K–5000K), and **Section 9: 3D Spatial Visualization & WebGL Specification**. |
+| **[Fashion Styling & Apparel Guide](FASHION_STYLING_GUIDE.md)** ([docs/](docs/FASHION_STYLING_GUIDE.md)) | `.md` | Sartorial manual grounded in Wada's Oscar-winning costume design. The **70-20-10 Wardrobe Rule**, fabric texture & light reflection physics, seasonal color calibration, a 10-piece capsule wardrobe formula, and **Section 8: 3D Human Modeling & Garment Layering Specification**. |
+| **[Design Lookbook: House Interiors & Outfits](COLOR_COMBINATIONS_LOOKBOOK.md)** ([docs/](docs/COLOR_COMBINATIONS_LOOKBOOK.md)) | `.md` | Curated catalog featuring **25+ iconic Wada combinations** across 2-color, 3-color, and 4-color palettes. Each entry pairs an exact **Interior Architectural Blueprint** (60/30/10) with an **Apparel Outfit Breakdown** (70/20/10), plus **Interactive 3D Spatial Lookbook Presets**. |
 
 ---
 
@@ -149,10 +149,13 @@ color-combinations/
 │   ├── apple-touch-icon.png             # 180x180 iOS home screen touch icon
 │   ├── three.min.js                     # Three.js r128 (Local bundle)
 │   └── OrbitControls.js                 # Three.js OrbitControls (Local bundle)
+├── COLOR_COMBINATIONS_LOOKBOOK.md   # Curated lookbook with 25+ real-world specifications
+├── FASHION_STYLING_GUIDE.md         # Apparel styling manual & 3D specs
+├── INTERIOR_DESIGN_GUIDE.md         # Interior architecture manual & 3D specs
 ├── docs/
-│   ├── INTERIOR_DESIGN_GUIDE.md         # Interior architecture manual & 3D specs
-│   ├── FASHION_STYLING_GUIDE.md         # Apparel styling manual & 3D mannequin specs
-│   └── COLOR_COMBINATIONS_LOOKBOOK.md   # Curated lookbook with 25+ real-world specifications
+│   ├── INTERIOR_DESIGN_GUIDE.md         # Documentation mirror
+│   ├── FASHION_STYLING_GUIDE.md         # Documentation mirror
+│   └── COLOR_COMBINATIONS_LOOKBOOK.md   # Documentation mirror
 ├── data/
 │   ├── combinations.json                # Complete 348 combinations (JSON)
 │   ├── combinations.csv                 # Wide format table (CSV)

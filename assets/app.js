@@ -190,6 +190,7 @@
     const yiq = (r * 299 + g * 587 + b * 114) / 1000;
     return yiq >= 148 ? '#141416' : '#ffffff';
   }
+  window.getTextContrastColor = getTextContrastColor;
 
   // Copy with Toast
   function copyText(text, label = 'Copied to clipboard!') {
@@ -939,6 +940,43 @@
       buildFashion3DScene(scene, camera, controls, c0, c1, c2, c3);
     }
 
+    // Direct Raycaster Click Interaction on 3D Space (Click to inspect & copy color)
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let ptrDownTime = 0;
+    let ptrDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.style.cursor = 'grab';
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      ptrDownTime = Date.now();
+      ptrDownPos = { x: e.clientX, y: e.clientY };
+      renderer.domElement.style.cursor = 'grabbing';
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      renderer.domElement.style.cursor = 'grab';
+      const dist = Math.hypot(e.clientX - ptrDownPos.x, e.clientY - ptrDownPos.y);
+      if (dist > 7 || Date.now() - ptrDownTime > 400) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(scene.children, true);
+
+      for (let i = 0; i < hits.length; i++) {
+        const obj = hits[i].object;
+        if (obj.userData && obj.userData.colorRole) {
+          const { colorRole, colorName, hexCode, percent } = obj.userData;
+          copyText(hexCode, `${colorRole}: ${colorName} (${hexCode}) • ${percent}`);
+          playSound('pop');
+          break;
+        }
+      }
+    });
+
     function renderLoop() {
       current3DAnimId = requestAnimationFrame(renderLoop);
       if (current3DControls) current3DControls.update();
@@ -1393,13 +1431,17 @@
       metalness: 0.08
     });
 
-    // Atelier Tailor's Dummy Ecru Linen Fabric
-    const linenMat = new THREE.MeshStandardMaterial({
-      color: 0xede7de,
-      bumpMap: fabricTex,
-      bumpScale: 0.012,
-      roughness: 0.88,
+    // Realistic Anatomical Human Model Materials
+    const skinMat = new THREE.MeshStandardMaterial({
+      color: 0xdec6b0, // Warm natural porcelain skin tone
+      roughness: 0.60,
       metalness: 0.02
+    });
+
+    const hairMat = new THREE.MeshStandardMaterial({
+      color: 0x1b1918, // Deep espresso charcoal hair
+      roughness: 0.82,
+      metalness: 0.06
     });
 
     // 70% Outerwear Structured Fabric
@@ -1479,57 +1521,80 @@
     scene.add(topShadow);
 
     // =========================================================================
-    // ATELIER STAND ARMATURE (AUTHENTIC PARIS TAILOR'S DUMMY HARDWARE)
-    // =========================================================================
-    // Cast iron mounting base flange
-    const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.032, 32), darkBronzeMat);
-    standBase.position.set(0, 0.138, -0.16);
-    standBase.castShadow = true;
-    standBase.receiveShadow = true;
-    scene.add(standBase);
-
-    // Vertical spinal rod behind mannequin
-    const standRod = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 2.3, 16), darkBronzeMat);
-    standRod.position.set(0, 1.28, -0.16);
-    standRod.castShadow = true;
-    scene.add(standRod);
-
-    // Knurled tension screw collar
-    const standKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.045, 16), darkBronzeMat);
-    standKnob.position.set(0, 1.85, -0.16);
-    scene.add(standKnob);
-
-    // Support bracket into back of torso
-    const standBracket = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.042, 0.15), darkBronzeMat);
-    standBracket.position.set(0, 1.95, -0.09);
-    scene.add(standBracket);
-
-    // =========================================================================
-    // SCULPTED ATELIER TAILOR'S MANNEQUIN
+    // REALISTIC ANATOMICAL HUMAN MODEL (RUNWAY FIGURE)
     // =========================================================================
     const mannequin = new THREE.Group();
 
-    // Sculpted Tapered Neck
-    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.115, 0.32, 32), linenMat);
-    neck.position.set(0, 3.20, 0);
+    // Sculpted Human Head Group
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 3.42, 0);
+
+    // Anatomical Cranium / Head Form
+    const headCranium = new THREE.Mesh(new THREE.SphereGeometry(0.19, 32, 24), skinMat);
+    headCranium.scale.set(0.92, 1.16, 1.02);
+    headCranium.castShadow = true;
+    headGroup.add(headCranium);
+
+    // Tapered Jawline & Chin
+    const jaw = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.09, 0.17, 24), skinMat);
+    jaw.position.set(0, -0.12, 0.035);
+    jaw.scale.set(0.88, 1.0, 0.90);
+    jaw.castShadow = true;
+    headGroup.add(jaw);
+
+    // Sculpted Nose (Bridge + Tip)
+    const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.11, 0.055), skinMat);
+    noseBridge.position.set(0, -0.01, 0.185);
+    noseBridge.rotation.x = -0.15;
+    headGroup.add(noseBridge);
+
+    const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.024, 16, 12), skinMat);
+    noseTip.position.set(0, -0.055, 0.202);
+    headGroup.add(noseTip);
+
+    // Sculpted Lips & Philtrum
+    const lips = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.024, 0.032), skinMat);
+    lips.position.set(0, -0.115, 0.165);
+    headGroup.add(lips);
+
+    // Ears (Auricles)
+    const earGeo = new THREE.BoxGeometry(0.035, 0.09, 0.05);
+    const earL = new THREE.Mesh(earGeo, skinMat);
+    earL.position.set(-0.18, -0.02, -0.02);
+    earL.rotation.y = 0.2;
+    headGroup.add(earL);
+
+    const earR = new THREE.Mesh(earGeo, skinMat);
+    earR.position.set(0.18, -0.02, -0.02);
+    earR.rotation.y = -0.2;
+    headGroup.add(earR);
+
+    // Styled Modern Hair Silhouette
+    const hairCrown = new THREE.Mesh(new THREE.SphereGeometry(0.205, 32, 24), hairMat);
+    hairCrown.position.set(0, 0.065, -0.025);
+    hairCrown.scale.set(0.96, 1.10, 1.05);
+    hairCrown.castShadow = true;
+    headGroup.add(hairCrown);
+
+    const hairFringe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.14), hairMat);
+    hairFringe.position.set(0, 0.15, 0.12);
+    hairFringe.rotation.x = -0.35;
+    hairFringe.castShadow = true;
+    headGroup.add(hairFringe);
+
+    mannequin.add(headGroup);
+
+    // Sculpted Natural Human Neck
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.118, 0.28, 32), skinMat);
+    neck.position.set(0, 3.16, 0);
     neck.castShadow = true;
     mannequin.add(neck);
 
-    // Paris Atelier Turned Neck Finial Cap (dark bronze, authentic haute couture look)
-    const finialCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.108, 0.092, 0.04, 32), darkBronzeMat);
-    finialCollar.position.set(0, 3.36, 0);
-    finialCollar.castShadow = true;
-    mannequin.add(finialCollar);
-
-    const finialCrown = new THREE.Mesh(new THREE.SphereGeometry(0.075, 24, 16), darkBronzeMat);
-    finialCrown.position.set(0, 3.42, 0);
-    finialCrown.castShadow = true;
-    mannequin.add(finialCrown);
-
     // 20% Inner Layer: Fine-gauge merino rollneck / knitwear
     const knitCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.20, 32), innerMat);
-    knitCollar.position.set(0, 3.12, 0);
+    knitCollar.position.set(0, 3.10, 0);
     knitCollar.castShadow = true;
+    knitCollar.userData = { colorRole: '👕 20% Inner Layer (Collar)', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
     mannequin.add(knitCollar);
 
     // Contoured Inner Torso Form (Anatomical Upper Ribcage)
@@ -1538,6 +1603,7 @@
     innerChest.scale.set(1.05, 1.0, 0.70);
     innerChest.castShadow = true;
     innerChest.receiveShadow = true;
+    innerChest.userData = { colorRole: '👕 20% Inner Layer (Knitwear/Shirt)', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
     mannequin.add(innerChest);
 
     // Contoured Waist
@@ -1546,6 +1612,7 @@
     innerWaist.scale.set(1.0, 1.0, 0.68);
     innerWaist.castShadow = true;
     innerWaist.receiveShadow = true;
+    innerWaist.userData = { colorRole: '👕 20% Inner Layer (Waist)', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
     mannequin.add(innerWaist);
 
     // Lower Pelvis Yoke
@@ -1554,15 +1621,52 @@
     pelvis.scale.set(1.02, 1.0, 0.72);
     pelvis.castShadow = true;
     pelvis.receiveShadow = true;
+    pelvis.userData = { colorRole: '👕 20% Inner Layer (Pelvis)', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
     mannequin.add(pelvis);
+
+    // Helper: Sculpted Human Hand with Metacarpals, Relaxed Fingers, & Thumb
+    function createHand(isLeft) {
+      const handGroup = new THREE.Group();
+      const sign = isLeft ? -1 : 1;
+
+      // Wrist
+      const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.052, 0.065, 16), skinMat);
+      wrist.position.set(0, 0, 0);
+      handGroup.add(wrist);
+
+      // Metacarpal Palm
+      const palm = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.125, 0.038), skinMat);
+      palm.position.set(0, -0.075, 0);
+      palm.castShadow = true;
+      handGroup.add(palm);
+
+      // Naturally Curved Relaxed Fingers
+      const fingers = new THREE.Mesh(new THREE.BoxGeometry(0.076, 0.105, 0.032), skinMat);
+      fingers.position.set(0, -0.175, 0.006);
+      fingers.rotation.x = 0.16;
+      fingers.castShadow = true;
+      handGroup.add(fingers);
+
+      // Thumb
+      const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.017, 0.072, 12), skinMat);
+      thumb.position.set(sign * 0.045, -0.065, 0.018);
+      thumb.rotation.set(0.22, 0, sign * -0.42);
+      thumb.castShadow = true;
+      handGroup.add(thumb);
+
+      return handGroup;
+    }
 
     // =========================================================================
     // 10% TAILORED TROUSERS & FOOTWEAR
     // =========================================================================
+    const pantData = { colorRole: '👖 10% Tailored Trousers', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
+
     // Pelvis base
     const pantYoke = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.30, 0.28, 28), pantMat);
     pantYoke.position.set(0, 1.82, 0);
     pantYoke.castShadow = true;
+    pantYoke.userData = pantData;
     mannequin.add(pantYoke);
 
     // Anatomically contoured trousers (Thighs + Calves with sartorial taper)
@@ -1571,16 +1675,19 @@
     thighL.position.set(-0.19, 1.40, 0);
     thighL.castShadow = true;
     thighL.receiveShadow = true;
+    thighL.userData = pantData;
     mannequin.add(thighL);
 
     const calfL = new THREE.Mesh(new THREE.CylinderGeometry(0.134, 0.116, 0.76, 24), pantMat);
     calfL.position.set(-0.19, 0.64, 0);
     calfL.castShadow = true;
     calfL.receiveShadow = true;
+    calfL.userData = pantData;
     mannequin.add(calfL);
 
     const cuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 24), pantMat);
     cuffL.position.set(-0.19, 0.28, 0);
+    cuffL.userData = pantData;
     mannequin.add(cuffL);
 
     // Right leg
@@ -1588,34 +1695,40 @@
     thighR.position.set(0.19, 1.40, 0);
     thighR.castShadow = true;
     thighR.receiveShadow = true;
+    thighR.userData = pantData;
     mannequin.add(thighR);
 
     const calfR = new THREE.Mesh(new THREE.CylinderGeometry(0.134, 0.116, 0.76, 24), pantMat);
     calfR.position.set(0.19, 0.64, 0);
     calfR.castShadow = true;
     calfR.receiveShadow = true;
+    calfR.userData = pantData;
     mannequin.add(calfR);
 
     const cuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 24), pantMat);
     cuffR.position.set(0.19, 0.28, 0);
+    cuffR.userData = pantData;
     mannequin.add(cuffR);
 
     // Sculpted Calfskin Leather Derby Dress Shoes
     function createShoe(xPos) {
       const shoeGroup = new THREE.Group();
       shoeGroup.position.set(xPos, 0, 0);
+      const shoeData = { colorRole: '👞 Footwear (Derby)', colorName: 'Burnished Derby Calfskin', hexCode: '#151518', percent: 'Accessories' };
 
       // Almond toe cap
       const toe = new THREE.Mesh(new THREE.SphereGeometry(0.095, 20, 16), shoeMat);
       toe.scale.set(1.0, 0.65, 1.45);
       toe.position.set(0, 0.185, 0.16);
       toe.castShadow = true;
+      toe.userData = shoeData;
       shoeGroup.add(toe);
 
       // Vamp & quarter
       const body = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.11, 0.30), shoeMat);
       body.position.set(0, 0.19, 0.04);
       body.castShadow = true;
+      body.userData = shoeData;
       shoeGroup.add(body);
 
       // Raised leather heel block
@@ -1750,17 +1863,24 @@
       knitCuffRevealL.rotation.set(0.16, 0, 0.08);
       mannequin.add(knitCuffRevealL);
 
+      const handL = createHand(true);
+      handL.position.set(-0.70, 1.68, 0.14);
+      handL.rotation.set(0.16, 0, 0.08);
+      mannequin.add(handL);
+
       // Right arm
       const upperSleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.128, 0.62, 20), coatMat);
       upperSleeveR.position.set(0.56, 2.62, 0.02);
       upperSleeveR.rotation.set(0.06, 0, -0.18);
       upperSleeveR.castShadow = true;
+      upperSleeveR.userData = { colorRole: '🧥 70% Outerwear (Right Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(upperSleeveR);
 
       const forearmR = new THREE.Mesh(new THREE.CylinderGeometry(0.126, 0.112, 0.58, 20), coatMat);
       forearmR.position.set(0.64, 2.06, 0.08);
       forearmR.rotation.set(0.16, 0, -0.08);
       forearmR.castShadow = true;
+      forearmR.userData = { colorRole: '🧥 70% Outerwear (Right Forearm)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(forearmR);
 
       const sleeveCuffR = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 20), coatMat);
@@ -1772,6 +1892,11 @@
       knitCuffRevealR.position.set(0.68, 1.73, 0.13);
       knitCuffRevealR.rotation.set(0.16, 0, -0.08);
       mannequin.add(knitCuffRevealR);
+
+      const handR = createHand(false);
+      handR.position.set(0.70, 1.68, 0.14);
+      handR.rotation.set(0.16, 0, -0.08);
+      mannequin.add(handR);
 
       // Tailoring accents: breast welt pocket, flap pockets, horn buttons
       const weltPocket = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.035), coatMat);
@@ -1826,13 +1951,25 @@
       sleeveL.position.set(-0.64, 2.35, 0);
       sleeveL.rotation.z = 0.15;
       sleeveL.castShadow = true;
+      sleeveL.userData = { colorRole: '🧥 70% Outerwear (Workwear Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(sleeveL);
+
+      const handL_sw = createHand(true);
+      handL_sw.position.set(-0.73, 1.74, 0.02);
+      handL_sw.rotation.z = 0.15;
+      mannequin.add(handL_sw);
 
       const sleeveR = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.150, 1.14, 20), coatMat);
       sleeveR.position.set(0.64, 2.35, 0);
       sleeveR.rotation.z = -0.15;
       sleeveR.castShadow = true;
+      sleeveR.userData = { colorRole: '🧥 70% Outerwear (Workwear Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(sleeveR);
+
+      const handR_sw = createHand(false);
+      handR_sw.position.set(0.73, 1.74, 0.02);
+      handR_sw.rotation.z = -0.15;
+      mannequin.add(handR_sw);
 
     } else {
       // -----------------------------------------------------------------------
@@ -1845,6 +1982,7 @@
       robeBody.position.set(0, 1.86, 0);
       robeBody.castShadow = true;
       robeBody.receiveShadow = true;
+      robeBody.userData = { colorRole: '🧥 70% Outerwear (Haori Kimono)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(robeBody);
 
       // Continuous front crossover collar band (eri)
@@ -1862,12 +2000,22 @@
       const haoriSleeveL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.95, 0.70), coatMat);
       haoriSleeveL.position.set(-0.68, 2.32, 0);
       haoriSleeveL.castShadow = true;
+      haoriSleeveL.userData = { colorRole: '🧥 70% Outerwear (Kimono Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(haoriSleeveL);
+
+      const handL_h = createHand(true);
+      handL_h.position.set(-0.68, 1.80, 0.06);
+      mannequin.add(handL_h);
 
       const haoriSleeveR = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.95, 0.70), coatMat);
       haoriSleeveR.position.set(0.68, 2.32, 0);
       haoriSleeveR.castShadow = true;
+      haoriSleeveR.userData = { colorRole: '🧥 70% Outerwear (Kimono Sleeve)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
       mannequin.add(haoriSleeveR);
+
+      const handR_h = createHand(false);
+      handR_h.position.set(0.68, 1.80, 0.06);
+      mannequin.add(handR_h);
     }
 
     // =========================================================================
@@ -1879,6 +2027,7 @@
     const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.48), pantMat);
     bagBody.castShadow = true;
     bagBody.receiveShadow = true;
+    bagBody.userData = { colorRole: '👜 10% Leather Bag', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
     bagGroup.add(bagBody);
 
     const bagTrim = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.035, 0.49), darkBronzeMat);
