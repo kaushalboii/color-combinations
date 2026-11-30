@@ -1,5 +1,5 @@
 {
-  "name": "wada-color-studio",
+  "name": "@kaushalboii/color-combinations",
   "version": "1.6.2",
   "description": "Sanzo Wada 348 Curated Historical Japanese Color Harmonies with dynamic UI themes, WCAG contrast verification, 3D runway models, and Tailwind CSS plugin.",
   "main": "index.js",
@@ -26,10 +26,11 @@
     "index.d.ts",
     "tailwind.js",
     "assets/data.js",
-    "assets/models/human.glb",
-    "assets/models/female_human.glb",
     "README.md"
   ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "scripts": {
     "test": "node -e \"const w=require('./index.js'); console.log('Loaded palettes:', w.COMBINATIONS.length); console.log('Palette #1:', w.getPalette(1).color_names);\""
   },

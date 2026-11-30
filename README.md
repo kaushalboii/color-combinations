@@ -14,6 +14,54 @@ Originally published across six volumes in the 1930s as *Haishoku Sōkan* (配�
 
 ---
 
+## 📦 Package Installation (npm & GitHub Packages)
+
+Install the complete dataset, dynamic UI theme engine, and Tailwind CSS plugin directly into any React, Vue, Svelte, Next.js, or Node project:
+
+```bash
+# Via GitHub Packages:
+npm install @kaushalboii/color-combinations
+
+# Or direct from GitHub:
+npm install git+https://github.com/kaushalboii/color-combinations.git
+```
+
+### JavaScript / TypeScript Integration:
+```javascript
+import { getPalette, getRandomPalette, applyTheme, getAccessiblePair } from '@kaushalboii/color-combinations';
+
+// 1. Get a specific historical Japanese harmony (e.g., #6 Grenadine Pink & Deep Indigo)
+const palette = getPalette(6);
+
+// 2. Automatically inject Wada CSS variables into your DOM (--wada-primary, --wada-secondary, --wada-accent):
+applyTheme(palette);
+
+// 3. Guaranteed accessible text & background pair (WCAG AA/AAA):
+const { background, text, ratio } = getAccessiblePair(palette);
+console.log(`Contrast ratio: ${ratio}:1, Background: ${background}, Text: ${text}`);
+```
+
+### Tailwind CSS Plugin:
+```javascript
+// tailwind.config.js
+module.exports = {
+  content: ['./src/**/*.{html,js,jsx,tsx}'],
+  plugins: [
+    require('@kaushalboii/color-combinations/tailwind')
+  ]
+};
+```
+```html
+<!-- Use Wada semantic utility classes anywhere in your UI -->
+<div class="bg-wada-primary text-wada-on-primary p-6 rounded-2xl shadow-md">
+  <button class="bg-wada-secondary text-wada-on-secondary px-4 py-2 rounded-xl border border-wada-accent">
+    Wada Harmony
+  </button>
+</div>
+```
+
+---
+
 ## 📚 Standalone Design Manuals & Specifications (.md)
 
 In addition to the interactive WebGL studio, this repository includes three comprehensive, standalone design manuals available as native markdown specifications:
