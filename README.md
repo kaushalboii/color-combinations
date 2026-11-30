@@ -2,7 +2,7 @@
 ### *A Dictionary of Color Combinations (配色総鑑)*
 
 [![GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-22c55e?style=for-the-badge&logo=github)](https://kaushalboii.github.io/color-combinations/)
-[![Release](https://img.shields.io/badge/Release-v1.5.5-blue?style=for-the-badge)](https://github.com/kaushalboii/color-combinations/releases/tag/v1.5.5)
+[![Release](https://img.shields.io/badge/Release-v1.5.7-blue?style=for-the-badge)](https://github.com/kaushalboii/color-combinations/releases)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_r128-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
@@ -11,6 +11,18 @@ An interactive, responsive digital laboratory and complete historical archive of
 Originally published across six volumes in the 1930s as *Haishoku Sōkan* (配色総鑑), Wada's harmonies pioneered modern color theory by synthesizing traditional Japanese plant and mineral pigments with Western avant-garde movements. In 1954, Wada earned international acclaim by winning the **Academy Award for Best Costume Design** for Teinosuke Kinugasa’s *Gate of Hell* (地獄門).
 
 **Live Studio Web Application**: **[https://kaushalboii.github.io/color-combinations/](https://kaushalboii.github.io/color-combinations/)**
+
+---
+
+## 📚 Standalone Design Manuals & Specifications (.md)
+
+In addition to the interactive WebGL studio, this repository includes three comprehensive, standalone design manuals available as native markdown specifications:
+
+| Specification Manual | Markdown File | Target Discipline | Core Features & Blueprints | Direct Links |
+| :--- | :--- | :--- | :--- | :--- |
+| **Interior Design Manual** | [`INTERIOR_DESIGN_GUIDE.md`](INTERIOR_DESIGN_GUIDE.md) | Interior Architecture & Spatial Design | • Architectural 60-30-10 distribution rule<br>• 5 complete room blueprints (Living, Bedroom, Kitchen, Library, Onsen Bath)<br>• Material specifications (oak, walnut, travertine, brass, washi)<br>• Calibrated lighting temperatures (2200K Sumi to 5000K Daylight) | [📖 Read on GitHub](https://github.com/kaushalboii/color-combinations/blob/main/INTERIOR_DESIGN_GUIDE.md)<br>[📄 Local File](INTERIOR_DESIGN_GUIDE.md) |
+| **Fashion Styling Guide** | [`FASHION_STYLING_GUIDE.md`](FASHION_STYLING_GUIDE.md) | Apparel, Runway & Wardrobe Styling | • Sartorial 70-20-10 proportion framework<br>• Wada's 1954 Oscar-winning costume design (*Gate of Hell*)<br>• Textile physics (melton wool, silk, linen, cordovan leather)<br>• 10-piece seasonal capsule wardrobe matrix | [📖 Read on GitHub](https://github.com/kaushalboii/color-combinations/blob/main/FASHION_STYLING_GUIDE.md)<br>[📄 Local File](FASHION_STYLING_GUIDE.md) |
+| **Curated Master Lookbook** | [`COLOR_COMBINATIONS_LOOKBOOK.md`](COLOR_COMBINATIONS_LOOKBOOK.md) | Unified Cross-Discipline Showcase | • Master lookbook of 25+ iconic Wada harmonies<br>• Dual paired specification: 1 Architectural Blueprint + 1 Haute-Couture Outfit per palette<br>• Exact color roles, HEX, CMYK, and material finish guide | [📖 Read on GitHub](https://github.com/kaushalboii/color-combinations/blob/main/COLOR_COMBINATIONS_LOOKBOOK.md)<br>[📄 Local File](COLOR_COMBINATIONS_LOOKBOOK.md) |
 
 ---
 

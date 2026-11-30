@@ -957,7 +957,7 @@
     renderer.domElement.addEventListener('pointerup', (e) => {
       renderer.domElement.style.cursor = 'grab';
       const dist = Math.hypot(e.clientX - ptrDownPos.x, e.clientY - ptrDownPos.y);
-      if (dist > 7 || Date.now() - ptrDownTime > 400) return;
+      if (dist > 18 || Date.now() - ptrDownTime > 650) return;
 
       const rect = renderer.domElement.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
@@ -967,10 +967,25 @@
       const hits = raycaster.intersectObjects(scene.children, true);
 
       for (let i = 0; i < hits.length; i++) {
-        const obj = hits[i].object;
-        if (obj.userData && obj.userData.colorRole) {
-          const { colorRole, colorName, hexCode, percent } = obj.userData;
+        let obj = hits[i].object;
+        let roleData = null;
+        let curr = obj;
+        while (curr) {
+          if (curr.userData && curr.userData.colorRole) {
+            roleData = curr.userData;
+            break;
+          }
+          curr = curr.parent;
+        }
+
+        if (roleData) {
+          const { colorRole, colorName, hexCode, percent } = roleData;
           copyText(hexCode, `${colorRole}: ${colorName} (${hexCode}) • ${percent}`);
+          playSound('pop');
+          break;
+        } else if (obj && obj.material && obj.material.color) {
+          const hex = '#' + obj.material.color.getHexString();
+          copyText(hex, `3D Surface: ${hex}`);
           playSound('pop');
           break;
         }
@@ -1050,6 +1065,7 @@
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
+    floor.userData = { colorRole: '🪵 Smoked White Oak Hardwood Floor', colorName: 'Natural Oak', hexCode: '#2b241c', percent: 'Plank' };
     scene.add(floor);
 
     // Ground Contact Shadows
@@ -1089,6 +1105,7 @@
     rug.rotation.x = -Math.PI / 2;
     rug.position.set(0, 0.018, 0.6);
     rug.receiveShadow = true;
+    rug.userData = { colorRole: '🧶 Woven Fluted Wool Rug', colorName: 'Warm Ecru', hexCode: '#eee9df', percent: 'Textile' };
     scene.add(rug);
 
     // 60% Wall Envelope with Limewash / Washi Paper Bump
@@ -1101,14 +1118,17 @@
       metalness: 0.01
     });
 
+    const wallData = { colorRole: '🏛️ 60% Wall Envelope', colorName: c0.name, hexCode: c0.hex, percent: '60%' };
     const backWall = new THREE.Mesh(new THREE.BoxGeometry(11.2, 5.6, 0.2), wallMat);
     backWall.position.set(0, 2.8, -2.4);
     backWall.receiveShadow = true;
+    backWall.userData = wallData;
     scene.add(backWall);
 
     const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 5.6, 7.8), wallMat);
     leftWall.position.set(-5.6, 2.8, 1.4);
     leftWall.receiveShadow = true;
+    leftWall.userData = wallData;
     scene.add(leftWall);
 
     // Architectural Skirting Trim (Baseboard)
@@ -1168,14 +1188,17 @@
     const pW = 0.75, pH = 1.4;
     const art1 = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH), new THREE.MeshBasicMaterial({ color: new THREE.Color(c0.hex) }));
     art1.position.set(-0.85, 0, 0);
+    art1.userData = { colorRole: '🎨 Gallery Art Triptych (Tone 1)', colorName: c0.name, hexCode: c0.hex, percent: '60%' };
     artGroup.add(art1);
 
     const art2 = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH), new THREE.MeshBasicMaterial({ color: new THREE.Color(c1.hex) }));
     art2.position.set(0, 0, 0);
+    art2.userData = { colorRole: '🎨 Gallery Art Triptych (Tone 2)', colorName: c1.name, hexCode: c1.hex, percent: '30%' };
     artGroup.add(art2);
 
     const art3 = new THREE.Mesh(new THREE.PlaneGeometry(pW, pH), new THREE.MeshBasicMaterial({ color: new THREE.Color(c2.hex) }));
     art3.position.set(0.85, 0, 0);
+    art3.userData = { colorRole: '🎨 Gallery Art Triptych (Tone 3)', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
     artGroup.add(art3);
     scene.add(artGroup);
 
@@ -1189,10 +1212,12 @@
     });
     const woodMat = new THREE.MeshStandardMaterial({ color: 0x241d18, roughness: 0.55 });
 
+    const sofaData = { colorRole: '🛋️ 30% Japandi Modular Sofa', colorName: c1.name, hexCode: c1.hex, percent: '30%' };
     const sofaBase = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.22, 1.95), woodMat);
     sofaBase.position.set(0, 0.16, 0);
     sofaBase.castShadow = true;
     sofaBase.receiveShadow = true;
+    sofaBase.userData = sofaData;
     sofaGroup.add(sofaBase);
 
     for (let i = -1; i <= 1; i++) {
@@ -1200,6 +1225,7 @@
       seat.position.set(i * 1.42, 0.44, 0.06);
       seat.castShadow = true;
       seat.receiveShadow = true;
+      seat.userData = sofaData;
       sofaGroup.add(seat);
     }
 
@@ -1207,18 +1233,21 @@
     backrest.position.set(0, 0.94, -0.68);
     backrest.castShadow = true;
     backrest.receiveShadow = true;
+    backrest.userData = sofaData;
     sofaGroup.add(backrest);
 
     const armL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.64, 1.95), sofaMat);
     armL.position.set(-2.24, 0.58, 0);
     armL.castShadow = true;
     armL.receiveShadow = true;
+    armL.userData = sofaData;
     sofaGroup.add(armL);
 
     const armR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.64, 1.95), sofaMat);
     armR.position.set(2.24, 0.58, 0);
     armR.castShadow = true;
     armR.receiveShadow = true;
+    armR.userData = sofaData;
     sofaGroup.add(armR);
 
     [[-2.05, -0.85], [2.05, -0.85], [-2.05, 0.85], [2.05, 0.85]].forEach(([x, z]) => {
@@ -1235,11 +1264,13 @@
       bumpScale: 0.016,
       roughness: 0.64
     });
+    const pillowData = { colorRole: '✨ 10% Accent Throw Pillow', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
     const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.24), pillowMat);
     p1.position.set(-1.48, 0.76, -0.32);
     p1.rotation.y = 0.28;
     p1.rotation.z = 0.05;
     p1.castShadow = true;
+    p1.userData = pillowData;
     sofaGroup.add(p1);
 
     const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.24), pillowMat);
@@ -1247,6 +1278,7 @@
     p2.rotation.y = -0.32;
     p2.rotation.z = -0.05;
     p2.castShadow = true;
+    p2.userData = pillowData;
     sofaGroup.add(p2);
 
     scene.add(sofaGroup);
@@ -1262,15 +1294,18 @@
       bumpScale: 0.015,
       roughness: 0.68
     });
+    const chairData = { colorRole: '🪑 10% Accent Lounge Chair', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
     const seatCh = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.32, 1.36), chairMat);
     seatCh.position.set(0, 0.38, 0);
     seatCh.castShadow = true;
     seatCh.receiveShadow = true;
+    seatCh.userData = chairData;
     chairGroup.add(seatCh);
 
     const backCh = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.98, 0.26), chairMat);
     backCh.position.set(0, 0.94, -0.54);
     backCh.castShadow = true;
+    backCh.userData = chairData;
     chairGroup.add(backCh);
 
     const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af37, roughness: 0.35, metalness: 0.85 });
@@ -1290,22 +1325,26 @@
     const tableGroup = new THREE.Group();
     tableGroup.position.set(0, 0, 1.45);
 
+    const tableData = { colorRole: '☕ Honed Dark Stone Table', colorName: 'Smoked Obsidian', hexCode: '#1f2024', percent: 'Stone' };
     const darkStoneMat = new THREE.MeshStandardMaterial({ color: 0x1f2024, roughness: 0.4, metalness: 0.1 });
     const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.07, 40), darkStoneMat);
     tableTop.position.set(0, 0.44, 0);
     tableTop.castShadow = true;
     tableTop.receiveShadow = true;
+    tableTop.userData = tableData;
     tableGroup.add(tableTop);
 
     const tableBase = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.58, 0.4, 32), darkStoneMat);
     tableBase.position.set(0, 0.2, 0);
     tableBase.castShadow = true;
+    tableBase.userData = tableData;
     tableGroup.add(tableBase);
 
     const vaseMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(c0.hex), roughness: 0.45, metalness: 0.1 });
     const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.36, 24), vaseMat);
     vase.position.set(0.24, 0.65, -0.1);
     vase.castShadow = true;
+    vase.userData = { colorRole: '🏺 Ceramic Ikebana Vase', colorName: c0.name, hexCode: c0.hex, percent: '60%' };
     tableGroup.add(vase);
 
     const stemMat = new THREE.MeshStandardMaterial({ color: 0x2b3824, roughness: 0.7 });
@@ -1335,14 +1374,17 @@
     lampGroup.position.set(-3.4, 0, -0.85);
 
     const lampBaseMat = new THREE.MeshStandardMaterial({ color: 0x1a1a1c, roughness: 0.35 });
+    const lampData = { colorRole: '💡 Designer Brass Arc Lamp', colorName: 'Unlacquered Brass', hexCode: '#d4af37', percent: 'Brass' };
     const baseLamp = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.08, 32), lampBaseMat);
     baseLamp.position.set(0, 0.04, 0);
     baseLamp.castShadow = true;
+    baseLamp.userData = lampData;
     lampGroup.add(baseLamp);
 
     const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 3.2, 16), brassMat);
     lampStem.position.set(0, 1.6, 0);
     lampStem.castShadow = true;
+    lampStem.userData = lampData;
     lampGroup.add(lampStem);
 
     const lampCurve = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.6, 16), brassMat);
@@ -1350,11 +1392,13 @@
     lampCurve.rotation.z = -Math.PI / 4;
     lampCurve.rotation.y = Math.PI / 8;
     lampCurve.castShadow = true;
+    lampCurve.userData = lampData;
     lampGroup.add(lampCurve);
 
     const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.48, 0.38, 32), brassMat);
     shade.position.set(1.4, 3.1, 0.58);
     shade.castShadow = true;
+    shade.userData = lampData;
     lampGroup.add(shade);
 
     const lampLight = new THREE.PointLight(lampCol, lampInt, 11, 1.5);
@@ -1525,14 +1569,26 @@
     // =========================================================================
     const mannequin = new THREE.Group();
 
+    // Role specifications
+    const skinData = { colorRole: '👤 Natural Human Runway Model', colorName: 'Warm Ochre Skin Tone', hexCode: '#d9a982', percent: 'Anatomy' };
+    const hairData = { colorRole: '💇 Styled Modern Coiffure', colorName: 'Deep Espresso', hexCode: '#1c1714', percent: 'Hair' };
+    const coatData = { colorRole: '🧥 70% Outerwear (Tailored Silhouette)', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
+    const knitData = { colorRole: '👕 20% Inner Layer (Merino Knitwear)', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
+    const daisData = { colorRole: '🏛️ Architectural Showroom Podium', colorName: 'Smoked Terrazzo', hexCode: '#202024', percent: 'Dais' };
+
+    pedestal.userData = daisData;
+    podTop.userData = daisData;
+
     // Sculpted Human Head Group
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 3.42, 0);
+    headGroup.userData = skinData;
 
     // Anatomical Cranium / Head Form
     const headCranium = new THREE.Mesh(new THREE.SphereGeometry(0.19, 32, 24), skinMat);
     headCranium.scale.set(0.92, 1.16, 1.02);
     headCranium.castShadow = true;
+    headCranium.userData = skinData;
     headGroup.add(headCranium);
 
     // Tapered Jawline & Chin
@@ -1540,21 +1596,25 @@
     jaw.position.set(0, -0.12, 0.035);
     jaw.scale.set(0.88, 1.0, 0.90);
     jaw.castShadow = true;
+    jaw.userData = skinData;
     headGroup.add(jaw);
 
     // Sculpted Nose (Bridge + Tip)
     const noseBridge = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.11, 0.055), skinMat);
     noseBridge.position.set(0, -0.01, 0.185);
     noseBridge.rotation.x = -0.15;
+    noseBridge.userData = skinData;
     headGroup.add(noseBridge);
 
     const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.024, 16, 12), skinMat);
     noseTip.position.set(0, -0.055, 0.202);
+    noseTip.userData = skinData;
     headGroup.add(noseTip);
 
     // Sculpted Lips & Philtrum
     const lips = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.024, 0.032), skinMat);
     lips.position.set(0, -0.115, 0.165);
+    lips.userData = skinData;
     headGroup.add(lips);
 
     // Ears (Auricles)
@@ -1562,11 +1622,13 @@
     const earL = new THREE.Mesh(earGeo, skinMat);
     earL.position.set(-0.18, -0.02, -0.02);
     earL.rotation.y = 0.2;
+    earL.userData = skinData;
     headGroup.add(earL);
 
     const earR = new THREE.Mesh(earGeo, skinMat);
     earR.position.set(0.18, -0.02, -0.02);
     earR.rotation.y = -0.2;
+    earR.userData = skinData;
     headGroup.add(earR);
 
     // Styled Modern Hair Silhouette
@@ -1574,12 +1636,14 @@
     hairCrown.position.set(0, 0.065, -0.025);
     hairCrown.scale.set(0.96, 1.10, 1.05);
     hairCrown.castShadow = true;
+    hairCrown.userData = hairData;
     headGroup.add(hairCrown);
 
     const hairFringe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.14), hairMat);
     hairFringe.position.set(0, 0.15, 0.12);
     hairFringe.rotation.x = -0.35;
     hairFringe.castShadow = true;
+    hairFringe.userData = hairData;
     headGroup.add(hairFringe);
 
     mannequin.add(headGroup);
@@ -1588,6 +1652,7 @@
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.118, 0.28, 32), skinMat);
     neck.position.set(0, 3.16, 0);
     neck.castShadow = true;
+    neck.userData = skinData;
     mannequin.add(neck);
 
     // 20% Inner Layer: Fine-gauge merino rollneck / knitwear
@@ -1627,17 +1692,20 @@
     // Helper: Sculpted Human Hand with Metacarpals, Relaxed Fingers, & Thumb
     function createHand(isLeft) {
       const handGroup = new THREE.Group();
+      handGroup.userData = skinData;
       const sign = isLeft ? -1 : 1;
 
       // Wrist
       const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.052, 0.065, 16), skinMat);
       wrist.position.set(0, 0, 0);
+      wrist.userData = skinData;
       handGroup.add(wrist);
 
       // Metacarpal Palm
       const palm = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.125, 0.038), skinMat);
       palm.position.set(0, -0.075, 0);
       palm.castShadow = true;
+      palm.userData = skinData;
       handGroup.add(palm);
 
       // Naturally Curved Relaxed Fingers
@@ -1645,6 +1713,7 @@
       fingers.position.set(0, -0.175, 0.006);
       fingers.rotation.x = 0.16;
       fingers.castShadow = true;
+      fingers.userData = skinData;
       handGroup.add(fingers);
 
       // Thumb
@@ -1652,6 +1721,7 @@
       thumb.position.set(sign * 0.045, -0.065, 0.018);
       thumb.rotation.set(0.22, 0, sign * -0.42);
       thumb.castShadow = true;
+      thumb.userData = skinData;
       handGroup.add(thumb);
 
       return handGroup;
@@ -1771,12 +1841,14 @@
       deltoidL.position.set(-0.52, 2.92, 0);
       deltoidL.scale.set(1.0, 0.85, 0.95);
       deltoidL.castShadow = true;
+      deltoidL.userData = coatData;
       mannequin.add(deltoidL);
 
       const deltoidR = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), coatMat);
       deltoidR.position.set(0.52, 2.92, 0);
       deltoidR.scale.set(1.0, 0.85, 0.95);
       deltoidR.castShadow = true;
+      deltoidR.userData = coatData;
       mannequin.add(deltoidR);
 
       // Natural sloped shoulder yoke (11° relaxed anatomical drape)
@@ -1784,12 +1856,14 @@
       shoulderYokeL.position.set(-0.28, 2.94, 0);
       shoulderYokeL.rotation.z = -0.19;
       shoulderYokeL.castShadow = true;
+      shoulderYokeL.userData = coatData;
       mannequin.add(shoulderYokeL);
 
       const shoulderYokeR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.18, 0.36), coatMat);
       shoulderYokeR.position.set(0.28, 2.94, 0);
       shoulderYokeR.rotation.z = 0.19;
       shoulderYokeR.castShadow = true;
+      shoulderYokeR.userData = coatData;
       mannequin.add(shoulderYokeR);
 
       // Structured back coat drape with center vent seam
@@ -1800,6 +1874,7 @@
       coatBack.position.set(0, 1.95, -0.02);
       coatBack.castShadow = true;
       coatBack.receiveShadow = true;
+      coatBack.userData = coatData;
       mannequin.add(coatBack);
 
       // Sculpted front coat panels with tailoring depth
@@ -1808,6 +1883,7 @@
       frontPanelL.rotation.y = 0.18;
       frontPanelL.castShadow = true;
       frontPanelL.receiveShadow = true;
+      frontPanelL.userData = coatData;
       mannequin.add(frontPanelL);
 
       const frontPanelR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.58, 0.06), coatMat);
@@ -1815,6 +1891,7 @@
       frontPanelR.rotation.y = -0.18;
       frontPanelR.castShadow = true;
       frontPanelR.receiveShadow = true;
+      frontPanelR.userData = coatData;
       mannequin.add(frontPanelR);
 
       // Tailored collar stand wrapping around nape
@@ -1824,6 +1901,7 @@
       );
       collarStand.position.set(0, 3.12, 0);
       collarStand.castShadow = true;
+      collarStand.userData = coatData;
       mannequin.add(collarStand);
 
       // Sculpted notched lapels with realistic V-neck roll & bevel
@@ -1831,12 +1909,14 @@
       lapelL.position.set(-0.24, 2.66, 0.22);
       lapelL.rotation.set(0.08, 0.22, -0.18);
       lapelL.castShadow = true;
+      lapelL.userData = coatData;
       mannequin.add(lapelL);
 
       const lapelR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.78, 0.05), coatMat);
       lapelR.position.set(0.24, 2.66, 0.22);
       lapelR.rotation.set(0.08, -0.22, 0.18);
       lapelR.castShadow = true;
+      lapelR.userData = coatData;
       mannequin.add(lapelR);
 
       // Natural relaxed sleeves (anatomical 11° outward drop with 8° forward elbow flexion)
@@ -1845,22 +1925,26 @@
       upperSleeveL.position.set(-0.56, 2.62, 0.02);
       upperSleeveL.rotation.set(0.06, 0, 0.18);
       upperSleeveL.castShadow = true;
+      upperSleeveL.userData = coatData;
       mannequin.add(upperSleeveL);
 
       const forearmL = new THREE.Mesh(new THREE.CylinderGeometry(0.126, 0.112, 0.58, 20), coatMat);
       forearmL.position.set(-0.64, 2.06, 0.08);
       forearmL.rotation.set(0.16, 0, 0.08);
       forearmL.castShadow = true;
+      forearmL.userData = coatData;
       mannequin.add(forearmL);
 
       const sleeveCuffL = new THREE.Mesh(new THREE.CylinderGeometry(0.122, 0.122, 0.04, 20), coatMat);
       sleeveCuffL.position.set(-0.67, 1.76, 0.12);
       sleeveCuffL.rotation.set(0.16, 0, 0.08);
+      sleeveCuffL.userData = coatData;
       mannequin.add(sleeveCuffL);
 
       const knitCuffRevealL = new THREE.Mesh(new THREE.CylinderGeometry(0.110, 0.110, 0.03, 20), innerMat);
       knitCuffRevealL.position.set(-0.68, 1.73, 0.13);
       knitCuffRevealL.rotation.set(0.16, 0, 0.08);
+      knitCuffRevealL.userData = knitData;
       mannequin.add(knitCuffRevealL);
 
       const handL = createHand(true);
@@ -1929,21 +2013,25 @@
       jacketBody.position.set(0, 2.48, 0);
       jacketBody.castShadow = true;
       jacketBody.receiveShadow = true;
+      jacketBody.userData = coatData;
       mannequin.add(jacketBody);
 
       const collar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.12, 0.48), coatMat);
       collar.position.set(0, 3.02, 0.02);
       collar.rotation.x = -0.12;
       collar.castShadow = true;
+      collar.userData = coatData;
       mannequin.add(collar);
 
       // Dual chest patch pockets with flaps
       const pocketL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.045), coatMat);
       pocketL.position.set(-0.25, 2.55, 0.30);
+      pocketL.userData = coatData;
       mannequin.add(pocketL);
 
       const pocketR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.26, 0.045), coatMat);
       pocketR.position.set(0.25, 2.55, 0.30);
+      pocketR.userData = coatData;
       mannequin.add(pocketR);
 
       // Relaxed drop-shoulder sleeves
@@ -2024,17 +2112,20 @@
     const bagGroup = new THREE.Group();
     bagGroup.position.set(0.72, 1.54, 0.06);
 
+    const bagData = { colorRole: '👜 10% Structured Leather Tote', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
     const bagBody = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.58, 0.48), pantMat);
     bagBody.castShadow = true;
     bagBody.receiveShadow = true;
-    bagBody.userData = { colorRole: '👜 10% Leather Bag', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
+    bagBody.userData = bagData;
     bagGroup.add(bagBody);
 
     const bagTrim = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.035, 0.49), darkBronzeMat);
     bagTrim.position.set(0, 0.29, 0);
+    bagTrim.userData = bagData;
     bagGroup.add(bagTrim);
 
     const handle = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.016, 16, 28, Math.PI), pantMat);
+    handle.userData = bagData;
     handle.rotation.y = Math.PI / 2;
     handle.position.set(0, 0.29, 0);
     handle.castShadow = true;
@@ -2632,14 +2723,39 @@
             ${realWorld3DMode === '3d' ? `
               <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
                 <div id="interior-3d-lab-stage" class="w-full h-full flex-1"></div>
-                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span></span>
-                  <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
-                    <button class="btn-3d-autorotate px-2.5 py-1 rounded text-[10px] font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/75 text-white/90 hover:bg-black/90'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('perspective')">Perspective</button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('front')">Front</button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('top')">Top-Down</button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('lounge')">Lounge</button>
+                <!-- Top-Left Interaction Status Badge -->
+                <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
+                  <span class="text-[10px] sm:text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 flex items-center gap-1.5 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="hidden sm:inline">3D Raycast Active • Click any surface to copy hex</span>
+                    <span class="sm:hidden">Tap surface to inspect</span>
+                  </span>
+                </div>
+                <!-- Centered Responsive Floating Dock -->
+                <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
+                  <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                    <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                      ${ICONS.orbit}
+                      <span>Orbit</span>
+                    </span>
+                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
+                    <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                      ${ICONS.turntable}
+                      <span>Rotate</span>
+                    </button>
+                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('perspective')">
+                      <span class="sm:hidden">45°</span><span class="hidden sm:inline">Perspective</span>
+                    </button>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('front')">
+                      <span class="sm:hidden">Front</span><span class="hidden sm:inline">Front View</span>
+                    </button>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('top')">
+                      <span class="sm:hidden">Top</span><span class="hidden sm:inline">Top-Down</span>
+                    </button>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('lounge')">
+                      <span class="sm:hidden">Lounge</span><span class="hidden sm:inline">Lounge Focus</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -2987,14 +3103,39 @@
             ${realWorld3DMode === '3d' ? `
               <div class="relative w-full rounded-xl overflow-hidden border border-[var(--wada-border)] bg-[#121215] shadow-inner select-none flex flex-col" style="aspect-ratio: 16/9; min-height: 380px;">
                 <div id="fashion-3d-lab-stage" class="w-full h-full flex-1"></div>
-                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                  <span class="text-[10px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span></span>
-                  <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
-                    <button class="btn-3d-autorotate px-2.5 py-1 rounded text-[10px] font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/75 text-white/90 hover:bg-black/90'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('full')">Full Body</button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('angle')">Front Runway</button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('side')">Profile</button>
-                    <button class="px-2.5 py-1 rounded text-[10px] font-semibold bg-black/75 hover:bg-black/90 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('torso')">Torso</button>
+                <!-- Top-Left Interaction Status Badge -->
+                <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
+                  <span class="text-[10px] sm:text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 flex items-center gap-1.5 shadow-sm">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="hidden sm:inline">Human Runway Model • Click garments to copy hex</span>
+                    <span class="sm:hidden">Tap garments to inspect</span>
+                  </span>
+                </div>
+                <!-- Centered Responsive Floating Dock -->
+                <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
+                  <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                    <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                      ${ICONS.orbit}
+                      <span>Orbit</span>
+                    </span>
+                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
+                    <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                      ${ICONS.turntable}
+                      <span>Rotate</span>
+                    </button>
+                    <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('full')">
+                      <span class="sm:hidden">Full</span><span class="hidden sm:inline">Full Body</span>
+                    </button>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('angle')">
+                      <span class="sm:hidden">Runway</span><span class="hidden sm:inline">Front Runway</span>
+                    </button>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('side')">
+                      <span class="sm:hidden">Profile</span><span class="hidden sm:inline">Profile</span>
+                    </button>
+                    <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('torso')">
+                      <span class="sm:hidden">Torso</span><span class="hidden sm:inline">Torso</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -3281,32 +3422,49 @@
     return `
       <div class="flex flex-col gap-6">
 
+        <div class="p-5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3">
+            <span class="hanko-seal text-xs py-1 px-2.5">指針帖</span>
+            <div>
+              <h4 class="font-bold text-base text-[var(--wada-text)]">Sanzo Wada Architectural &amp; Styling Specifications (.md)</h4>
+              <p class="text-xs text-[var(--wada-text-muted)] mt-0.5">Three complete, standalone design manuals available in native GitHub Markdown and local text format.</p>
+            </div>
+          </div>
+          <a href="https://github.com/kaushalboii/color-combinations" target="_blank" class="btn-wada-secondary text-xs flex items-center justify-center gap-1.5 whitespace-nowrap self-start sm:self-auto py-2 px-3.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            <span>View GitHub Repository</span>
+          </a>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           
           <!-- Doc 1: Interior Design Guide -->
-          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-4">
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-5">
             <div>
-              <div class="flex items-center gap-2 mb-2">
+              <div class="flex items-center gap-2 mb-2.5">
                 <span class="hanko-seal text-[10px] py-0.5 px-2">空間指針</span>
                 <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">INTERIOR_DESIGN_GUIDE.md</span>
               </div>
               <h3 class="font-bold text-base text-[var(--wada-text)]">Interior Design &amp; Architectural Manual</h3>
               <p class="text-xs text-[var(--wada-text-muted)] mt-2 leading-relaxed">
-                Comprehensive guide to the 60-30-10 rule, room-by-room blueprints (Living room, bedroom, kitchen, library, spa bath), material translation (oak, walnut, travertine, brass, washi), and lighting color temperatures (2200K–5000K).
+                Comprehensive guide to the 60-30-10 rule, 5 room blueprints (Living Room, Bedroom, Kitchen, Library, Spa Onsen Bath), material translations (oak, walnut, travertine, brass, washi), and lighting color temperatures (2200K–5000K).
               </p>
             </div>
-            <div class="pt-4 border-t border-[var(--wada-border)]">
-              <a href="docs/INTERIOR_DESIGN_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5">
-                <span>Open Interior Guide (.md)</span>
+            <div class="pt-4 border-t border-[var(--wada-border)] flex flex-col gap-2">
+              <a href="https://github.com/kaushalboii/color-combinations/blob/main/INTERIOR_DESIGN_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5 shadow-xs">
+                <span>Read Formatted on GitHub (.md)</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+              </a>
+              <a href="INTERIOR_DESIGN_GUIDE.md" target="_blank" class="btn-wada-secondary text-[11px] w-full text-center py-1.5 flex items-center justify-center gap-1 font-mono-code">
+                <span>Open Local File</span>
               </a>
             </div>
           </div>
 
           <!-- Doc 2: Fashion Styling Guide -->
-          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-4">
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-5">
             <div>
-              <div class="flex items-center gap-2 mb-2">
+              <div class="flex items-center gap-2 mb-2.5">
                 <span class="hanko-seal text-[10px] py-0.5 px-2">服飾指針</span>
                 <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">FASHION_STYLING_GUIDE.md</span>
               </div>
@@ -3315,18 +3473,21 @@
                 Sartorial rules celebrating Wada's 1954 Oscar-winning costume design for <em>Gate of Hell</em>. Explores the 70-20-10 wardrobe ratio, fabric physics (melton wool, mulberry silk, Irish linen, cordovan leather), and 10-piece capsule wardrobes.
               </p>
             </div>
-            <div class="pt-4 border-t border-[var(--wada-border)]">
-              <a href="docs/FASHION_STYLING_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5">
-                <span>Open Fashion Guide (.md)</span>
+            <div class="pt-4 border-t border-[var(--wada-border)] flex flex-col gap-2">
+              <a href="https://github.com/kaushalboii/color-combinations/blob/main/FASHION_STYLING_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5 shadow-xs">
+                <span>Read Formatted on GitHub (.md)</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+              </a>
+              <a href="FASHION_STYLING_GUIDE.md" target="_blank" class="btn-wada-secondary text-[11px] w-full text-center py-1.5 flex items-center justify-center gap-1 font-mono-code">
+                <span>Open Local File</span>
               </a>
             </div>
           </div>
 
           <!-- Doc 3: Color Combinations Lookbook -->
-          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-4">
+          <div class="p-6 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col justify-between gap-5">
             <div>
-              <div class="flex items-center gap-2 mb-2">
+              <div class="flex items-center gap-2 mb-2.5">
                 <span class="hanko-seal text-[10px] py-0.5 px-2">配色見本帖</span>
                 <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">COLOR_COMBINATIONS_LOOKBOOK.md</span>
               </div>
@@ -3335,10 +3496,13 @@
                 Curated master lookbook covering 25+ iconic Wada combinations across 2, 3, and 4-color palettes. Each palette features an exact Interior Blueprint + Complete Outfit Formulation with material and fabric specs.
               </p>
             </div>
-            <div class="pt-4 border-t border-[var(--wada-border)]">
-              <a href="docs/COLOR_COMBINATIONS_LOOKBOOK.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5">
-                <span>Open Lookbook (.md)</span>
+            <div class="pt-4 border-t border-[var(--wada-border)] flex flex-col gap-2">
+              <a href="https://github.com/kaushalboii/color-combinations/blob/main/COLOR_COMBINATIONS_LOOKBOOK.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5 shadow-xs">
+                <span>Read Formatted on GitHub (.md)</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+              </a>
+              <a href="COLOR_COMBINATIONS_LOOKBOOK.md" target="_blank" class="btn-wada-secondary text-[11px] w-full text-center py-1.5 flex items-center justify-center gap-1 font-mono-code">
+                <span>Open Local File</span>
               </a>
             </div>
           </div>
@@ -3840,6 +4004,23 @@
 
   // Switch Studio Tab
   function switchStudioTab(tabName) {
+    if (tabName === 'guides') {
+      activeTab = 'realworld';
+      realWorldMode = 'docs';
+      document.querySelectorAll('.studio-nav-tab').forEach((tab) => {
+        tab.classList.toggle('active', tab.getAttribute('data-tab') === 'guides');
+      });
+      document.getElementById('panel-gallery').classList.add('hidden');
+      const panelRw = document.getElementById('panel-realworld');
+      if (panelRw) panelRw.classList.remove('hidden');
+      document.getElementById('panel-simulator').classList.add('hidden');
+      document.getElementById('panel-poster').classList.add('hidden');
+      document.getElementById('panel-accessibility').classList.add('hidden');
+      document.getElementById('panel-export').classList.add('hidden');
+      playSound('tick');
+      renderRealWorldLab();
+      return;
+    }
     activeTab = tabName;
     document.querySelectorAll('.studio-nav-tab').forEach((tab) => {
       tab.classList.toggle('active', tab.getAttribute('data-tab') === tabName);
@@ -4108,16 +4289,40 @@
             <div class="relative w-full rounded-2xl overflow-hidden bg-[#121215] border border-[var(--wada-border)] shadow-md flex flex-col" style="aspect-ratio: 16/9; min-height: 350px; max-height: 520px;">
               <div id="quick-inspector-3d-stage" class="w-full h-full flex-1"></div>
               
-              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                <span class="text-[11px] font-mono-code px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">
-                  ${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span>
+              <!-- Top-Left Interaction Status Badge -->
+              <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
+                <span class="text-[10px] sm:text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 flex items-center gap-1.5 shadow-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="hidden sm:inline">3D Raycast Active • Tap surface to inspect color</span>
+                  <span class="sm:hidden">Tap surface to inspect</span>
                 </span>
-                <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
-                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-md text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/80 text-white/90 hover:bg-black/95'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('perspective')">Perspective 45°</button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('front')">Front View</button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('top')">Top-Down</button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('lounge')">Lounge Focus</button>
+              </div>
+
+              <!-- Centered Responsive Floating Dock -->
+              <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
+                <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                  <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                    ${ICONS.orbit}
+                    <span>Orbit</span>
+                  </span>
+                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
+                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                    ${ICONS.turntable}
+                    <span>Rotate</span>
+                  </button>
+                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('perspective')">
+                    <span class="sm:hidden">45°</span><span class="hidden sm:inline">Perspective</span>
+                  </button>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('front')">
+                    <span class="sm:hidden">Front</span><span class="hidden sm:inline">Front View</span>
+                  </button>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('top')">
+                    <span class="sm:hidden">Top</span><span class="hidden sm:inline">Top-Down</span>
+                  </button>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('lounge')">
+                    <span class="sm:hidden">Lounge</span><span class="hidden sm:inline">Lounge Focus</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -4217,16 +4422,40 @@
             <div class="relative w-full rounded-2xl overflow-hidden bg-[#121215] border border-[var(--wada-border)] shadow-md flex flex-col" style="aspect-ratio: 16/9; min-height: 350px; max-height: 520px;">
               <div id="quick-inspector-3d-stage-fashion" class="w-full h-full flex-1"></div>
               
-              <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between flex-wrap gap-2 pointer-events-none">
-                <span class="text-[11px] font-mono-code px-3 py-1 rounded-full bg-black/80 backdrop-blur-md text-white/90 border border-white/10 pointer-events-auto flex items-center gap-1.5 shadow-sm">
-                  ${ICONS.orbit} <span>Orbit 360°</span> <span class="opacity-40">•</span> ${ICONS.zoom} <span>Pinch / Zoom</span>
+              <!-- Top-Left Interaction Status Badge -->
+              <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
+                <span class="text-[10px] sm:text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 flex items-center gap-1.5 shadow-sm">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                  <span class="hidden sm:inline">Human Runway Model • Tap garments to inspect color</span>
+                  <span class="sm:hidden">Tap garments to inspect</span>
                 </span>
-                <div class="flex items-center gap-1 pointer-events-auto flex-wrap">
-                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-md text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white' : 'bg-black/80 text-white/90 hover:bg-black/95'} border border-white/15 backdrop-blur-md transition-colors flex items-center gap-1 shadow-sm" onclick="window.toggle3DAutoRotate()" title="Toggle Turntable 360° Auto-Rotate">${ICONS.turntable} <span>Rotate</span></button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('full')">Full Body 45°</button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('angle')">Front Runway</button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('side')">Profile Side</button>
-                  <button class="px-2.5 py-1 rounded-md text-xs font-semibold bg-black/80 hover:bg-black/95 text-white border border-white/15 backdrop-blur-md transition-colors" onclick="window.set3DCameraAngle('torso')">Torso Detail</button>
+              </div>
+
+              <!-- Centered Responsive Floating Dock -->
+              <div class="absolute bottom-2.5 sm:bottom-3 inset-x-2 sm:inset-x-3 flex justify-center pointer-events-none z-10">
+                <div class="flex items-center gap-1 bg-black/85 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-white/15 shadow-xl overflow-x-auto no-scrollbar pointer-events-auto max-w-full">
+                  <span class="text-[10px] font-mono-code text-white/60 px-2 py-0.5 flex items-center gap-1 whitespace-nowrap hidden md:flex">
+                    ${ICONS.orbit}
+                    <span>Orbit</span>
+                  </span>
+                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0 hidden md:block"></div>
+                  <button class="btn-3d-autorotate px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold ${current3DAutoRotate ? 'bg-[var(--wada-vermilion)] text-white shadow-xs' : 'text-white/80 hover:text-white hover:bg-white/15'} transition-all flex items-center gap-1 whitespace-nowrap flex-shrink-0" onclick="window.toggle3DAutoRotate()" title="Turntable 360° Auto-Rotate">
+                    ${ICONS.turntable}
+                    <span>Rotate</span>
+                  </button>
+                  <div class="w-px h-3.5 bg-white/20 my-auto flex-shrink-0"></div>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('full')">
+                    <span class="sm:hidden">Full</span><span class="hidden sm:inline">Full Body</span>
+                  </button>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('angle')">
+                    <span class="sm:hidden">Runway</span><span class="hidden sm:inline">Front Runway</span>
+                  </button>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('side')">
+                    <span class="sm:hidden">Profile</span><span class="hidden sm:inline">Profile</span>
+                  </button>
+                  <button class="px-2.5 py-1 rounded-xl text-[10px] sm:text-xs font-semibold text-white/85 hover:text-white hover:bg-white/15 transition-all whitespace-nowrap flex-shrink-0" onclick="window.set3DCameraAngle('torso')">
+                    <span class="sm:hidden">Torso</span><span class="hidden sm:inline">Torso</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -4387,47 +4616,137 @@
           </table>
         </div>
       `;
+    } else if (quickInspectorActiveTab === 'guides') {
+      tabBodyHtml = `
+        <div class="flex flex-col gap-6">
+          <div class="p-4 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+            <div class="flex items-center gap-2.5">
+              <span class="hanko-seal text-[10px] py-0.5 px-2">指針帖</span>
+              <div>
+                <h4 class="font-bold text-sm text-[var(--wada-text)]">Sanzo Wada Standalone Design Manuals (.md)</h4>
+                <p class="text-xs text-[var(--wada-text-muted)]">Complete historical &amp; modern architectural, wardrobe, and combination manuals.</p>
+              </div>
+            </div>
+            <a href="https://github.com/kaushalboii/color-combinations" target="_blank" class="btn-wada-secondary text-xs flex items-center justify-center gap-1.5 whitespace-nowrap self-start sm:self-auto">
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              <span>GitHub Repo</span>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Guide 1 -->
+            <div class="p-5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="hanko-seal text-[10px] py-0.5 px-2">空間指針</span>
+                  <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">INTERIOR_DESIGN_GUIDE.md</span>
+                </div>
+                <h5 class="font-bold text-sm text-[var(--wada-text)]">Interior Design &amp; Architectural Manual</h5>
+                <p class="text-xs text-[var(--wada-text-muted)] mt-2 leading-relaxed">
+                  Architectural 60-30-10 rule, 5 room blueprints (Living, Bedroom, Kitchen, Library, Onsen Bath), materials &amp; 3D WebGL specifications.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-[var(--wada-border)] flex flex-col gap-2">
+                <a href="https://github.com/kaushalboii/color-combinations/blob/main/INTERIOR_DESIGN_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5 shadow-xs">
+                  <span>Read on GitHub (.md)</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                </a>
+                <a href="INTERIOR_DESIGN_GUIDE.md" target="_blank" class="btn-wada-secondary text-[11px] w-full text-center py-1.5 flex items-center justify-center gap-1 font-mono-code">
+                  <span>Direct Raw File</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Guide 2 -->
+            <div class="p-5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="hanko-seal text-[10px] py-0.5 px-2">服飾指針</span>
+                  <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">FASHION_STYLING_GUIDE.md</span>
+                </div>
+                <h5 class="font-bold text-sm text-[var(--wada-text)]">Fashion Styling &amp; Apparel Guide</h5>
+                <p class="text-xs text-[var(--wada-text-muted)] mt-2 leading-relaxed">
+                  Sartorial 70-20-10 wardrobe rule, Wada's 1954 Oscar-winning costume design for <em>Gate of Hell</em>, fabric physics &amp; 3D runway specifications.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-[var(--wada-border)] flex flex-col gap-2">
+                <a href="https://github.com/kaushalboii/color-combinations/blob/main/FASHION_STYLING_GUIDE.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5 shadow-xs">
+                  <span>Read on GitHub (.md)</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                </a>
+                <a href="FASHION_STYLING_GUIDE.md" target="_blank" class="btn-wada-secondary text-[11px] w-full text-center py-1.5 flex items-center justify-center gap-1 font-mono-code">
+                  <span>Direct Raw File</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Guide 3 -->
+            <div class="p-5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2 mb-2">
+                  <span class="hanko-seal text-[10px] py-0.5 px-2">配色見本帖</span>
+                  <span class="text-[11px] font-mono-code text-[var(--wada-text-muted)]">COLOR_COMBINATIONS_LOOKBOOK.md</span>
+                </div>
+                <h5 class="font-bold text-sm text-[var(--wada-text)]">Curated Master Lookbook</h5>
+                <p class="text-xs text-[var(--wada-text-muted)] mt-2 leading-relaxed">
+                  25+ iconic Wada combinations across 2, 3, and 4-color palettes with exact Architectural Blueprints + Fashion Formulations.
+                </p>
+              </div>
+              <div class="pt-3 border-t border-[var(--wada-border)] flex flex-col gap-2">
+                <a href="https://github.com/kaushalboii/color-combinations/blob/main/COLOR_COMBINATIONS_LOOKBOOK.md" target="_blank" class="btn-wada-primary text-xs w-full text-center py-2 flex items-center justify-center gap-1.5 shadow-xs">
+                  <span>Read on GitHub (.md)</span>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+                </a>
+                <a href="COLOR_COMBINATIONS_LOOKBOOK.md" target="_blank" class="btn-wada-secondary text-[11px] w-full text-center py-1.5 flex items-center justify-center gap-1 font-mono-code">
+                  <span>Direct Raw File</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     card.innerHTML = `
-      <!-- Sticky Modal Top Header (Clean, Aligned, No 'undefined') -->
-      <div class="sticky top-0 z-30 px-5 sm:px-6 py-4 border-b border-[var(--wada-border)] bg-[var(--wada-surface)]/95 backdrop-blur-md flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <span class="hanko-seal text-[10px] py-0.5 px-2 flex-shrink-0">見本帖</span>
+      <!-- Sticky Modal Top Header (Clean, Aligned, Responsive) -->
+      <div class="sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)]/95 backdrop-blur-md flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+          <span class="hanko-seal text-[10px] py-0.5 px-1.5 sm:px-2 flex-shrink-0">見本帖</span>
           <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="font-mono-code font-bold text-base sm:text-lg text-[var(--wada-text)]">Palette #${combo.id}</h3>
-              <span class="text-xs sm:text-sm font-semibold text-[var(--wada-text-muted)] truncate">${colorNamesStr}</span>
-              <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border border-[var(--wada-border)] flex-shrink-0">${combo.color_count} Colors</span>
+            <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <h3 class="font-mono-code font-bold text-sm sm:text-lg text-[var(--wada-text)]">Palette #${combo.id}</h3>
+              <span class="text-xs sm:text-sm font-semibold text-[var(--wada-text-muted)] truncate max-w-[130px] sm:max-w-xs">${colorNamesStr}</span>
+              <span class="hidden sm:inline text-[10px] uppercase font-bold px-2 py-0.5 rounded-full bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border border-[var(--wada-border)] flex-shrink-0">${combo.color_count} Colors</span>
             </div>
-            <div class="text-[11px] text-[var(--wada-text-muted)] mt-0.5">
+            <div class="text-[10px] sm:text-[11px] text-[var(--wada-text-muted)] mt-0.5 truncate">
               Historical Japanese Harmony • Contrast: <strong class="text-[var(--wada-text)]">${combo.max_contrast}:1</strong>
             </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <!-- Prev / Next Navigation -->
           <div class="flex items-center rounded-lg border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] p-0.5 text-xs">
-            <button class="px-2.5 py-1 rounded hover:bg-[var(--wada-surface)] text-[var(--wada-text)] flex items-center gap-1 font-mono-code transition-colors" onclick="window.navQuickInspectorPalette(-1)" title="Previous Palette (Left Arrow)">
+            <button class="p-1 sm:px-2 sm:py-1 rounded hover:bg-[var(--wada-surface)] text-[var(--wada-text)] flex items-center gap-1 font-mono-code transition-colors" onclick="window.navQuickInspectorPalette(-1)" title="Previous Palette (Left Arrow)">
               ${ICONS.arrowLeft}
-              <span class="hidden sm:inline">Prev</span>
+              <span class="hidden md:inline">Prev</span>
             </button>
             <span class="text-[var(--wada-text-subtle)] px-0.5">|</span>
-            <button class="px-2.5 py-1 rounded hover:bg-[var(--wada-surface)] text-[var(--wada-text)] flex items-center gap-1 font-mono-code transition-colors" onclick="window.navQuickInspectorPalette(1)" title="Next Palette (Right Arrow)">
-              <span class="hidden sm:inline">Next</span>
+            <button class="p-1 sm:px-2 sm:py-1 rounded hover:bg-[var(--wada-surface)] text-[var(--wada-text)] flex items-center gap-1 font-mono-code transition-colors" onclick="window.navQuickInspectorPalette(1)" title="Next Palette (Right Arrow)">
+              <span class="hidden md:inline">Next</span>
               ${ICONS.arrowRight}
             </button>
           </div>
 
           <!-- Open Fullscreen Lab Button -->
-          <button class="btn-wada-primary text-xs py-1.5 px-3 flex items-center gap-1.5 shadow-xs" onclick="window.selectPalette(${combo.id}); window.switchStudioTab('realworld'); window.closeQuickInspector();" title="Open in Fullscreen Interior &amp; Fashion Lab">
+          <button class="btn-wada-primary text-xs py-1.5 px-2 sm:px-3 flex items-center gap-1 sm:gap-1.5 shadow-xs whitespace-nowrap" onclick="window.selectPalette(${combo.id}); window.switchStudioTab('realworld'); window.closeQuickInspector();" title="Open in Fullscreen Interior &amp; Fashion Lab">
             ${ICONS.interiorRoom}
-            <span>Open Full Lab</span>
+            <span class="hidden sm:inline">Open Full Lab</span>
+            <span class="sm:hidden">Lab</span>
           </button>
 
           <!-- Close Modal (Esc) -->
-          <button class="btn-wada-icon w-8 h-8 rounded-full" onclick="window.closeQuickInspector()" title="Close Inspector (Esc)">
+          <button class="btn-wada-icon w-8 h-8 rounded-full flex-shrink-0" onclick="window.closeQuickInspector()" title="Close Inspector (Esc)">
             ${ICONS.close}
           </button>
         </div>
@@ -4470,6 +4789,10 @@
         <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
           ${ICONS.wcagContrast}
           <span>WCAG Contrast</span>
+        </button>
+        <button class="px-3 py-1.5 rounded-lg font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+          <span>Design Guides (.md)</span>
         </button>
       </div>
 
@@ -4534,6 +4857,11 @@
   window.toggle3DAutoRotate = toggle3DAutoRotate;
   window.getTextContrastColor = getTextContrastColor;
   window.copyPaletteExport = copyPaletteExport;
+  window.copyText = copyText;
+  window.selectPalette = selectPalette;
+  window.selectStudioPalette = selectPalette;
+  window.showToast = showToast;
+  window.playSound = playSound;
 
   window.togglePaletteBookmark = function (id) {
     if (bookmarks.has(id)) {
