@@ -179,6 +179,18 @@
     return color.hex.toLowerCase();
   }
 
+  // Dynamic Text Contrast Helper (Returns optimal readable text color: dark or light)
+  function getTextContrastColor(hex) {
+    if (!hex) return '#ffffff';
+    let c = String(hex).replace('#', '').trim();
+    if (c.length === 3) c = c.split('').map((x) => x + x).join('');
+    const r = parseInt(c.substring(0, 2), 16) || 0;
+    const g = parseInt(c.substring(2, 4), 16) || 0;
+    const b = parseInt(c.substring(4, 6), 16) || 0;
+    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+    return yiq >= 148 ? '#141416' : '#ffffff';
+  }
+
   // Copy with Toast
   function copyText(text, label = 'Copied to clipboard!') {
     navigator.clipboard.writeText(text).then(() => {
@@ -303,9 +315,19 @@
     // Color bars
     const barsHtml = combo.colors.map((c, i) => {
       const val = formatColor(c, activeColorFormat);
+      const textCol = getTextContrastColor(c.hex);
+      const isDarkText = textCol === '#141416';
       return `
-        <div class="hero-palette-bar flex-1 h-32 sm:h-40 flex flex-col justify-end p-4 cursor-pointer group" style="background-color: ${c.hex};" onclick="window.openQuickInspector(${combo.id})" title="Click to open 3D Spatial Model & Fashion • ${c.name} (${val})">
-          <div class="bg-black/85 backdrop-blur-md text-white p-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-between shadow-lg">
+        <div class="hero-palette-bar flex-1 h-32 sm:h-40 flex flex-col justify-end p-3 sm:p-4 cursor-pointer group relative overflow-hidden" style="background-color: ${c.hex};" onclick="window.openQuickInspector(${combo.id})" title="Click to open 3D Spatial Model & Fashion • ${c.name} (${val})">
+          
+          <!-- Persistent Base Label with High-Contrast Typography -->
+          <div class="transition-opacity duration-200 group-hover:opacity-0 flex flex-col justify-end select-none">
+            <span class="text-[11px] sm:text-xs font-extrabold truncate ${isDarkText ? 'text-zinc-900 drop-shadow-xs' : 'text-white drop-shadow-sm'}">${c.name}</span>
+            <span class="font-mono-code text-[10px] sm:text-[11px] font-semibold ${isDarkText ? 'text-zinc-800/90' : 'text-white/90'}">${val}</span>
+          </div>
+
+          <!-- Interactive Hover Action Popover -->
+          <div class="bg-black/85 backdrop-blur-md text-white p-2 sm:p-2.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-between shadow-lg absolute inset-x-2 bottom-2 sm:inset-x-3 sm:bottom-3 z-10">
             <div class="min-w-0 pr-2">
               <div class="font-bold text-xs truncate">${c.name}</div>
               <div class="font-mono-code text-[11px] text-zinc-300 mt-0.5">${val}</div>
@@ -453,9 +475,19 @@
 
         const swatches = combo.colors.map((c) => {
           const val = formatColor(c, activeColorFormat);
+          const textCol = getTextContrastColor(c.hex);
+          const isDarkText = textCol === '#141416';
           return `
-            <div class="swatch-interactive flex-1 h-32 flex flex-col justify-end p-2 relative cursor-pointer" style="background-color: ${c.hex};" title="Click to view 3D Spatial Model &amp; Fashion • ${c.name} (${val})">
-              <div class="swatch-quick-bar bg-black/80 backdrop-blur-sm text-white p-1.5 rounded-lg text-center flex items-center justify-between shadow-xs">
+            <div class="swatch-interactive flex-1 h-32 flex flex-col justify-end p-2 relative cursor-pointer overflow-hidden" style="background-color: ${c.hex};" title="Click to view 3D Spatial Model &amp; Fashion • ${c.name} (${val})">
+              
+              <!-- Clean Default Minimal Label -->
+              <div class="transition-opacity duration-150 group-hover:opacity-0 select-none pb-0.5 px-0.5">
+                <span class="text-[10px] font-bold block truncate leading-tight ${isDarkText ? 'text-zinc-900 drop-shadow-xs' : 'text-white drop-shadow-sm'}">${c.name}</span>
+                <span class="font-mono-code text-[9px] font-semibold block ${isDarkText ? 'text-zinc-800/85' : 'text-white/85'}">${val}</span>
+              </div>
+
+              <!-- Hover Flyout Bar -->
+              <div class="swatch-quick-bar bg-black/85 backdrop-blur-sm text-white p-1.5 rounded-lg text-center flex items-center justify-between shadow-xs absolute inset-x-1.5 bottom-1.5 z-10">
                 <div class="min-w-0 pr-1 text-left flex-1">
                   <div class="text-[10px] font-bold truncate leading-tight">${c.name}</div>
                   <div class="font-mono-code text-[9px] text-zinc-300 mt-0.5">${val}</div>
@@ -2313,10 +2345,10 @@
           <div class="flex items-center gap-3">
             <span class="hanko-seal text-[11px] py-0.5 px-2">空間と服飾</span>
             <div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 <span class="font-mono-code font-bold text-base text-[var(--wada-text)]">Palette #${combo.id}</span>
-                <span class="text-xs text-[var(--wada-text-muted)] font-serif">${combo.name_jp}</span>
-                <span class="text-xs text-[var(--wada-text-subtle)] font-medium">• ${combo.name_en}</span>
+                <span class="text-xs text-[var(--wada-text-muted)] font-medium">• ${combo.color_names.join(' • ')}</span>
+                <span class="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border border-[var(--wada-border)]">${combo.combination_type}</span>
               </div>
               <p class="text-xs text-[var(--wada-text-muted)] mt-0.5">
                 Real-world translation into architectural interior spaces &amp; sartorial wardrobe styling.
@@ -3372,7 +3404,7 @@
             <div class="w-full h-44 rounded-xl shadow-inner border border-black/10 transition-all" style="background: ${gradientCss};"></div>
             <div class="flex justify-between items-center mt-1">
               <span class="text-xs font-mono-code text-[var(--wada-text-muted)] truncate max-w-xs">${gradientCss}</span>
-              <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText('background: ${gradientCss};')">
+              <button class="btn-wada-secondary text-xs" onclick="window.copyText('background: ${gradientCss};', 'Copied CSS Mesh Gradient!')">
                 ${ICONS.copy}
                 <span>Copy CSS</span>
               </button>
@@ -3516,6 +3548,25 @@
     `;
   }
 
+  // Copy Palette Export Snippet
+  function copyPaletteExport(type) {
+    const combo = currentPalette;
+    if (!combo) return;
+    if (type === 'css') {
+      const code = `:root {\n` + combo.colors.map((c, i) => `  --wada-color-${i + 1}: ${c.hex}; /* ${c.name} */`).join('\n') + `\n}`;
+      copyText(code, `Copied Palette #${combo.id} CSS Variables!`);
+    } else if (type === 'tailwind') {
+      const code = `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        wada: {\n` + combo.colors.map((c, i) => `          '${i + 1}': '${c.hex}', // ${c.name}`).join('\n') + `\n        }\n      }\n    }\n  }\n};`;
+      copyText(code, `Copied Palette #${combo.id} Tailwind Config!`);
+    } else if (type === 'scss') {
+      const code = combo.colors.map((c, i) => `$wada-color-${i + 1}: ${c.hex}; // ${c.name}`).join('\n');
+      copyText(code, `Copied Palette #${combo.id} SCSS Variables!`);
+    } else if (type === 'json') {
+      const code = JSON.stringify(combo, null, 2);
+      copyText(code, `Copied Palette #${combo.id} JSON Data!`);
+    }
+  }
+
   // Render Export Lab (Tab 5)
   function renderExportLab() {
     const lab = document.getElementById('lab-export-content');
@@ -3536,7 +3587,7 @@
         <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
             <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">CSS Custom Properties</span>
-            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${cssCode}\`)">${ICONS.copy}<span>Copy CSS</span></button>
+            <button class="btn-wada-secondary text-xs" onclick="window.copyPaletteExport('css')">${ICONS.copy}<span>Copy CSS</span></button>
           </div>
           <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code overflow-x-auto border border-[var(--wada-border)]"><code>${cssCode}</code></pre>
         </div>
@@ -3545,7 +3596,7 @@
         <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
             <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">Tailwind Config Preset</span>
-            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${tailwindCode}\`)">${ICONS.copy}<span>Copy Tailwind</span></button>
+            <button class="btn-wada-secondary text-xs" onclick="window.copyPaletteExport('tailwind')">${ICONS.copy}<span>Copy Tailwind</span></button>
           </div>
           <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code overflow-x-auto border border-[var(--wada-border)]"><code>${tailwindCode}</code></pre>
         </div>
@@ -3554,7 +3605,7 @@
         <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
             <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">SCSS / SASS Variables</span>
-            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${scssCode}\`)">${ICONS.copy}<span>Copy SCSS</span></button>
+            <button class="btn-wada-secondary text-xs" onclick="window.copyPaletteExport('scss')">${ICONS.copy}<span>Copy SCSS</span></button>
           </div>
           <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code overflow-x-auto border border-[var(--wada-border)]"><code>${scssCode}</code></pre>
         </div>
@@ -3563,7 +3614,7 @@
         <div class="bg-[var(--wada-surface)] p-6 rounded-2xl border border-[var(--wada-border)] shadow-sm flex flex-col gap-3">
           <div class="flex justify-between items-center">
             <span class="font-bold text-xs uppercase tracking-wider text-[var(--wada-text-subtle)]">JSON Data</span>
-            <button class="btn-wada-secondary text-xs" onclick="navigator.clipboard.writeText(\`${jsonCode}\`)">${ICONS.copy}<span>Copy JSON</span></button>
+            <button class="btn-wada-secondary text-xs" onclick="window.copyPaletteExport('json')">${ICONS.copy}<span>Copy JSON</span></button>
           </div>
           <pre class="bg-[var(--wada-code-bg)] text-[var(--wada-code-text)] p-4 rounded-xl text-xs font-mono-code max-h-48 overflow-y-auto border border-[var(--wada-border)]"><code>${jsonCode}</code></pre>
         </div>
@@ -3705,7 +3756,7 @@
     const c1 = colors[(1 + slotOffset) % n] || c0;
     const c2 = colors[(2 + slotOffset) % n] || c1;
     const text = `# Sanzo Wada Architectural Interior Specification\n` +
-      `Palette #${combo.id} • ${combo.name_jp} (${combo.name_en})\n` +
+      `Palette #${combo.id} • ${combo.color_names.join(' • ')} (${combo.combination_type})\n` +
       `--------------------------------------------------\n` +
       `• 60% Wall / Architectural Envelope: ${c0.name} (${c0.hex})\n` +
       `• 30% Major Upholstery / Furniture: ${c1.name} (${c1.hex})\n` +
@@ -3725,7 +3776,7 @@
     const c1 = colors[(1 + slotOffset) % n] || c0;
     const c2 = colors[(2 + slotOffset) % n] || c1;
     const text = `# Sanzo Wada Fashion & Wardrobe Specification\n` +
-      `Palette #${combo.id} • ${combo.name_jp} (${combo.name_en})\n` +
+      `Palette #${combo.id} • ${combo.color_names.join(' • ')} (${combo.combination_type})\n` +
       `--------------------------------------------------\n` +
       `• 70% Foundation Outerwear / Suit: ${c0.name} (${c0.hex})\n` +
       `• 20% Focal Layer / Knit / Shirt: ${c1.name} (${c1.hex})\n` +
@@ -3820,7 +3871,7 @@
           ${combo.colors.map(c => `<span class="flex-1" style="background-color: ${c.hex}"></span>`).join('')}
         </div>
         <span class="font-mono-code font-bold text-xs text-[var(--wada-text)]">№ ${combo.id}</span>
-        <span class="text-xs text-[var(--wada-text-muted)] truncate max-w-[110px] hidden sm:inline">${combo.name_en}</span>
+        <span class="text-xs text-[var(--wada-text-muted)] truncate max-w-[140px] hidden sm:inline">${combo.color_names.join(' • ')}</span>
       </div>
 
       <button class="btn-wada-primary text-xs py-1 px-3 flex items-center gap-1.5 shadow-sm" onclick="window.openQuickInspector(${combo.id})">
@@ -4332,6 +4383,8 @@
   window.setQuickInspector3DMode = setQuickInspector3DMode;
   window.setRealWorld3DMode = setRealWorld3DMode;
   window.toggle3DAutoRotate = toggle3DAutoRotate;
+  window.getTextContrastColor = getTextContrastColor;
+  window.copyPaletteExport = copyPaletteExport;
 
   window.togglePaletteBookmark = function (id) {
     if (bookmarks.has(id)) {

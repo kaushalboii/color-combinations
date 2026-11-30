@@ -353,6 +353,15 @@ body {
   transform: translateY(0);
 }
 
+/* Utility Shadows & Filters */
+.shadow-xs {
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+}
+
+.drop-shadow-xs {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.12));
+}
+
 /* Poster Artwork Style */
 .poster-art-frame {
   background: var(--wada-surface);
