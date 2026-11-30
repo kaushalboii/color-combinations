@@ -4413,19 +4413,19 @@
           <!-- Controls Toolbar: 3D/2D Mode, Lighting & Actions -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
             <!-- Left: 3D vs 2D Mode Switcher -->
-            <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] flex-shrink-0">
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+            <div class="grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] w-full md:w-auto">
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
                 ${ICONS.cube3d}
                 <span>3D Room</span>
               </button>
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
                 ${ICONS.blueprint2d}
                 <span>2D Vector</span>
               </button>
             </div>
 
-            <!-- Middle: Lighting Selector Strip -->
-            <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar flex-shrink-0">
+            <!-- Middle: Lighting Selector Strip (2x2 grid on mobile, flex on desktop) -->
+            <div class="grid grid-cols-2 sm:flex sm:items-center gap-1.5 w-full md:w-auto text-xs py-0.5">
               <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden lg:inline">Lighting:</span>
               ${[
                 ['warm', `${ICONS.sunWarm} <span>Warm 2700K</span>`],
@@ -4433,12 +4433,12 @@
                 ['golden', `${ICONS.sunsetGolden} <span>Golden 3200K</span>`],
                 ['sumi', `${ICONS.moonSumi} <span>Sumi 2200K</span>`]
               ].map(([k, lbl]) => `
-                <button class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                <button class="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${roomLighting === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setRoomLighting('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
               `).join('')}
             </div>
 
             <!-- Right: Color Slot Swap -->
-            <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3.5 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
+            <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3.5 rounded-xl font-bold flex items-center justify-center gap-1.5 shadow-xs w-full md:w-auto" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across wall, sofa, and accent furniture">
               <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
               <span>Swap Slots</span>
             </button>
@@ -4547,39 +4547,39 @@
           <!-- Controls Toolbar: 3D/2D Mode, Silhouette & Actions -->
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 p-3 sm:p-3.5 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
             <!-- Left: 3D vs 2D Mode Switcher -->
-            <div class="flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] flex-shrink-0">
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
+            <div class="grid grid-cols-2 sm:flex items-center gap-1 p-1 rounded-xl bg-[var(--wada-surface-subtle)] border border-[var(--wada-border)] w-full md:w-auto">
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '3d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('3d')">
                 ${ICONS.cube3d}
                 <span>3D Runway</span>
               </button>
-              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
+              <button class="px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer ${quickInspector3DMode === '2d' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setQuickInspector3DMode('2d')">
                 ${ICONS.blueprint2d}
                 <span>2D Vector</span>
               </button>
             </div>
 
             <!-- Middle: Silhouette Selector Strip -->
-            <div class="flex items-center gap-1.5 overflow-x-auto text-xs py-0.5 no-scrollbar flex-shrink-0">
+            <div class="grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 text-xs py-0.5 w-full md:w-auto">
               <span class="text-[11px] font-bold uppercase text-[var(--wada-text-subtle)] tracking-wider mr-1 hidden lg:inline">Cut:</span>
               ${[
                 ['smart', `${ICONS.silhouette} <span>Smart Casual</span>`],
                 ['streetwear', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg> <span>Workwear</span>`],
                 ['robe', `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18"/><path d="M18 3v18"/><path d="M6 8h12"/><path d="M6 16h12"/></svg> <span>Kimono</span>`]
               ].map(([k, lbl]) => `
-                <button class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
+                <button class="px-2 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition-colors whitespace-nowrap flex items-center justify-center gap-1.5 cursor-pointer ${fashionSilhouette === k ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${k}'); window.renderQuickInspectorContent();">${lbl}</button>
               `).join('')}
             </div>
 
             <!-- Right: Actions (Swap Slots & Load Custom 3D Person Model) -->
-            <div class="flex items-center gap-2 flex-shrink-0">
-              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-xs" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
+            <div class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:gap-2 w-full md:w-auto">
+              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-2.5 sm:px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 shadow-xs w-full sm:w-auto" onclick="window.cycleRealWorldSlots(); window.renderQuickInspectorContent();" title="Rotate color assignments across outerwear, inner layer, and trousers">
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                 <span>Swap Slots</span>
               </button>
 
-              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 shadow-xs" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human person (.glb / .gltf)">
+              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-2.5 sm:px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 shadow-xs w-full sm:w-auto truncate" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human person (.glb / .gltf)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>${customFashionModel ? 'Change 3D Person' : 'Load 3D Person (.glb)'}</span>
+                <span class="truncate">${customFashionModel ? 'Change 3D' : 'Load 3D (.glb)'}</span>
               </button>
 
               ${customFashionModel ? `
@@ -4587,11 +4587,6 @@
                   ${ICONS.close}
                 </button>
               ` : ''}
-            </div>
-          </div>
-                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-                <span>Swap Slots</span>
-              </button>
             </div>
           </div>
 
@@ -4895,9 +4890,9 @@
       tabBtns.forEach(btn => {
         const t = btn.getAttribute('data-inspector-tab');
         if (t === quickInspectorActiveTab) {
-          btn.className = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]';
+          btn.className = 'px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]';
         } else {
-          btn.className = 'px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]';
+          btn.className = 'px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]';
         }
       });
     } else {
@@ -4963,29 +4958,29 @@
         </div>
       </div>
 
-      <!-- In-Place View Tabs (Prominent, High-Contrast, Thumb-Friendly) -->
-      <div id="quick-inspector-tab-bar" class="px-4 sm:px-6 py-2 sm:py-2.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar scroll-smooth flex-nowrap">
-        <button data-inspector-tab="interior" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
+      <!-- In-Place View Tabs (Prominent, High-Contrast, Responsive Grid on mobile) -->
+      <div id="quick-inspector-tab-bar" class="p-2 sm:px-6 sm:py-2.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] grid grid-cols-3 sm:flex sm:items-center gap-1 sm:gap-2">
+        <button data-inspector-tab="interior" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
           ${ICONS.interiorRoom}
           <span class="hidden md:inline">Interior Room</span><span class="md:hidden">Interior</span>
         </button>
-        <button data-inspector-tab="fashion" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
+        <button data-inspector-tab="fashion" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'fashion' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('fashion')">
           ${ICONS.fashionOutfit}
           <span class="hidden md:inline">Fashion Outfit</span><span class="md:hidden">Fashion</span>
         </button>
-        <button data-inspector-tab="swatches" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
+        <button data-inspector-tab="swatches" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'swatches' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('swatches')">
           ${ICONS.swatches}
           <span class="hidden md:inline">Swatches &amp; Values</span><span class="md:hidden">Swatches</span>
         </button>
-        <button data-inspector-tab="simulator" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
+        <button data-inspector-tab="simulator" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'simulator' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('simulator')">
           ${ICONS.uiMockup}
           <span>UI Mockup</span>
         </button>
-        <button data-inspector-tab="contrast" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
+        <button data-inspector-tab="contrast" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'contrast' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('contrast')">
           ${ICONS.wcagContrast}
           <span class="hidden md:inline">WCAG Contrast</span><span class="md:hidden">Contrast</span>
         </button>
-        <button data-inspector-tab="guides" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center gap-1.5 sm:gap-2 whitespace-nowrap flex-shrink-0 text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
+        <button data-inspector-tab="guides" class="px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer ${quickInspectorActiveTab === 'guides' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('guides')">
           <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
           <span class="hidden md:inline">Design Guides (.md)</span><span class="md:hidden">Guides (.md)</span>
         </button>
