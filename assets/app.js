@@ -168,6 +168,26 @@
     });
   }
 
+  let isCheckingDefaultModel = false;
+  function checkAndLoadDefaultFashionModel() {
+    if (customFashionModel || isCheckingDefaultModel) return;
+    if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
+    isCheckingDefaultModel = true;
+    const loader = new THREE.GLTFLoader();
+    loader.load('assets/models/human.glb', function(gltf) {
+      customFashionModel = gltf.scene;
+      customFashionModelName = 'human.glb';
+      if (isQuickInspectorOpen && quickInspectorActiveTab === 'fashion') {
+        renderQuickInspectorContent(false);
+      }
+      if (activeTab === 'realworld') {
+        renderRealWorldLab();
+      }
+    }, undefined, function() {
+      isCheckingDefaultModel = false;
+    });
+  }
+
   // Theme State
   const storedTheme = localStorage.getItem('wada_theme');
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -1663,6 +1683,10 @@
 
     pod.userData = daisData;
     podTop.userData = daisData;
+
+    if (!customFashionModel) {
+      checkAndLoadDefaultFashionModel();
+    }
 
     // Check if user has uploaded a custom realistic 3D human model (.glb / .gltf)
     if (customFashionModel) {
@@ -4365,7 +4389,7 @@
     `;
   }
 
-  function renderQuickInspectorContent() {
+  function renderQuickInspectorContent(forceFull = false) {
     const card = document.getElementById('quick-inspector-card');
     if (!card) return;
 
