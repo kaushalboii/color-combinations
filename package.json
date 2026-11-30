@@ -1,0 +1,58 @@
+{
+  "name": "wada-color-studio",
+  "version": "1.6.2",
+  "description": "Sanzo Wada 348 Curated Historical Japanese Color Harmonies with dynamic UI themes, WCAG contrast verification, 3D runway models, and Tailwind CSS plugin.",
+  "main": "index.js",
+  "module": "index.mjs",
+  "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./index.mjs",
+      "require": "./index.js",
+      "types": "./index.d.ts"
+    },
+    "./tailwind": {
+      "import": "./tailwind.js",
+      "require": "./tailwind.js"
+    },
+    "./data": {
+      "import": "./assets/data.js",
+      "require": "./assets/data.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.mjs",
+    "index.d.ts",
+    "tailwind.js",
+    "assets/data.js",
+    "assets/models/human.glb",
+    "assets/models/female_human.glb",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node -e \"const w=require('./index.js'); console.log('Loaded palettes:', w.COMBINATIONS.length); console.log('Palette #1:', w.getPalette(1).color_names);\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaushalboii/color-combinations.git"
+  },
+  "keywords": [
+    "sanzo-wada",
+    "color-combinations",
+    "japanese-colors",
+    "color-harmonies",
+    "design-system",
+    "color-palette",
+    "wcag-contrast",
+    "tailwind-colors",
+    "ui-design",
+    "theme-generator"
+  ],
+  "author": "Kaushal <kaushalboii>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/kaushalboii/color-combinations/issues"
+  },
+  "homepage": "https://kaushalboii.github.io/color-combinations/"
+}

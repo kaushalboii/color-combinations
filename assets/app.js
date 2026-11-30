@@ -85,6 +85,59 @@
   let current3DMode = 'interior';
   let customFashionModel = null; // Loaded THREE.Group from .glb / .gltf
   let customFashionModelName = '';
+  let userPreferredModel = 'default'; // 'default', 'custom', 'procedural'
+
+  // Deep clone skinned meshes & skeletons without bone-disconnect explosion
+  function cloneSkinnedModel(source) {
+    if (!source) return null;
+    const sourceLookup = new Map();
+    const cloneLookup = new Map();
+    const clone = source.clone(true);
+
+    function parallelTraverse(a, b) {
+      sourceLookup.set(b, a);
+      cloneLookup.set(a, b);
+      for (let i = 0; i < a.children.length; i++) {
+        if (b.children[i]) parallelTraverse(a.children[i], b.children[i]);
+      }
+    }
+    parallelTraverse(source, clone);
+
+    clone.traverse((node) => {
+      if (!node.isSkinnedMesh) return;
+      const sourceMesh = sourceLookup.get(node);
+      if (!sourceMesh || !sourceMesh.skeleton) return;
+      const sourceBones = sourceMesh.skeleton.bones;
+
+      node.skeleton = sourceMesh.skeleton.clone();
+      node.bindMatrix.copy(sourceMesh.bindMatrix);
+      node.bindMatrixInverse.copy(sourceMesh.bindMatrixInverse);
+      node.skeleton.bones = sourceBones.map((bone) => cloneLookup.get(bone) || bone);
+      node.bind(node.skeleton, node.bindMatrix);
+    });
+    return clone;
+  }
+
+  // Accurately compute true visual bounding box from skinned bones or meshes
+  function getModelBoundingBox(object) {
+    object.updateMatrixWorld(true);
+    let hasBones = false;
+    const boneBox = new THREE.Box3();
+
+    object.traverse((child) => {
+      if (child.isBone) {
+        hasBones = true;
+        const wp = new THREE.Vector3();
+        child.getWorldPosition(wp);
+        boneBox.expandByPoint(wp);
+      }
+    });
+
+    if (hasBones && !boneBox.isEmpty()) {
+      return boneBox;
+    }
+    return new THREE.Box3().setFromObject(object);
+  }
 
   function loadFashionModelFile(file) {
     if (!file) return;
@@ -102,6 +155,7 @@
       }
       const loader = new THREE.GLTFLoader();
       loader.parse(e.target.result, '', function(gltf) {
+        userPreferredModel = 'custom';
         customFashionModel = gltf.scene;
         customFashionModelName = file.name;
         showToast(`Loaded 3D Person: ${file.name}`, ICONS.check);
@@ -138,6 +192,7 @@
   }
 
   function resetFashionModel() {
+    userPreferredModel = 'procedural';
     customFashionModel = null;
     customFashionModelName = '';
     showToast('Switched to built-in runway silhouette', ICONS.check);
@@ -170,11 +225,13 @@
 
   let isCheckingDefaultModel = false;
   function checkAndLoadDefaultFashionModel() {
+    if (userPreferredModel === 'procedural') return;
     if (customFashionModel || isCheckingDefaultModel) return;
     if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
     isCheckingDefaultModel = true;
     const loader = new THREE.GLTFLoader();
     loader.load('assets/models/human.glb', function(gltf) {
+      if (userPreferredModel === 'procedural') return;
       customFashionModel = gltf.scene;
       customFashionModelName = 'human.glb';
       if (isQuickInspectorOpen && quickInspectorActiveTab === 'fashion') {
@@ -1684,14 +1741,16 @@
     pod.userData = daisData;
     podTop.userData = daisData;
 
-    if (!customFashionModel) {
+    if (!customFashionModel && userPreferredModel !== 'procedural') {
       checkAndLoadDefaultFashionModel();
     }
 
-    // Check if user has uploaded a custom realistic 3D human model (.glb / .gltf)
+    // Check if user has loaded a realistic 3D human model (.glb / .gltf)
     if (customFashionModel) {
-      const model = customFashionModel.clone(true);
-      const box = new THREE.Box3().setFromObject(model);
+      const model = cloneSkinnedModel(customFashionModel);
+      scene.add(model);
+
+      const box = getModelBoundingBox(model);
       const size = new THREE.Vector3();
       box.getSize(size);
       const center = new THREE.Vector3();
@@ -1708,6 +1767,8 @@
       model.position.z = -center.z * scale;
       model.position.y = 0.125 - scaledMinY;
 
+      model.updateMatrixWorld(true);
+
       let garmentIndex = 0;
       model.traverse((child) => {
         if (child.isMesh) {
@@ -1717,33 +1778,70 @@
           const matName = (child.material && child.material.name ? child.material.name : '').toLowerCase();
           const combined = name + ' ' + matName;
 
+          // Check if it is human anatomy (face, hair, eyes, skin, teeth) - preserve realistic textures & shaders
           const isHumanAnatomy = /skin|face|head|eye|cornea|mouth|teeth|tongue|lip|body|hand|arm|hair/i.test(combined);
 
-          if (!isHumanAnatomy) {
+          if (isHumanAnatomy) {
+            child.userData = skinData;
+            return;
+          }
+
+          // Garment & accessories color mapping:
+          if (/top|shirt|jacket|outer|coat|hoodie|sweater/i.test(combined)) {
+            // 70% Outerwear / Top
+            const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.color = new THREE.Color(c0.hex);
+            m.roughness = 0.7;
+            child.material = m;
+            child.userData = coatData;
+          } else if (/bottom|pant|trouser|jean|skirt|leg/i.test(combined)) {
+            // 20% Trousers / Bottom
+            const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.color = new THREE.Color(c1.hex);
+            m.roughness = 0.75;
+            child.material = m;
+            child.userData = { colorRole: '👖 20% Tailored Trousers', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
+          } else if (/foot|shoe|boot|sneaker|sole|heel/i.test(combined)) {
+            // 10% Footwear / Sneakers
+            const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.color = new THREE.Color(c2.hex);
+            m.roughness = 0.5;
+            child.material = m;
+            child.userData = { colorRole: '👟 10% Footwear & Accents', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
+          } else if (/glasses/i.test(combined)) {
+            const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.color = new THREE.Color(c2.hex);
+            m.metalness = 0.8;
+            m.roughness = 0.2;
+            child.material = m;
+            child.userData = { colorRole: '👓 Accessories', colorName: c2.name, hexCode: c2.hex, percent: 'Accent' };
+          } else if (name.includes('joint')) {
+            const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.color = new THREE.Color(c1.hex);
+            m.roughness = 0.35;
+            m.metalness = 0.2;
+            child.material = m;
+            child.userData = { colorRole: '👕 20% Detailing & Accents', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
+          } else if (name.includes('surface')) {
+            const m = child.material ? child.material.clone() : new THREE.MeshStandardMaterial();
+            m.color = new THREE.Color(c0.hex);
+            m.roughness = 0.65;
+            child.material = m;
+            child.userData = coatData;
+          } else {
             let targetMat = coatMat;
             let targetData = coatData;
-            if (/pant|trouser|bottom|skirt|leg|jean|shoe|boot|sneaker|foot|heel|sole/i.test(combined)) {
-              targetMat = pantMat;
-              targetData = { colorRole: '👖 10% Tailored Trousers', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
-            } else if (/shirt|inner|top|tshirt|vest|knit|sweater|tie|collar|under/i.test(combined)) {
-              targetMat = innerMat;
-              targetData = { colorRole: '👕 20% Inner Layer', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
-            } else if (/coat|jacket|outer|blazer|robe|suit|cloak|hood|cape/i.test(combined)) {
+            if (garmentIndex % 3 === 0) {
               targetMat = coatMat;
               targetData = coatData;
+            } else if (garmentIndex % 3 === 1) {
+              targetMat = innerMat;
+              targetData = { colorRole: '👕 20% Inner Layer', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
             } else {
-              if (garmentIndex % 3 === 0) {
-                targetMat = coatMat;
-                targetData = coatData;
-              } else if (garmentIndex % 3 === 1) {
-                targetMat = innerMat;
-                targetData = { colorRole: '👕 20% Inner Layer', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
-              } else {
-                targetMat = pantMat;
-                targetData = { colorRole: '👖 10% Tailored Trousers', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
-              }
-              garmentIndex++;
+              targetMat = pantMat;
+              targetData = { colorRole: '👖 10% Tailored Trousers', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
             }
+            garmentIndex++;
 
             if (child.material) {
               const m = child.material.clone();
@@ -1754,13 +1852,10 @@
               child.material = targetMat;
             }
             child.userData = targetData;
-          } else {
-            child.userData = skinData;
           }
         }
       });
 
-      scene.add(model);
       camera.position.set(1.2, 2.0, 4.6);
       if (controls) {
         controls.target.set(0, 1.7, 0);
