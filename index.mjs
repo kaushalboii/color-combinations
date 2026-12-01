@@ -12,6 +12,8 @@ export const getRandomPalette = wada.getRandomPalette;
 export const searchPalettes = wada.searchPalettes;
 export const getAccessiblePair = wada.getAccessiblePair;
 export const applyTheme = wada.applyTheme;
+export const getUiTokens = wada.getUiTokens;
+export const applyUiTheme = wada.applyUiTheme;
 export const getTextContrastColor = wada.getTextContrastColor;
 export const calculateContrastRatio = wada.calculateContrastRatio;
 

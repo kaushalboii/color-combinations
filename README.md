@@ -14,6 +14,40 @@ Originally published across six volumes in the 1930s as *Haishoku Sōkan* (配�
 
 ---
 
+## 🧠 Use as an AI Agent UI & Color Skill (`SKILL.md`)
+
+Use this repository directly as a portable **AI Agent Skill** (compatible with **Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, and **GitHub Copilot**) so any project automatically gets clean UI layout architecture, 8px spacing rhythm, WCAG AA/AAA contrast verification, and Sanzo Wada 60-30-10 color tokens.
+
+### Install into Any Project
+```bash
+# Via Skills CLI (once pushed to GitHub)
+npx skills add https://github.com/kaushalboii/color-combinations
+
+# Or copy / symlink into your project's agent skills folder:
+# Antigravity / Universal: .agents/skills/wada-ui-design/
+# Global Antigravity:      ~/.gemini/config/skills/wada-ui-design/
+# Claude Code:             .claude/skills/wada-ui-design/
+```
+
+### Generate Light & Dark UI Tokens from CLI
+```bash
+# Output WCAG-verified Light + Dark CSS variables for Palette #6
+node scripts/generate_ui_tokens.js --palette 6 --format css
+
+# Output Tailwind theme extension or JSON tokens (React, Flutter, Compose, SwiftUI)
+node scripts/generate_ui_tokens.js --palette 84 --format tailwind
+node scripts/generate_ui_tokens.js --hue blue --min-contrast 4.5 --format json
+```
+
+Skill specification & progressive references:
+- [`SKILL.md`](SKILL.md) — Core UI design workflow and pre-delivery audit checklist
+- [`references/ui-architecture.md`](references/ui-architecture.md) — Layout archetypes, 8px spacing, typography scale, responsiveness, and required states
+- [`references/color-systems.md`](references/color-systems.md) — 60-30-10 semantic tokens, domain palette picks, and WCAG rules
+- [`references/components-and-motion.md`](references/components-and-motion.md) — Elevation ladder, component specs, and reduced-motion rules
+- [`references/platform-recipes.md`](references/platform-recipes.md) — React/Next.js + Tailwind, Vanilla HTML/CSS, and native mobile token recipes
+
+---
+
 ## 📦 Package Installation (npm & GitHub Packages)
 
 Install the complete dataset, dynamic UI theme engine, and Tailwind CSS plugin directly into any React, Vue, Svelte, Next.js, or Node project:
@@ -196,18 +230,28 @@ To guarantee long-term stability and private local execution:
 
 ```
 color-combinations/
+├── SKILL.md                             # Portable AI Agent UI & Color Design Skill
+├── references/                          # Progressive-disclosure UI architecture & token guides
+│   ├── ui-architecture.md               # Layout archetypes, 8px spacing, type scale, states
+│   ├── color-systems.md                 # 60-30-10 semantic tokens & domain palette picks
+│   ├── components-and-motion.md         # Surface elevation, component specs, motion rules
+│   └── platform-recipes.md              # React/Tailwind, Vanilla HTML, SwiftUI/Compose/Flutter
 ├── index.html                           # Modern interactive studio application
+├── index.js / index.mjs / index.d.ts    # Universal JS/TS API (+ getUiTokens & applyUiTheme)
+├── tailwind.js                          # Tailwind CSS utility plugin
 ├── favicon.ico                          # Multi-resolution root favicon (16/32/48)
 ├── site.webmanifest                     # PWA web app manifest
 ├── assets/
 │   ├── app.js                           # 3D WebGL visualizer, Quick Inspector, Real-World Lab
 │   ├── data.js                          # Client-side 348 palette bundle
 │   ├── style.css                        # Design system, themes & typography
+│   ├── models/                          # 3D runway models (human.glb, female_human.glb, suit.glb)
 │   ├── favicon.svg                      # Scalable vector favicon with dark mode support
 │   ├── favicon-32x32.png                # Standard 32x32 PNG favicon
 │   ├── favicon-16x16.png                # Compact 16x16 PNG favicon
 │   ├── apple-touch-icon.png             # 180x180 iOS home screen touch icon
 │   ├── three.min.js                     # Three.js r128 (Local bundle)
+│   ├── GLTFLoader.js                    # Three.js GLTFLoader (Local bundle)
 │   └── OrbitControls.js                 # Three.js OrbitControls (Local bundle)
 ├── COLOR_COMBINATIONS_LOOKBOOK.md   # Curated lookbook with 25+ real-world specifications
 ├── FASHION_STYLING_GUIDE.md         # Apparel styling manual & 3D specs
@@ -224,7 +268,8 @@ color-combinations/
 │   ├── colors.csv                       # 159 unique colors (CSV)
 │   └── raw/                             # Raw reference sources
 ├── scripts/
-│   └── build_dataset.py                 # Python dataset builder & WCAG analyzer
+│   ├── build_dataset.py                 # Python dataset builder & WCAG analyzer
+│   └── generate_ui_tokens.js            # CLI UI token generator (CSS, Tailwind, JSON)
 ├── .gitignore
 ├── LICENSE
 └── README.md

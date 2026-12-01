@@ -195,6 +195,129 @@ function applyTheme(paletteOrId, targetElement = null) {
   return applied;
 }
 
+function mixHex(hexA, hexB, weightB) {
+  const parse = (h) => {
+    const clean = String(h).replace('#', '').trim();
+    return [
+      parseInt(clean.substring(0, 2), 16) || 0,
+      parseInt(clean.substring(2, 4), 16) || 0,
+      parseInt(clean.substring(4, 6), 16) || 0
+    ];
+  };
+  const [r1, g1, b1] = parse(hexA);
+  const [r2, g2, b2] = parse(hexB);
+  const w = Math.max(0, Math.min(1, weightB));
+  const mix = (a, b) => Math.round(a * (1 - w) + b * w).toString(16).padStart(2, '0');
+  return `#${mix(r1, r2)}${mix(g1, g2)}${mix(b1, b2)}`;
+}
+
+/**
+ * Derive WCAG-verified semantic Light & Dark UI design tokens from any Wada palette
+ * @param {object|number} paletteOrId
+ * @param {'light'|'dark'|'both'} [mode='both']
+ * @returns {object|null}
+ */
+function getUiTokens(paletteOrId, mode = 'both') {
+  const palette = typeof paletteOrId === 'number' || typeof paletteOrId === 'string'
+    ? getPalette(paletteOrId)
+    : paletteOrId;
+  if (!palette || !palette.colors || palette.colors.length === 0) return null;
+
+  const colors = palette.colors;
+  const c0 = colors[0];
+  const c1 = colors[1] || c0;
+  const c2 = colors[2] || c1;
+  const c3 = colors[3] || c0;
+
+  const primary = c0.hex;
+  const secondary = c1.hex;
+  const accent = c2.hex;
+  const neutral = c3.hex;
+
+  const lightBg = mixHex('#fbf9f5', primary, 0.03);
+  const lightSurface = '#ffffff';
+  const lightSurfaceSubtle = mixHex('#f3efe6', primary, 0.05);
+  const lightBorder = mixHex('#e6e0d4', primary, 0.08);
+  const lightText = '#141416';
+  const lightTextMuted = '#595650';
+
+  const darkBg = mixHex('#0d0d0f', primary, 0.04);
+  const darkSurface = mixHex('#16161a', primary, 0.05);
+  const darkSurfaceSubtle = mixHex('#202026', primary, 0.07);
+  const darkBorder = mixHex('#2b2b33', primary, 0.10);
+  const darkText = '#f5f4f2';
+  const darkTextMuted = '#a5a39c';
+
+  const shared = {
+    paletteId: palette.id,
+    paletteNames: palette.color_names,
+    combinationType: palette.combination_type,
+    primary,
+    onPrimary: getTextContrastColor(primary),
+    secondary,
+    onSecondary: getTextContrastColor(secondary),
+    accent,
+    onAccent: getTextContrastColor(accent),
+    neutral,
+    onNeutral: getTextContrastColor(neutral),
+    accessiblePair: getAccessiblePair(palette)
+  };
+
+  const light = {
+    ...shared,
+    mode: 'light',
+    bg: lightBg,
+    surface: lightSurface,
+    surfaceSubtle: lightSurfaceSubtle,
+    border: lightBorder,
+    text: lightText,
+    textMuted: lightTextMuted,
+    textContrastRatio: calculateContrastRatio(lightBg, lightText),
+    mutedContrastRatio: calculateContrastRatio(lightSurface, lightTextMuted)
+  };
+
+  const dark = {
+    ...shared,
+    mode: 'dark',
+    bg: darkBg,
+    surface: darkSurface,
+    surfaceSubtle: darkSurfaceSubtle,
+    border: darkBorder,
+    text: darkText,
+    textMuted: darkTextMuted,
+    textContrastRatio: calculateContrastRatio(darkBg, darkText),
+    mutedContrastRatio: calculateContrastRatio(darkSurface, darkTextMuted)
+  };
+
+  if (mode === 'light') return light;
+  if (mode === 'dark') return dark;
+  return { paletteId: palette.id, paletteNames: palette.color_names, light, dark };
+}
+
+/**
+ * Apply full semantic UI CSS custom properties (--wada-ui-*) to a DOM element
+ * @param {object|number} paletteOrId
+ * @param {'light'|'dark'} [mode='light']
+ * @param {HTMLElement|null} [targetElement]
+ * @returns {object|null}
+ */
+function applyUiTheme(paletteOrId, mode = 'light', targetElement = null) {
+  const tokens = getUiTokens(paletteOrId, mode === 'dark' ? 'dark' : 'light');
+  if (!tokens) return null;
+  applyTheme(paletteOrId, targetElement);
+
+  const el = targetElement || (typeof document !== 'undefined' ? document.documentElement : null);
+  if (el && el.style) {
+    el.style.setProperty('--wada-bg', tokens.bg);
+    el.style.setProperty('--wada-surface', tokens.surface);
+    el.style.setProperty('--wada-surface-subtle', tokens.surfaceSubtle);
+    el.style.setProperty('--wada-border', tokens.border);
+    el.style.setProperty('--wada-text', tokens.text);
+    el.style.setProperty('--wada-text-muted', tokens.textMuted);
+  }
+  return tokens;
+}
+
 const wadaColorStudio = {
   COMBINATIONS,
   COLORS,
@@ -203,6 +326,8 @@ const wadaColorStudio = {
   searchPalettes,
   getAccessiblePair,
   applyTheme,
+  getUiTokens,
+  applyUiTheme,
   getTextContrastColor,
   calculateContrastRatio
 };

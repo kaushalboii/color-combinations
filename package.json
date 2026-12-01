@@ -1,6 +1,6 @@
 {
   "name": "@kaushalboii/color-combinations",
-  "version": "1.6.3",
+  "version": "1.6.4",
   "description": "Sanzo Wada 348 Curated Historical Japanese Color Harmonies with dynamic UI themes, WCAG contrast verification, 3D runway models, and Tailwind CSS plugin.",
   "main": "index.js",
   "module": "index.mjs",
@@ -26,6 +26,9 @@
     "index.d.ts",
     "tailwind.js",
     "assets/data.js",
+    "SKILL.md",
+    "references",
+    "scripts/generate_ui_tokens.js",
     "README.md"
   ],
   "publishConfig": {

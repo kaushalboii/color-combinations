@@ -86,6 +86,32 @@
   let customFashionModel = null; // Loaded THREE.Group from .glb / .gltf
   let customFashionModelName = '';
   let userPreferredModel = 'default'; // 'default', 'custom', 'procedural'
+  let activeFashionModelKey = 'human'; // 'human', 'female', 'suit', 'procedural', 'custom'
+  const fashionModelCache = {};
+  let loadingFashionPresetKey = null;
+
+  const FASHION_MODEL_PRESETS = {
+    human: {
+      label: 'Casual Man',
+      file: 'assets/models/human.glb',
+      badge: 'Human Runway Model'
+    },
+    female: {
+      label: 'Casual Woman',
+      file: 'assets/models/female_human.glb',
+      badge: 'Runway Woman Model'
+    },
+    suit: {
+      label: 'Tailored Suit',
+      file: 'assets/models/suit.glb',
+      badge: '3-Piece Tailored Suit'
+    },
+    procedural: {
+      label: 'Mannequin',
+      file: null,
+      badge: 'Architectural Mannequin'
+    }
+  };
 
   // Deep clone skinned meshes & skeletons without bone-disconnect explosion
   function cloneSkinnedModel(source) {
@@ -156,6 +182,7 @@
       const loader = new THREE.GLTFLoader();
       loader.parse(e.target.result, '', function(gltf) {
         userPreferredModel = 'custom';
+        activeFashionModelKey = 'custom';
         customFashionModel = gltf.scene;
         customFashionModelName = file.name;
         showToast(`Loaded 3D Person: ${file.name}`, ICONS.check);
@@ -191,13 +218,119 @@
     input.click();
   }
 
+  function refreshFashionContainers() {
+    if (isQuickInspectorOpen && quickInspectorActiveTab === 'fashion') {
+      renderQuickInspectorContent(false);
+    }
+    if (activeTab === 'realworld' && realWorldMode === 'fashion') {
+      renderRealWorldLab();
+    }
+  }
+
+  function setFashionModelPreset(presetKey) {
+    const preset = FASHION_MODEL_PRESETS[presetKey];
+    if (!preset) return;
+    playSound('tick');
+
+    if (activeTab === 'realworld' && realWorld3DMode !== '3d') {
+      realWorld3DMode = '3d';
+    }
+    if (isQuickInspectorOpen && quickInspector3DMode !== '3d') {
+      quickInspector3DMode = '3d';
+    }
+
+    activeFashionModelKey = presetKey;
+
+    if (presetKey === 'procedural') {
+      userPreferredModel = 'procedural';
+      customFashionModel = null;
+      customFashionModelName = '';
+      loadingFashionPresetKey = null;
+      refreshFashionContainers();
+      return;
+    }
+
+    userPreferredModel = 'default';
+    if (fashionModelCache[presetKey]) {
+      customFashionModel = fashionModelCache[presetKey];
+      customFashionModelName = preset.label;
+      loadingFashionPresetKey = null;
+      refreshFashionContainers();
+      return;
+    }
+
+    if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
+    loadingFashionPresetKey = presetKey;
+    refreshFashionContainers();
+
+    const loader = new THREE.GLTFLoader();
+    loader.load(preset.file, function(gltf) {
+      fashionModelCache[presetKey] = gltf.scene;
+      if (loadingFashionPresetKey === presetKey) loadingFashionPresetKey = null;
+      if (activeFashionModelKey === presetKey) {
+        customFashionModel = gltf.scene;
+        customFashionModelName = preset.label;
+        refreshFashionContainers();
+      }
+    }, undefined, function(err) {
+      console.error('Error loading preset 3D model:', preset.file, err);
+      if (loadingFashionPresetKey === presetKey) loadingFashionPresetKey = null;
+      showToast(`Failed to load ${preset.label}`, ICONS.close);
+      refreshFashionContainers();
+    });
+  }
+
+  function renderFashionModelSelectorHtml() {
+    const presetEntries = [
+      ['human', FASHION_MODEL_PRESETS.human.label],
+      ['female', FASHION_MODEL_PRESETS.female.label],
+      ['suit', FASHION_MODEL_PRESETS.suit.label],
+      ['procedural', FASHION_MODEL_PRESETS.procedural.label]
+    ];
+
+    const presetPills = presetEntries.map(([key, label]) => {
+      const isActive = activeFashionModelKey === key;
+      const isLoading = loadingFashionPresetKey === key;
+      return `
+        <button class="px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${isActive ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs' : 'bg-[var(--wada-surface-subtle)] text-[var(--wada-text-muted)] border-[var(--wada-border)] hover:text-[var(--wada-text)] hover:bg-[var(--wada-surface-hover)]'}" onclick="window.setFashionModelPreset('${key}')">
+          <span>${isLoading ? `${label}…` : label}</span>
+        </button>
+      `;
+    }).join('');
+
+    const customPill = activeFashionModelKey === 'custom' && customFashionModelName ? `
+      <span class="px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] border-[var(--wada-btn-primary-bg)] shadow-xs">
+        <span class="max-w-[140px] truncate">${customFashionModelName}</span>
+      </span>
+    ` : '';
+
+    const silhouetteStrip = activeFashionModelKey === 'procedural' ? `
+      <div class="flex items-center gap-1.5 pl-2 ml-1 border-l border-[var(--wada-border)] flex-shrink-0">
+        ${[
+          ['smart', 'Overcoat'],
+          ['streetwear', 'Chore Jacket'],
+          ['robe', 'Kimono']
+        ].map(([silKey, silLabel]) => `
+          <button class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${(fashionSilhouette || 'smart') === silKey ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] border border-[var(--wada-border-hover)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${silKey}')">
+            ${silLabel}
+          </button>
+        `).join('')}
+      </div>
+    ` : '';
+
+    return `
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs">
+        <span class="text-[var(--wada-text-subtle)] uppercase font-bold text-[10px] tracking-wider whitespace-nowrap flex-shrink-0 mr-1">3D Look:</span>
+        ${presetPills}
+        ${customPill}
+        ${silhouetteStrip}
+      </div>
+    `;
+  }
+
   function resetFashionModel() {
-    userPreferredModel = 'procedural';
-    customFashionModel = null;
-    customFashionModelName = '';
-    showToast('Switched to built-in runway silhouette', ICONS.check);
-    renderQuickInspectorContent(false);
-    if (activeTab === 'realworld') renderRealWorldLab();
+    setFashionModelPreset('human');
+    showToast('Switched back to default runway model', ICONS.check);
   }
 
   function attachFashionDropZone(element) {
@@ -225,22 +358,26 @@
 
   let isCheckingDefaultModel = false;
   function checkAndLoadDefaultFashionModel() {
-    if (userPreferredModel === 'procedural') return;
+    if (userPreferredModel === 'procedural' || activeFashionModelKey === 'procedural') return;
     if (customFashionModel || isCheckingDefaultModel) return;
+    const preset = FASHION_MODEL_PRESETS[activeFashionModelKey] || FASHION_MODEL_PRESETS.human;
+    if (!preset.file) return;
+    if (fashionModelCache[activeFashionModelKey]) {
+      customFashionModel = fashionModelCache[activeFashionModelKey];
+      customFashionModelName = preset.label;
+      return;
+    }
     if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
     isCheckingDefaultModel = true;
+    const requestedKey = activeFashionModelKey;
     const loader = new THREE.GLTFLoader();
-    loader.load('assets/models/human.glb', function(gltf) {
-      if (userPreferredModel === 'procedural') return;
-      customFashionModel = gltf.scene;
-      customFashionModelName = 'human.glb';
+    loader.load(preset.file, function(gltf) {
+      fashionModelCache[requestedKey] = gltf.scene;
       isCheckingDefaultModel = false;
-      if (isQuickInspectorOpen && quickInspectorActiveTab === 'fashion') {
-        renderQuickInspectorContent(false);
-      }
-      if (activeTab === 'realworld') {
-        renderRealWorldLab();
-      }
+      if (userPreferredModel === 'procedural' || activeFashionModelKey !== requestedKey) return;
+      customFashionModel = gltf.scene;
+      customFashionModelName = preset.label;
+      refreshFashionContainers();
     }, undefined, function() {
       isCheckingDefaultModel = false;
     });
@@ -1746,7 +1883,7 @@
       checkAndLoadDefaultFashionModel();
     }
 
-    // Check if user has loaded a realistic 3D human model (.glb / .gltf)
+    // Check if user has loaded a realistic 3D human or suit model (.glb / .gltf)
     if (customFashionModel) {
       const model = cloneSkinnedModel(customFashionModel);
       scene.add(model);
@@ -1757,16 +1894,17 @@
       const center = new THREE.Vector3();
       box.getCenter(center);
 
-      // Target human runway figure height (~3.2 units)
-      const targetHeight = 3.2;
+      // Suit is collar-to-cuff garment ensemble (~2.85 units), full human is ~3.2 units
+      const isSuitModel = activeFashionModelKey === 'suit';
+      const targetHeight = isSuitModel ? 2.85 : 3.2;
       const scale = targetHeight / (size.y || 1);
       model.scale.set(scale, scale, scale);
 
-      // Place firmly on dais top at y = 0.125
+      // Place firmly on dais top (with ankle/shoe clearance for floating suit)
       const scaledMinY = box.min.y * scale;
       model.position.x = -center.x * scale;
       model.position.z = -center.z * scale;
-      model.position.y = 0.125 - scaledMinY;
+      model.position.y = (isSuitModel ? 0.24 : 0.125) - scaledMinY;
 
       model.updateMatrixWorld(true);
 
@@ -1778,6 +1916,84 @@
           const name = (child.name || '').toLowerCase();
           const matName = (child.material && child.material.name ? child.material.name : '').toLowerCase();
           const combined = name + ' ' + matName;
+
+          // Explicit Tailored 3-Piece Suit mapping (suit.glb)
+          if (name === 'suit_buttons') {
+            child.material = new THREE.MeshStandardMaterial({
+              color: 0x18181b,
+              roughness: 0.28,
+              metalness: 0.18,
+              side: THREE.DoubleSide
+            });
+            child.userData = { colorRole: '🔘 Horn Suit Buttons', colorName: 'Burnished Horn', hexCode: '#18181b', percent: 'Detail' };
+            return;
+          }
+          if (name === 'shirt_buttons') {
+            child.material = new THREE.MeshStandardMaterial({
+              color: 0xf4f1ea,
+              roughness: 0.24,
+              metalness: 0.10,
+              side: THREE.DoubleSide
+            });
+            child.userData = { colorRole: '🔘 Mother-of-Pearl Buttons', colorName: 'Natural Pearl', hexCode: '#f4f1ea', percent: 'Detail' };
+            return;
+          }
+          if (name === 'suit_stitching') {
+            child.material = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(c0.hex),
+              roughness: 0.78,
+              metalness: 0.02,
+              side: THREE.DoubleSide
+            });
+            child.userData = { colorRole: '🧥 70% Suit Jacket Stitching', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
+            return;
+          }
+          if (name === 'shirt_stitching') {
+            child.material = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(c1.hex),
+              roughness: 0.75,
+              metalness: 0.02,
+              side: THREE.DoubleSide
+            });
+            child.userData = { colorRole: '👔 20% Shirt Stitching', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
+            return;
+          }
+          if (name === 'suit_jacket') {
+            child.material = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(c0.hex),
+              bumpMap: fabricTex,
+              bumpScale: 0.014,
+              roughness: 0.72,
+              metalness: 0.04,
+              side: THREE.DoubleSide
+            });
+            child.userData = { colorRole: '🧥 70% Tailored Suit Jacket', colorName: c0.name, hexCode: c0.hex, percent: '70%' };
+            return;
+          }
+          if (name === 'dress_shirt' || name === 'shirt_collar') {
+            child.material = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(c1.hex),
+              bumpMap: fabricTex,
+              bumpScale: 0.010,
+              roughness: 0.64,
+              metalness: 0.02,
+              side: THREE.DoubleSide
+            });
+            child.userData = { colorRole: '👔 20% Dress Shirt & Collar', colorName: c1.name, hexCode: c1.hex, percent: '20%' };
+            return;
+          }
+          if (name === 'suit_trousers') {
+            child.material = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(c2.hex),
+              bumpMap: fabricTex,
+              bumpScale: 0.013,
+              roughness: 0.68,
+              metalness: 0.04,
+              side: THREE.DoubleSide
+            });
+            child.userData = { colorRole: '👖 10% Tailored Suit Trousers', colorName: c2.name, hexCode: c2.hex, percent: '10%' };
+            return;
+          }
 
           // Check if it is human anatomy (face, hair, eyes, skin, teeth) - preserve realistic textures & shaders
           const isHumanAnatomy = /skin|face|head|eye|cornea|mouth|teeth|tongue|lip|body|hand|arm|hair/i.test(combined);
@@ -3246,19 +3462,27 @@
                 </div>
 
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 text-xs">
-                  <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 shadow-xs" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human person (.glb / .gltf)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                    <span>${customFashionModel ? 'Change 3D Person' : 'Load 3D Person (.glb)'}</span>
+                  <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 shadow-xs" onclick="window.cycleRealWorldSlots()" title="Rotate color assignments across outer layer, inner shirt, and trousers">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.5 2v6h-6"/><path d="M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    <span>Swap Slots</span>
                   </button>
 
-                  ${customFashionModel ? `
-                    <button class="btn-wada-secondary text-xs py-1.5 px-2 rounded-xl text-rose-500 hover:text-rose-600 shadow-xs flex-shrink-0" onclick="window.resetFashionModel()" title="Reset to procedural silhouette">
+                  <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-3 rounded-xl font-bold flex items-center gap-1.5 flex-shrink-0 shadow-xs" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human or garment (.glb / .gltf)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span>${activeFashionModelKey === 'custom' ? 'Change 3D' : 'Load 3D (.glb)'}</span>
+                  </button>
+
+                  ${activeFashionModelKey === 'custom' ? `
+                    <button class="btn-wada-secondary text-xs py-1.5 px-2 rounded-xl text-rose-500 hover:text-rose-600 shadow-xs flex-shrink-0" onclick="window.resetFashionModel()" title="Reset to default runway model">
                       ${ICONS.close}
                     </button>
                   ` : ''}
                 </div>
               </div>
             </div>
+
+            <!-- 3D Look / Outfit Switcher -->
+            ${renderFashionModelSelectorHtml()}
 
             <!-- Stage: 3D or 2D -->
             ${realWorld3DMode === '3d' ? `
@@ -3268,7 +3492,7 @@
                 <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
                   <span class="text-[10px] sm:text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 flex items-center gap-1.5 shadow-sm">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="hidden sm:inline">Human Runway Model • Click garments to copy hex</span>
+                    <span class="hidden sm:inline">${(FASHION_MODEL_PRESETS[activeFashionModelKey] && FASHION_MODEL_PRESETS[activeFashionModelKey].badge) || customFashionModelName || 'Human Runway Model'} • Click garments to copy hex</span>
                     <span class="sm:hidden">Tap garments to inspect</span>
                   </span>
                 </div>
@@ -3312,7 +3536,7 @@
               <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
                 <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c0.hex};"></span>
                 <div>
-                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">70% Foundation Outer</div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">${activeFashionModelKey === 'suit' ? '70% Suit Jacket' : '70% Foundation Outer'}</div>
                   <div class="text-xs font-bold text-[var(--wada-text)]">${c0.name}</div>
                   <div class="text-[10px] font-mono-code opacity-75">${c0.hex}</div>
                 </div>
@@ -3321,7 +3545,7 @@
               <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
                 <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c1.hex};"></span>
                 <div>
-                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">20% Inner Layer</div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">${activeFashionModelKey === 'suit' ? '20% Dress Shirt' : '20% Inner Layer'}</div>
                   <div class="text-xs font-bold text-[var(--wada-text)]">${c1.name}</div>
                   <div class="text-[10px] font-mono-code opacity-75">${c1.hex}</div>
                 </div>
@@ -3330,7 +3554,7 @@
               <div class="p-3 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface-subtle)] flex items-center gap-3">
                 <span class="w-7 h-7 rounded-lg border border-black/10 flex-shrink-0" style="background-color: ${c2.hex};"></span>
                 <div>
-                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">10% Punctuation &amp; Pants</div>
+                  <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)]">${activeFashionModelKey === 'suit' ? '10% Suit Trousers' : '10% Punctuation &amp; Pants'}</div>
                   <div class="text-xs font-bold text-[var(--wada-text)]">${c2.name}</div>
                   <div class="text-[10px] font-mono-code opacity-75">${c2.hex}</div>
                 </div>
@@ -4058,7 +4282,7 @@
 
   window.setFashionSilhouette = function (silhouette) {
     fashionSilhouette = silhouette;
-    renderRealWorldLab();
+    refreshFashionContainers();
     playSound('tick');
   };
 
@@ -4401,17 +4625,22 @@
                 <span>Swap Slots</span>
               </button>
 
-              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-2.5 sm:px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 shadow-xs w-full sm:w-auto truncate" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human person (.glb / .gltf)">
+              <button class="btn-wada-secondary text-xs sm:text-sm py-1.5 px-2.5 sm:px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 shadow-xs w-full sm:w-auto truncate" onclick="window.triggerFashionModelUpload()" title="Load custom realistic 3D human or garment (.glb / .gltf)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span class="truncate">${customFashionModel ? 'Change 3D' : 'Load 3D (.glb)'}</span>
+                <span class="truncate">${activeFashionModelKey === 'custom' ? 'Change 3D' : 'Load 3D (.glb)'}</span>
               </button>
 
-              ${customFashionModel ? `
-                <button class="btn-wada-secondary text-xs py-1.5 px-2 rounded-xl text-rose-500 hover:text-rose-600 shadow-xs" onclick="window.resetFashionModel()" title="Reset to procedural silhouette">
+              ${activeFashionModelKey === 'custom' ? `
+                <button class="btn-wada-secondary text-xs py-1.5 px-2 rounded-xl text-rose-500 hover:text-rose-600 shadow-xs" onclick="window.resetFashionModel()" title="Reset to default runway model">
                   ${ICONS.close}
                 </button>
               ` : ''}
             </div>
+          </div>
+
+          <!-- 3D Look / Outfit Switcher -->
+          <div class="px-3 sm:px-3.5 py-2 bg-[var(--wada-surface)] rounded-2xl border border-[var(--wada-border)] shadow-xs">
+            ${renderFashionModelSelectorHtml()}
           </div>
 
           <!-- Stage: 3D Viewport or 2D Vector SVG -->
@@ -4423,7 +4652,7 @@
               <div class="absolute top-2.5 sm:top-3 left-2.5 sm:left-3 pointer-events-none z-10 flex items-center gap-1.5">
                 <span class="text-[10px] sm:text-[11px] font-mono-code px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/90 border border-white/10 flex items-center gap-1.5 shadow-sm">
                   <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  <span class="hidden sm:inline">Human Runway Model • Tap garments to inspect color</span>
+                  <span class="hidden sm:inline">${(FASHION_MODEL_PRESETS[activeFashionModelKey] && FASHION_MODEL_PRESETS[activeFashionModelKey].badge) || customFashionModelName || 'Human Runway Model'} • Tap garments to inspect color</span>
                   <span class="sm:hidden">Tap garments to inspect</span>
                 </span>
               </div>
@@ -4467,7 +4696,7 @@
             <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
               <span class="w-9 h-9 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c0.hex};"></span>
               <div class="min-w-0">
-                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">70% Tailored Outerwear</div>
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">${activeFashionModelKey === 'suit' ? '70% Suit Jacket' : '70% Tailored Outerwear'}</div>
                 <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c0.name}</div>
                 <div class="text-[11px] font-mono-code text-[var(--wada-text-subtle)]">${c0.hex}</div>
               </div>
@@ -4476,7 +4705,7 @@
             <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
               <span class="w-9 h-9 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c1.hex};"></span>
               <div class="min-w-0">
-                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">20% Inner Layer</div>
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">${activeFashionModelKey === 'suit' ? '20% Dress Shirt' : '20% Inner Layer'}</div>
                 <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c1.name}</div>
                 <div class="text-[11px] font-mono-code text-[var(--wada-text-subtle)]">${c1.hex}</div>
               </div>
@@ -4485,7 +4714,7 @@
             <div class="p-3.5 rounded-xl border border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-3 shadow-xs">
               <span class="w-9 h-9 rounded-lg border border-black/10 flex-shrink-0 shadow-xs" style="background-color: ${c2.hex};"></span>
               <div class="min-w-0">
-                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">10% Trousers &amp; Bag</div>
+                <div class="text-[10px] uppercase font-bold text-[var(--wada-text-muted)] tracking-wider">${activeFashionModelKey === 'suit' ? '10% Suit Trousers' : '10% Trousers &amp; Bag'}</div>
                 <div class="text-xs font-bold text-[var(--wada-text)] truncate">${c2.name}</div>
                 <div class="text-[11px] font-mono-code text-[var(--wada-text-subtle)]">${c2.hex}</div>
               </div>
@@ -4859,6 +5088,7 @@
   window.triggerFashionModelUpload = triggerFashionModelUpload;
   window.resetFashionModel = resetFashionModel;
   window.loadFashionModelFile = loadFashionModelFile;
+  window.setFashionModelPreset = setFashionModelPreset;
   window.openQuickInspector = openQuickInspector;
   window.closeQuickInspector = closeQuickInspector;
   window.setQuickInspectorTab = setQuickInspectorTab;

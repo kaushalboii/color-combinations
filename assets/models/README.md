@@ -17,5 +17,10 @@ Place realistic human 3D models in this directory for use in Wada Color Studio's
    - Search `human model glb` or `fashion model glb`, check **Downloadable** + **CC0 / Free**.
 4. **Khronos glTF Sample Models** ([https://github.com/KhronosGroup/glTF-Sample-Models](https://github.com/KhronosGroup/glTF-Sample-Models))
 
+## Built-in Models
+- `human.glb` — Casual Men's Runway Model (default)
+- `female_human.glb` — Casual Women's Runway Model
+- `suit.glb` — 3-Piece Tailored Suit (`Suit_Jacket`, `Dress_Shirt`, `Shirt_Collar`, `Suit_Trousers`, buttons & stitching)
+
 ## Automatic Color Harmony Tinting
-When a 3D model is loaded in Wada Color Studio, garment meshes (such as `coat`, `shirt`, `pant`, `shoe`) are automatically mapped to the active palette's 70-20-10 proportions ($C_0, C_1, C_2$), while skin and face textures are preserved!
+When a 3D model is loaded in Wada Color Studio, garment meshes (such as `coat`, `suit_jacket`, `dress_shirt`, `suit_trousers`, `pant`, `shoe`) are automatically mapped to the active palette's 70-20-10 proportions ($C_0, C_1, C_2$), while skin and face textures are preserved!
