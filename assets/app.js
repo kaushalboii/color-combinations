@@ -85,8 +85,8 @@
   let current3DMode = 'interior';
   let customFashionModel = null; // Loaded THREE.Group from .glb / .gltf
   let customFashionModelName = '';
-  let userPreferredModel = 'default'; // 'default', 'custom', 'procedural'
-  let activeFashionModelKey = 'human'; // 'human', 'female', 'suit', 'procedural', 'custom'
+  let userPreferredModel = 'default'; // 'default', 'custom'
+  let activeFashionModelKey = 'human'; // 'human', 'female', 'suit', 'custom'
   const fashionModelCache = {};
   let loadingFashionPresetKey = null;
 
@@ -105,11 +105,6 @@
       label: 'Tailored Suit',
       file: 'assets/models/suit.glb',
       badge: '3-Piece Tailored Suit'
-    },
-    procedural: {
-      label: 'Mannequin',
-      file: null,
-      badge: 'Architectural Mannequin'
     }
   };
 
@@ -240,16 +235,6 @@
     }
 
     activeFashionModelKey = presetKey;
-
-    if (presetKey === 'procedural') {
-      userPreferredModel = 'procedural';
-      customFashionModel = null;
-      customFashionModelName = '';
-      loadingFashionPresetKey = null;
-      refreshFashionContainers();
-      return;
-    }
-
     userPreferredModel = 'default';
     if (fashionModelCache[presetKey]) {
       customFashionModel = fashionModelCache[presetKey];
@@ -261,6 +246,7 @@
 
     if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
     loadingFashionPresetKey = presetKey;
+    customFashionModel = null;
     refreshFashionContainers();
 
     const loader = new THREE.GLTFLoader();
@@ -284,8 +270,7 @@
     const presetEntries = [
       ['human', FASHION_MODEL_PRESETS.human.label],
       ['female', FASHION_MODEL_PRESETS.female.label],
-      ['suit', FASHION_MODEL_PRESETS.suit.label],
-      ['procedural', FASHION_MODEL_PRESETS.procedural.label]
+      ['suit', FASHION_MODEL_PRESETS.suit.label]
     ];
 
     const presetPills = presetEntries.map(([key, label]) => {
@@ -304,26 +289,11 @@
       </span>
     ` : '';
 
-    const silhouetteStrip = activeFashionModelKey === 'procedural' ? `
-      <div class="flex items-center gap-1.5 pl-2 ml-1 border-l border-[var(--wada-border)] flex-shrink-0">
-        ${[
-          ['smart', 'Overcoat'],
-          ['streetwear', 'Chore Jacket'],
-          ['robe', 'Kimono']
-        ].map(([silKey, silLabel]) => `
-          <button class="px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all cursor-pointer ${(fashionSilhouette || 'smart') === silKey ? 'bg-[var(--wada-surface)] text-[var(--wada-text)] border border-[var(--wada-border-hover)] shadow-xs' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)]'}" onclick="window.setFashionSilhouette('${silKey}')">
-            ${silLabel}
-          </button>
-        `).join('')}
-      </div>
-    ` : '';
-
     return `
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 text-xs">
         <span class="text-[var(--wada-text-subtle)] uppercase font-bold text-[10px] tracking-wider whitespace-nowrap flex-shrink-0 mr-1">3D Look:</span>
         ${presetPills}
         ${customPill}
-        ${silhouetteStrip}
       </div>
     `;
   }
@@ -2084,6 +2054,16 @@
         }
       });
 
+      camera.position.set(1.2, 2.0, 4.6);
+      if (controls) {
+        controls.target.set(0, 1.7, 0);
+        controls.update();
+      }
+      return;
+    }
+
+    // Keep showroom podium clean while async .glb preset is loading
+    if (loadingFashionPresetKey || isCheckingDefaultModel) {
       camera.position.set(1.2, 2.0, 4.6);
       if (controls) {
         controls.target.set(0, 1.7, 0);
