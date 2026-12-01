@@ -33,3 +33,12 @@ Thank you for your interest in contributing to **Wada Color Studio** (*Haishoku 
 - Keep changes focused and preserve existing color data integrity.
 - Verify Light and Dark mode contrast (`>= 4.5:1` for body text) for any UI or token updates.
 - Test responsive behavior at `375px`, `768px`, and `1280px+` for web studio changes.
+
+## Sponsoring the Project
+
+If Wada Color Studio or the `wada-ui-design` skill saves you time in your projects, you can support ongoing maintenance, new 3D models, and design system tooling via GitHub Sponsors:
+
+[![Sponsor kaushalboii](https://img.shields.io/badge/Sponsor-kaushalboii-ea4aaa?style=for-the-badge&logo=github-sponsors)](https://github.com/sponsors/kaushalboii)
+
+- **Sponsor URL:** https://github.com/sponsors/kaushalboii
+

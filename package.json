@@ -58,6 +58,10 @@
   ],
   "author": "Kaushal <kaushalboii>",
   "license": "MIT",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/kaushalboii"
+  },
   "bugs": {
     "url": "https://github.com/kaushalboii/color-combinations/issues"
   },

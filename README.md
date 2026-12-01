@@ -5,6 +5,7 @@
 [![Release](https://img.shields.io/badge/Release-v1.6.4-blue?style=for-the-badge)](https://github.com/kaushalboii/color-combinations/releases)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_r128-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+[![Sponsor](https://img.shields.io/badge/Sponsor-kaushalboii-ea4aaa?style=for-the-badge&logo=github-sponsors)](https://github.com/sponsors/kaushalboii)
 
 > **Quick Guides:** [Agent UI Skill (`SKILL.md`)](SKILL.md) • [Lookbook](COLOR_COMBINATIONS_LOOKBOOK.md) • [Fashion Styling Guide](FASHION_STYLING_GUIDE.md) • [Interior Design Guide](INTERIOR_DESIGN_GUIDE.md) • [Contributing](CONTRIBUTING.md)
 
@@ -297,6 +298,14 @@ To regenerate datasets from raw sources:
 ```bash
 python3 scripts/build_dataset.py
 ```
+
+---
+
+## 💖 Sponsor & Support
+
+If **Wada Color Studio** or the **Wada UI Design Skill** helps you build better interfaces, consider sponsoring the project on GitHub:
+
+[![Sponsor kaushalboii](https://img.shields.io/badge/Sponsor-kaushalboii-ea4aaa?style=for-the-badge&logo=github-sponsors)](https://github.com/sponsors/kaushalboii)
 
 ---
 
