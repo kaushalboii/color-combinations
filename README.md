@@ -2,9 +2,11 @@
 ### *A Dictionary of Color Combinations (配色総鑑)*
 
 [![GitHub Pages](https://img.shields.io/badge/Live_Demo-GitHub_Pages-22c55e?style=for-the-badge&logo=github)](https://kaushalboii.github.io/color-combinations/)
-[![Release](https://img.shields.io/badge/Release-v1.5.9-blue?style=for-the-badge)](https://github.com/kaushalboii/color-combinations/releases)
+[![Release](https://img.shields.io/badge/Release-v1.6.4-blue?style=for-the-badge)](https://github.com/kaushalboii/color-combinations/releases)
 [![3D WebGL](https://img.shields.io/badge/3D_Engine-Three.js_r128-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+
+> **Quick Guides:** [Agent UI Skill (`SKILL.md`)](SKILL.md) • [Lookbook](COLOR_COMBINATIONS_LOOKBOOK.md) • [Fashion Styling Guide](FASHION_STYLING_GUIDE.md) • [Interior Design Guide](INTERIOR_DESIGN_GUIDE.md) • [Contributing](CONTRIBUTING.md)
 
 An interactive, responsive digital laboratory and complete historical archive of the **348 color combinations** and **159 unique colors** created by Japanese artist, costume designer, and color theorist **Sanzo Wada** (和田 三造, 1883–1967).
 

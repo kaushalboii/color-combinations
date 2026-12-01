@@ -1,10 +1,11 @@
 ---
 name: wada-ui-design
 description: >-
-  Design, structure, and review production-ready user interfaces using Sanzo Wada's
-  348 curated color harmonies, semantic 60-30-10 color tokens, WCAG AA/AAA contrast
-  verification, and clean responsive layout architecture. Use whenever creating,
-  redesigning, or auditing web apps, dashboards, landing pages, forms, or mobile UIs.
+  Design, structure, and review production-ready user interfaces, interior spaces,
+  and fashion/apparel palettes using Sanzo Wada's 348 curated color harmonies,
+  semantic 60-30-10 / 70-20-10 rules, WCAG AA/AAA contrast verification, and clean
+  responsive layout architecture. Use whenever creating, redesigning, or auditing
+  web apps, dashboards, landing pages, forms, mobile UIs, interiors, or outfits.
 ---
 
 # Wada UI Design & Color Harmony System
@@ -57,6 +58,15 @@ Use copy-paste setup patterns in [Platform Recipes](./references/platform-recipe
 - React / Next.js + Tailwind CSS (`@kaushalboii/color-combinations/tailwind`)
 - Vanilla HTML / CSS / JS (`applyUiTheme()`)
 - Mobile / Cross-platform (`getUiTokens()` JSON mapping)
+
+---
+
+## Cross-Discipline Design Manuals
+
+When the task involves architectural interiors, wardrobe/apparel styling, or curated cross-discipline palette pairings, consult the bundled manuals directly:
+- **[Curated Master Lookbook](./COLOR_COMBINATIONS_LOOKBOOK.md)** — 25+ iconic Wada palettes with paired interior blueprints and outfit formulas.
+- **[Interior Design Manual](./INTERIOR_DESIGN_GUIDE.md)** — 60-30-10 architectural room blueprints, material specs, and Kelvin lighting (`2200K–5000K`).
+- **[Fashion Styling Guide](./FASHION_STYLING_GUIDE.md)** — 70-20-10 wardrobe proportion rules, textile physics, and capsule wardrobe specs.
 
 ---
 

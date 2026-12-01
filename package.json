@@ -29,6 +29,9 @@
     "SKILL.md",
     "references",
     "scripts/generate_ui_tokens.js",
+    "COLOR_COMBINATIONS_LOOKBOOK.md",
+    "FASHION_STYLING_GUIDE.md",
+    "INTERIOR_DESIGN_GUIDE.md",
     "README.md"
   ],
   "publishConfig": {
