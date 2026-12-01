@@ -3,7 +3,7 @@
    (和田 三造 色彩研究所)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Shippori+Mincho:wght@500;700;800&display=swap');
+/* Google Fonts loaded via <link> in index.html to avoid render-blocking CSS @import */
 
 /* --- LIGHT THEME (Default / Washi Warmth) --- */
 :root {

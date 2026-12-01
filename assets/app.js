@@ -89,6 +89,58 @@
   let activeFashionModelKey = 'human'; // 'human', 'female', 'suit', 'custom'
   const fashionModelCache = {};
   let loadingFashionPresetKey = null;
+  let threeLoadPromise = null;
+
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[data-lazy-src="${src}"]`);
+      if (existing) {
+        if (existing.dataset.loaded === 'true') {
+          resolve();
+          return;
+        }
+        existing.addEventListener('load', () => resolve(), { once: true });
+        existing.addEventListener('error', (err) => reject(err), { once: true });
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = false;
+      script.dataset.lazySrc = src;
+      script.addEventListener('load', () => {
+        script.dataset.loaded = 'true';
+        resolve();
+      }, { once: true });
+      script.addEventListener('error', (err) => reject(err), { once: true });
+      document.head.appendChild(script);
+    });
+  }
+
+  function ensureThreeLoaded() {
+    if (window.THREE && window.THREE.OrbitControls && window.THREE.GLTFLoader) {
+      return Promise.resolve();
+    }
+    if (threeLoadPromise) return threeLoadPromise;
+
+    threeLoadPromise = (async () => {
+      if (typeof window.THREE === 'undefined') {
+        await loadScriptOnce('assets/three.min.js');
+      }
+      const extras = [];
+      if (typeof window.THREE.OrbitControls !== 'function') {
+        extras.push(loadScriptOnce('assets/OrbitControls.js'));
+      }
+      if (typeof window.THREE.GLTFLoader !== 'function') {
+        extras.push(loadScriptOnce('assets/GLTFLoader.js'));
+      }
+      if (extras.length > 0) await Promise.all(extras);
+    })().catch((err) => {
+      threeLoadPromise = null;
+      throw err;
+    });
+
+    return threeLoadPromise;
+  }
 
   const FASHION_MODEL_PRESETS = {
     human: {
@@ -169,8 +221,11 @@
     }
     showToast(`Loading 3D Model: ${file.name}...`, ICONS.cube3d);
     const reader = new FileReader();
-    reader.onload = function(e) {
-      if (!window.THREE || !window.THREE.GLTFLoader) {
+    reader.onload = async function(e) {
+      try {
+        await ensureThreeLoaded();
+      } catch (err) {
+        console.error('Failed to load 3D engine:', err);
         showToast('GLTF Loader not available', ICONS.close);
         return;
       }
@@ -244,22 +299,29 @@
       return;
     }
 
-    if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
     loadingFashionPresetKey = presetKey;
     customFashionModel = null;
     refreshFashionContainers();
 
-    const loader = new THREE.GLTFLoader();
-    loader.load(preset.file, function(gltf) {
-      fashionModelCache[presetKey] = gltf.scene;
-      if (loadingFashionPresetKey === presetKey) loadingFashionPresetKey = null;
-      if (activeFashionModelKey === presetKey) {
-        customFashionModel = gltf.scene;
-        customFashionModelName = preset.label;
+    ensureThreeLoaded().then(() => {
+      if (activeFashionModelKey !== presetKey) return;
+      const loader = new THREE.GLTFLoader();
+      loader.load(preset.file, function(gltf) {
+        fashionModelCache[presetKey] = gltf.scene;
+        if (loadingFashionPresetKey === presetKey) loadingFashionPresetKey = null;
+        if (activeFashionModelKey === presetKey) {
+          customFashionModel = gltf.scene;
+          customFashionModelName = preset.label;
+          refreshFashionContainers();
+        }
+      }, undefined, function(err) {
+        console.error('Error loading preset 3D model:', preset.file, err);
+        if (loadingFashionPresetKey === presetKey) loadingFashionPresetKey = null;
+        showToast(`Failed to load ${preset.label}`, ICONS.close);
         refreshFashionContainers();
-      }
-    }, undefined, function(err) {
-      console.error('Error loading preset 3D model:', preset.file, err);
+      });
+    }).catch((err) => {
+      console.error('Error loading 3D engine:', err);
       if (loadingFashionPresetKey === presetKey) loadingFashionPresetKey = null;
       showToast(`Failed to load ${preset.label}`, ICONS.close);
       refreshFashionContainers();
@@ -337,7 +399,16 @@
       customFashionModelName = preset.label;
       return;
     }
-    if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') return;
+    if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader === 'undefined') {
+      isCheckingDefaultModel = true;
+      ensureThreeLoaded().then(() => {
+        isCheckingDefaultModel = false;
+        checkAndLoadDefaultFashionModel();
+      }).catch(() => {
+        isCheckingDefaultModel = false;
+      });
+      return;
+    }
     isCheckingDefaultModel = true;
     const requestedKey = activeFashionModelKey;
     const loader = new THREE.GLTFLoader();
@@ -359,8 +430,8 @@
   let activeTheme = storedTheme ? storedTheme : (prefersDark ? 'dark' : 'light');
 
   // Pagination
-  let visibleCount = 36;
-  const BATCH_SIZE = 36;
+  let visibleCount = 24;
+  const BATCH_SIZE = 24;
   let filteredCombinations = [];
 
   // Web Audio Synthesizer (Organic tactile feedback)
@@ -1146,12 +1217,27 @@
 
   function init3DScene(container, combo, mode) {
     if (!container) return;
-    if (typeof THREE === 'undefined') {
+    if (typeof THREE === 'undefined' || typeof THREE.OrbitControls !== 'function') {
       container.innerHTML = `
-        <div class="flex flex-col items-center justify-center h-full p-8 text-center text-[var(--wada-text-muted)]">
-          <p class="font-mono-code text-xs">Three.js WebGL Engine Initializing...</p>
+        <div class="flex flex-col items-center justify-center h-full p-8 text-center text-[var(--wada-text-muted)] gap-2">
+          <div class="w-5 h-5 rounded-full border-2 border-[var(--wada-border-hover)] border-t-[var(--wada-vermilion)] animate-spin"></div>
+          <p class="font-mono-code text-xs">Loading 3D WebGL Engine...</p>
         </div>
       `;
+      ensureThreeLoaded().then(() => {
+        if (container.isConnected) {
+          init3DScene(container, combo, mode);
+        }
+      }).catch((err) => {
+        console.error('Failed to load Three.js:', err);
+        if (container.isConnected) {
+          container.innerHTML = `
+            <div class="flex flex-col items-center justify-center h-full p-8 text-center text-[var(--wada-text-muted)]">
+              <p class="font-mono-code text-xs">Failed to load 3D WebGL Engine.</p>
+            </div>
+          `;
+        }
+      });
       return;
     }
 
@@ -5367,6 +5453,18 @@
     renderGallery();
     updateStickyDock();
     setupListeners();
+
+    // Preload 3D WebGL engine in background only after initial gallery paint
+    const warmThree = () => {
+      setTimeout(() => {
+        ensureThreeLoaded().catch(() => {});
+      }, 1200);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(warmThree, { timeout: 2000 });
+    } else {
+      warmThree();
+    }
   }
 
   if (document.readyState === 'loading') {
