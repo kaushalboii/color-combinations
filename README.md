@@ -17,6 +17,12 @@ Originally published across six volumes in the 1930s as *Haishoku Sōkan* (配�
 
 ---
 
+
+https://github.com/user-attachments/assets/d53b5703-87c0-452c-93e0-40017369f17b
+
+
+---
+
 ## 🧠 Use as an AI Agent UI & Color Skill (`SKILL.md`)
 
 Use this repository directly as a portable **AI Agent Skill** (compatible with **Antigravity**, **Claude Code**, **OpenAI Codex**, **Cursor**, and **GitHub Copilot**) so any project automatically gets clean UI layout architecture, 8px spacing rhythm, WCAG AA/AAA contrast verification, and Sanzo Wada 60-30-10 color tokens.
