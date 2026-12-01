@@ -4723,7 +4723,7 @@
       card.dataset.paletteId = String(combo.id);
       card.innerHTML = `
       <!-- Sticky Modal Top Header (Clean, Aligned, Responsive) -->
-      <div class="sticky top-0 z-30 px-3 sm:px-6 py-2.5 sm:py-3.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)]/95 backdrop-blur-md flex items-center justify-between gap-2">
+      <div class="sticky top-0 z-30 px-4 sm:px-6 py-2.5 sm:py-3.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)]/95 backdrop-blur-md flex items-center justify-between gap-2 flex-shrink-0">
         <div class="flex items-center gap-2 sm:gap-3 min-w-0">
           <span class="hanko-seal text-[10px] py-0.5 px-1.5 sm:px-2 flex-shrink-0">見本帖</span>
           <div class="min-w-0">
@@ -4767,7 +4767,7 @@
       </div>
 
       <!-- Quick Swatches Bar with Dynamic Text Contrast -->
-      <div class="px-5 sm:px-6 pt-4 pb-3 bg-[var(--wada-surface)]">
+      <div class="px-4 sm:px-6 pt-4 pb-3 bg-[var(--wada-surface)] flex-shrink-0">
         <div class="flex h-14 sm:h-16 rounded-xl overflow-hidden shadow-xs border border-[var(--wada-border)]">
           ${combo.colors.map(c => {
             const textCol = getTextContrastColor(c.hex);
@@ -4783,7 +4783,7 @@
       </div>
 
       <!-- In-Place View Tabs (Prominent, High-Contrast, Horizontal Scrollable, Never Shrinks) -->
-      <div id="quick-inspector-tab-bar" class="px-3 sm:px-6 py-2 sm:py-2.5 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
+      <div id="quick-inspector-tab-bar" class="px-4 sm:px-6 py-2.5 sm:py-3 border-b border-[var(--wada-border)] bg-[var(--wada-surface)] flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar flex-shrink-0">
         <button data-inspector-tab="interior" class="px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl font-bold transition-colors duration-150 flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap text-xs sm:text-sm cursor-pointer flex-shrink-0 ${quickInspectorActiveTab === 'interior' ? 'bg-[var(--wada-btn-primary-bg)] text-[var(--wada-btn-primary-text)] shadow-xs border border-[var(--wada-btn-primary-bg)]' : 'text-[var(--wada-text-muted)] hover:text-[var(--wada-text)] bg-[var(--wada-surface-subtle)] hover:bg-[var(--wada-surface-hover)] border border-[var(--wada-border)]'}" onclick="window.setQuickInspectorTab('interior')">
           ${ICONS.interiorRoom}
           <span>Interior Room</span>
@@ -4811,12 +4811,12 @@
       </div>
 
       <!-- Tab Body -->
-      <div id="quick-inspector-tab-body" class="p-4 sm:p-6 flex-1 bg-[var(--wada-surface-subtle)]">
+      <div id="quick-inspector-tab-body" class="p-4 sm:p-6 flex-shrink-0 bg-[var(--wada-surface-subtle)]">
         ${tabBodyHtml}
       </div>
 
       <!-- Footer Actions -->
-      <div class="px-5 sm:px-6 py-3.5 border-t border-[var(--wada-border)] bg-[var(--wada-surface)] flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="px-4 sm:px-6 py-3.5 border-t border-[var(--wada-border)] bg-[var(--wada-surface)] flex flex-wrap items-center justify-between gap-3 text-xs flex-shrink-0">
         <div class="flex items-center gap-2">
           <button class="btn-wada-secondary text-xs py-1.5 px-3 flex items-center gap-1" onclick="window.togglePaletteBookmark(${combo.id})">
             ${ICONS.heart(bookmarks.has(combo.id))}
